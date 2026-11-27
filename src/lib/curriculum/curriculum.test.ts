@@ -57,6 +57,11 @@ describe('curriculum', () => {
 			['h1-33', 33],
 			['h1-34', 34],
 			['h1-35', 35],
+			['h1-36', 36],
+			['h1-37', 37],
+			['h1-38', 38],
+			['h1-39', 39],
+			['h1-40', 40],
 			['h2-01', 41],
 			['h3-01', 68],
 			['h4-01', 94],
@@ -64,9 +69,9 @@ describe('curriculum', () => {
 		]);
 		expect(LESSONS.map((l) => l.words.length)).toEqual([
 			0, 10, 9, 10, 8, 14, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8,
-			8, 8, 8, 8, 8, 8, 12, 13, 15, 15
+			8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 12, 13, 15, 15
 		]);
-		expect(LESSONS.reduce((n, l) => n + l.words.length, 0)).toBe(346);
+		expect(LESSONS.reduce((n, l) => n + l.words.length, 0)).toBe(386);
 	});
 
 	it('Given_TwoLevels_When_OutlineNumbers_Then_SecondStartsAfterFirstCount', () => {

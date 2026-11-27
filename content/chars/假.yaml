@@ -1,0 +1,16 @@
+hanzi: 假
+readings:
+  - pinyin: jià
+    hanviet: giá
+  - pinyin: jiǎ
+    hanviet: giả
+    rare: true
+radical: 人
+ids: ⿰亻叚
+strokes: 11
+mnemonic:
+  hinh: '`[tự dựng]` Người (亻) đứng cạnh phần 叚 (trông như một cái mặt nạ/hình dạng khác) — người đội mặt nạ, giả trang, hoặc người "mượn" thân phận khác.'
+  am: 'Hán-Việt = giả (giả tạo, giả vờ, giả dối) — trùng khớp nghĩa "false, fake". Chú ý: khi đọc jià (nghỉ phép) thì không dùng âm HV "giả" mà nghĩa tách hẳn sang "kỳ nghỉ".'
+  doiThat: 请假 (xin nghỉ phép) và 假期 (kỳ nghỉ) xuất hiện trên app HR công ty, lịch nghỉ lễ, thông báo nội bộ — chữ học viên chắc chắn gặp ở công ty.
+  tuongPhan: ≠ 借 (jiè, mượn/vay đồ vật cụ thể) — 假 (jiǎ) là "giả, không thật", 借 là hành động mượn; đừng lẫn 叚 trong 假 với 段 (duàn, đoạn) — 段 không có bộ 人.
+  kind: etymology

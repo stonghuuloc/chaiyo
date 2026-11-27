@@ -1,0 +1,13 @@
+hanzi: 听
+readings:
+  - pinyin: tīng
+    hanviet: thính
+radical: 口
+ids: ⿰口斤
+strokes: 7
+mnemonic:
+  hinh: cái miệng 口 đứng cạnh cây rìu 斤 — nghe tiếng rìu bổ mà giật mình quay đầu lại. (Giản thể 听 mượn 斤 chỉ để lấy âm, không phải hình ảnh từ nguyên thật.)
+  am: Hán Việt "thính" — nhớ qua "thính giác", "thính lực". 斤 không gợi âm "thính", chỉ là nét mượn của giản thể.
+  doiThat: nút 收听 (nghe/theo dõi) trên app podcast, 听不清楚 khi gọi điện sóng yếu, 听力 phần thi nghe trong đề HSK.
+  tuongPhan: ≠ 斤 đứng riêng (đơn vị cân nặng, 一斤 = 500g) — dễ tách nhầm nghĩa khi thấy chung bộ phận.
+  kind: etymology

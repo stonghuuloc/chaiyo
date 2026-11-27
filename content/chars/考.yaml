@@ -1,0 +1,13 @@
+hanzi: 考
+readings:
+  - pinyin: kǎo
+    hanviet: khảo
+radical: 老
+ids: ⿸耂丂
+strokes: 6
+mnemonic:
+  hinh: 耂 người già + 丂 → người từng trải xem xét kỹ = khảo, thi
+  am: '"khảo" trong khảo thí, khảo cổ'
+  doiThat: 考试 trên lịch học
+  tuongPhan: "≠ 老 (lǎo, già): 考 có 丂 ở dưới"
+  kind: invented

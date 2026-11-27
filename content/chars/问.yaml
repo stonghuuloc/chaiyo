@@ -1,0 +1,13 @@
+hanzi: 问
+readings:
+  - pinyin: wèn
+    hanviet: vấn
+radical: 門
+ids: ⿵门口
+strokes: 6
+mnemonic:
+  hinh: đứng ngoài CỬA (门), dùng MIỆNG (口) gọi hỏi vào trong → HỎI.
+  am: Hán-Việt **vấn** — câu hỏi, phỏng vấn, cực quen thuộc trong tiếng Việt.
+  doiThat: nút "常见问题" (câu hỏi thường gặp/FAQ) trên mọi app/web; mục "问答" (hỏi đáp) trên diễn đàn.
+  tuongPhan: 问 (门+口, "hỏi") ≠ 间 (门+日, "khoảng giữa", học cùng bài) — cùng 门 nhưng bên trong 口 (miệng) khác 日 (mặt trời).
+  kind: etymology

@@ -1,0 +1,25 @@
+id: h1-g83
+level: 1
+std:
+  - 40
+  - 22
+title: "Sắp xảy ra: 要 … 了"
+pattern: chủ ngữ + 要 + động từ + 了
+explain: |-
+  了 (liễu, le) cuối câu còn báo một việc sắp xảy ra. Đặt 要 trước động từ, 了 ở cuối: 要 + động từ + 了 = sắp … rồi. 我要睡觉了 = tớ sắp đi ngủ rồi. 我要去洗手间了 = tớ sắp đi nhà vệ sinh rồi. 我要生气了 = tớ sắp giận rồi.
+
+  Khác với h1-g62: ở đó 了 báo một tình hình đã đổi (八点了 = tám giờ rồi, không có 要). Ở đây có 要 trước động từ, việc chưa làm nhưng sắp làm.
+
+  Bỏ 要 thì 了 báo việc vừa xong: 我起来了 = tớ dậy rồi. Hỏi thì thêm 吗 vào cuối: 你要睡觉了吗？
+examples:
+  - s-h1-39-07
+  - s-h1-39-08
+  - s-h1-39-13
+  - s-h1-39-15
+pitfalls:
+  - wrong: 我睡觉要了
+    right: 我要睡觉了
+    why: 要 đứng trước động từ, 了 đứng cuối câu.
+  - wrong: 要我睡觉了
+    right: 我要睡觉了
+    why: 要 đứng sau chủ ngữ.

@@ -1,0 +1,690 @@
+id: h1-37
+level: 1
+topic: Sinh hoạt
+order: 37
+title: Nấu ăn
+titleHanzi: 做
+goal: Nói hai việc làm cùng lúc với 一边…一边…; nói làm việc gì một cách thế nào với tính từ + 地
+scene:
+  file: lessons/h1-37.png
+  cast:
+    - redpanda
+    - takin
+  prompt: Only the red panda and the takin. They stand in a cozy home kitchen; the red panda cooks at the stove with headphones on while the takin watches with a notebook.
+sentences:
+  - id: s-h1-37-01
+    hanzi: 你在做什么？
+    pinyin: nǐ zài zuò shénme?
+    vi: Cậu đang làm gì thế?
+    speaker: takin
+  - id: s-h1-37-02
+    hanzi: 我在准备晚饭。
+    pinyin: wǒ zài zhǔnbèi wǎnfàn.
+    vi: Tớ đang chuẩn bị bữa tối.
+    speaker: redpanda
+  - id: s-h1-37-03
+    hanzi: 你觉得做饭怎么样？
+    pinyin: nǐ juéde zuò fàn zěnmeyàng?
+    vi: Cậu thấy nấu ăn thế nào?
+    speaker: takin
+  - id: s-h1-37-04
+    hanzi: 我觉得很好玩，我喜欢一边做饭，一边听歌。
+    pinyin: wǒ juéde hěn hǎowán, wǒ xǐhuan yìbiān zuò fàn, yìbiān tīng gē.
+    vi: Tớ thấy rất vui, tớ thích vừa nấu ăn vừa nghe nhạc.
+    speaker: redpanda
+  - id: s-h1-37-05
+    hanzi: 你的手干净吗？
+    pinyin: nǐ de shǒu gānjìng ma?
+    vi: Tay cậu sạch không?
+    speaker: takin
+  - id: s-h1-37-06
+    hanzi: 干净，我认真地洗手了。
+    pinyin: gānjìng, wǒ rènzhēn de xǐ shǒu le.
+    vi: Sạch, tớ đã rửa tay cẩn thận rồi.
+    speaker: redpanda
+  - id: s-h1-37-07
+    hanzi: 今天做什么菜？
+    pinyin: jīntiān zuò shénme cài?
+    vi: Hôm nay nấu món gì?
+    speaker: takin
+  - id: s-h1-37-08
+    hanzi: 鸡蛋、牛肉，还有米饭。
+    pinyin: jīdàn, niúròu, hái yǒu mǐfàn.
+    vi: Trứng, thịt bò, còn có cơm.
+    speaker: redpanda
+  - id: s-h1-37-09
+    hanzi: 你做饭很认真。
+    pinyin: nǐ zuò fàn hěn rènzhēn.
+    vi: Cậu nấu ăn rất nghiêm túc.
+    speaker: takin
+  - id: s-h1-37-10
+    hanzi: 我慢慢地做。
+    pinyin: wǒ mànmàn de zuò.
+    vi: Tớ làm từ từ.
+    speaker: redpanda
+  - id: s-h1-37-11
+    hanzi: 你准备好了吗？
+    pinyin: nǐ zhǔnbèi hǎo le ma?
+    vi: Cậu chuẩn bị xong chưa?
+    speaker: takin
+  - id: s-h1-37-12
+    hanzi: 我忘记放水了。
+    pinyin: wǒ wàngjì fàng shuǐ le.
+    vi: Tớ quên cho nước rồi.
+    speaker: redpanda
+  - id: s-h1-37-13
+    hanzi: 没关系，你要记住，先放水，再放米。
+    pinyin: méi guānxi, nǐ yào jìzhu, xiān fàng shuǐ, zài fàng mǐ.
+    vi: Không sao, cậu nhớ nhé, cho nước trước, rồi mới cho gạo.
+    speaker: takin
+  - id: s-h1-37-14
+    hanzi: 好，我记住了。
+    pinyin: hǎo, wǒ jìzhu le.
+    vi: Được, tớ nhớ rồi.
+    speaker: redpanda
+  - id: s-h1-37-15
+    hanzi: 妈妈高兴地吃米饭。
+    pinyin: māma gāoxìng de chī mǐfàn.
+    vi: Mẹ vui vẻ ăn cơm.
+  - id: s-h1-37-16
+    hanzi: 他一边吃饭，一边看电视。
+    pinyin: tā yìbiān chī fàn, yìbiān kàn diànshì.
+    vi: Anh ấy vừa ăn cơm vừa xem tivi.
+sections:
+  warmup: {}
+  words:
+    ids:
+      - 一边
+      - 地-de5
+      - 认真
+      - 准备
+      - 干净
+      - 记住
+      - 忘记
+      - 觉得
+  grammar:
+    ids:
+      - h1-g79
+      - h1-g80
+    drills:
+      - id: q-h1-37-g01
+        type: choice
+        tests:
+          words:
+            - 一边
+          grammar:
+            - h1-g79
+        prompt:
+          kind: vi
+          text: Tớ vừa nấu ăn vừa nghe nhạc.
+        optionKind: hanzi
+        options:
+          - 我一边做饭，一边听歌
+          - 我一边做饭，听歌
+          - 我做饭一边，听歌一边
+        answer: 0
+      - id: q-h1-37-g02
+        type: trueFalse
+        tests:
+          words:
+            - 一边
+          grammar:
+            - h1-g79
+        prompt:
+          kind: vi
+          text: Câu này đúng không?
+        statement: 我一边做饭，听歌。
+        answer: false
+      - id: q-h1-37-g03
+        type: order
+        tests:
+          words:
+            - 一边
+          grammar:
+            - h1-g79
+        tiles:
+          - 他
+          - 一边
+          - 吃饭
+          - 一边
+          - 看
+          - 电视
+        answer: s-h1-37-16
+      - id: q-h1-37-g04
+        type: choice
+        tests:
+          words:
+            - 认真
+            - 地-de5
+          grammar:
+            - h1-g80
+        prompt:
+          kind: vi
+          text: Tớ rửa tay một cách nghiêm túc.
+        optionKind: hanzi
+        options:
+          - 我认真地洗手
+          - 我洗手认真地
+          - 我地认真洗手
+        answer: 0
+      - id: q-h1-37-g05
+        type: trueFalse
+        tests:
+          words:
+            - 认真
+            - 地-de5
+          grammar:
+            - h1-g80
+        prompt:
+          kind: vi
+          text: Câu này đúng không?
+        statement: 我做饭认真地。
+        answer: false
+      - id: q-h1-37-g06
+        type: order
+        tests:
+          words:
+            - 地-de5
+          grammar:
+            - h1-g80
+        tiles:
+          - 我
+          - 慢慢
+          - 地
+          - 做
+        answer: s-h1-37-10
+      - id: q-h1-37-g07
+        type: choice
+        tests:
+          words:
+            - 准备
+        prompt:
+          kind: vi
+          text: Tớ đang chuẩn bị bữa tối.
+        optionKind: hanzi
+        options:
+          - 我在准备晚饭
+          - 我在做晚饭
+          - 我在吃晚饭
+        answer: 0
+      - id: q-h1-37-g08
+        type: choice
+        tests:
+          words:
+            - 忘记
+        prompt:
+          kind: vi
+          text: Tớ quên cho nước rồi.
+        optionKind: hanzi
+        options:
+          - 我忘记放水了
+          - 我记住放水了
+          - 我想放水了
+        answer: 0
+  dialogue:
+    parts:
+      - title: Đang làm gì?
+        lines:
+          - s-h1-37-01
+          - s-h1-37-02
+          - s-h1-37-03
+          - s-h1-37-04
+      - title: Tay sạch chưa?
+        lines:
+          - s-h1-37-05
+          - s-h1-37-06
+          - s-h1-37-07
+          - s-h1-37-08
+      - title: Quên cho nước
+        lines:
+          - s-h1-37-09
+          - s-h1-37-10
+          - s-h1-37-11
+          - s-h1-37-12
+          - s-h1-37-13
+          - s-h1-37-14
+    questions:
+      - id: q-h1-37-d01
+        type: choice
+        ask: Gấu trúc đỏ thích làm gì khi nấu ăn?
+        tests:
+          words:
+            - 一边
+          grammar:
+            - h1-g79
+        prompt:
+          kind: audio
+          ref: s-h1-37-04
+        optionKind: vi
+        options:
+          - Vừa nấu vừa nghe nhạc
+          - Vừa nấu vừa xem tivi
+          - Chỉ nấu, không làm gì khác
+        answer: 0
+      - id: q-h1-37-d02
+        type: choice
+        ask: Gấu trúc đỏ rửa tay thế nào?
+        tests:
+          words:
+            - 认真
+            - 地-de5
+          grammar:
+            - h1-g80
+        prompt:
+          kind: audio
+          ref: s-h1-37-06
+        optionKind: vi
+        options:
+          - Cẩn thận
+          - Rất nhanh
+          - Không rửa
+        answer: 0
+      - id: q-h1-37-d03
+        type: choice
+        ask: Gấu trúc đỏ phải nhớ điều gì?
+        tests:
+          words:
+            - 记住
+        prompt:
+          kind: audio
+          ref: s-h1-37-13
+        optionKind: vi
+        options:
+          - Cho nước trước, rồi cho gạo
+          - Cho gạo trước, rồi cho nước
+          - Cho trứng trước, rồi cho thịt
+        answer: 0
+  listenSpeak:
+    items:
+      - id: q-h1-37-l01
+        type: tone
+        tests:
+          words:
+            - 准备
+          tone: true
+        prompt:
+          kind: audio
+          ref: 准备
+        syllable: 0
+        answer: 3
+      - id: q-h1-37-l02
+        type: choice
+        tests:
+          words:
+            - 干净
+        prompt:
+          kind: audio
+          ref: 干净
+        optionKind: hanzi
+        options:
+          - 干净
+          - 认真
+          - 准备
+          - 忘记
+        answer: 0
+      - id: q-h1-37-l03
+        type: choice
+        tests:
+          words:
+            - 记住
+        prompt:
+          kind: audio
+          ref: 记住
+        optionKind: hanzi
+        options:
+          - 记住
+          - 忘记
+          - 觉得
+          - 一边
+        answer: 0
+      - id: q-h1-37-s01
+        type: readAloud
+        tests:
+          grammar:
+            - h1-g79
+          tone: true
+        sentence: s-h1-37-04
+      - id: q-h1-37-f01
+        type: freeAnswer
+        tests:
+          words:
+            - 一边
+          grammar:
+            - h1-g79
+        prompt:
+          kind: vi
+          text: Nói một người vừa ăn cơm vừa làm gì.
+        rubric:
+          - Dùng chủ ngữ + 一边 + động từ + 一边 + động từ
+        answer: s-h1-37-16
+  writing:
+    chars:
+      - 边
+      - 认
+      - 真
+gate:
+  draw: 10
+  pool:
+    - id: q-h1-37-x01
+      type: choice
+      tests:
+        words:
+          - 认真
+      prompt:
+        kind: hanzi
+        ref: 认真
+      optionKind: vi
+      options:
+        - nghiêm túc, chăm chỉ
+        - sạch sẽ
+        - chuẩn bị
+        - quên
+      answer: 0
+    - id: q-h1-37-x02
+      type: choice
+      tests:
+        words:
+          - 准备
+      prompt:
+        kind: vi
+        text: chuẩn bị
+      optionKind: hanzi
+      options:
+        - 准备
+        - 记住
+        - 忘记
+        - 觉得
+      answer: 0
+    - id: q-h1-37-x03
+      type: choice
+      tests:
+        words:
+          - 干净
+      prompt:
+        kind: hanzi
+        ref: 干净
+      optionKind: vi
+      options:
+        - sạch sẽ
+        - nghiêm túc
+        - nhớ
+        - quên
+      answer: 0
+    - id: q-h1-37-x04
+      type: choice
+      tests:
+        words:
+          - 记住
+      prompt:
+        kind: vi
+        text: nhớ, ghi nhớ
+      optionKind: hanzi
+      options:
+        - 记住
+        - 忘记
+        - 准备
+        - 干净
+      answer: 0
+    - id: q-h1-37-x05
+      type: choice
+      tests:
+        words:
+          - 忘记
+      prompt:
+        kind: hanzi
+        ref: 忘记
+      optionKind: vi
+      options:
+        - quên
+        - nhớ
+        - chuẩn bị
+        - nghĩ rằng
+      answer: 0
+    - id: q-h1-37-x06
+      type: choice
+      tests:
+        words:
+          - 觉得
+      prompt:
+        kind: vi
+        text: nghĩ rằng, thấy rằng
+      optionKind: hanzi
+      options:
+        - 觉得
+        - 记住
+        - 忘记
+        - 认真
+      answer: 0
+    - id: q-h1-37-x07
+      type: choice
+      tests:
+        words:
+          - 一边
+      prompt:
+        kind: hanzi
+        ref: 一边
+      optionKind: vi
+      options:
+        - vừa… vừa…
+        - một cách
+        - sau đó
+        - đã… rồi
+      answer: 0
+    - id: q-h1-37-x08
+      type: choice
+      tests:
+        words:
+          - 地-de5
+      prompt:
+        kind: vi
+        text: một cách (trợ từ đứng trước động từ)
+      optionKind: hanzi
+      options:
+        - 地
+        - 的
+        - 了
+        - 吧
+      answer: 0
+    - id: q-h1-37-x09
+      type: choice
+      tests:
+        words:
+          - 一边
+        grammar:
+          - h1-g79
+      prompt:
+        kind: vi
+        text: Tớ vừa nấu ăn vừa nghe nhạc.
+      optionKind: hanzi
+      options:
+        - 我一边做饭，一边听歌
+        - 我一边做饭，听歌
+        - 我做饭一边，听歌一边
+      answer: 0
+    - id: q-h1-37-x10
+      type: trueFalse
+      tests:
+        words:
+          - 一边
+        grammar:
+          - h1-g79
+      prompt:
+        kind: vi
+        text: Câu này đúng không?
+      statement: 我一边做饭，听歌。
+      answer: false
+    - id: q-h1-37-x11
+      type: order
+      tests:
+        words:
+          - 一边
+        grammar:
+          - h1-g79
+      tiles:
+        - 他
+        - 一边
+        - 吃饭
+        - 一边
+        - 看
+        - 电视
+      answer: s-h1-37-16
+    - id: q-h1-37-x12
+      type: choice
+      tests:
+        words:
+          - 认真
+          - 地-de5
+        grammar:
+          - h1-g80
+      prompt:
+        kind: vi
+        text: Tớ rửa tay một cách nghiêm túc.
+      optionKind: hanzi
+      options:
+        - 我认真地洗手
+        - 我洗手认真地
+        - 我地认真洗手
+      answer: 0
+    - id: q-h1-37-x13
+      type: trueFalse
+      tests:
+        words:
+          - 认真
+          - 地-de5
+        grammar:
+          - h1-g80
+      prompt:
+        kind: vi
+        text: Câu này đúng không?
+      statement: 我做饭认真地。
+      answer: false
+    - id: q-h1-37-x14
+      type: order
+      tests:
+        words:
+          - 地-de5
+        grammar:
+          - h1-g80
+      tiles:
+        - 我
+        - 慢慢
+        - 地
+        - 做
+      answer: s-h1-37-10
+    - id: q-h1-37-x15
+      type: choice
+      tests:
+        words:
+          - 一边
+          - 觉得
+        grammar:
+          - h1-g79
+      prompt:
+        kind: audio
+        ref: s-h1-37-04
+      optionKind: vi
+      options:
+        - Tớ thấy rất vui, tớ thích vừa nấu ăn vừa nghe nhạc.
+        - Tớ thấy rất vui, tớ thích vừa nấu ăn vừa xem tivi.
+        - Tớ thấy nấu ăn rất mệt.
+      answer: 0
+    - id: q-h1-37-x16
+      type: choice
+      tests:
+        words:
+          - 干净
+          - 认真
+          - 地-de5
+        grammar:
+          - h1-g80
+      prompt:
+        kind: audio
+        ref: s-h1-37-06
+      optionKind: vi
+      options:
+        - Sạch, tớ đã rửa tay cẩn thận rồi.
+        - Sạch, tớ đã rửa tay rất nhanh.
+        - Chưa sạch, tớ chưa rửa tay.
+      answer: 0
+    - id: q-h1-37-x17
+      type: choice
+      tests:
+        words:
+          - 记住
+      prompt:
+        kind: audio
+        ref: s-h1-37-13
+      optionKind: vi
+      options:
+        - Không sao, cậu nhớ nhé, cho nước trước, rồi mới cho gạo.
+        - Không sao, cậu nhớ nhé, cho gạo trước, rồi mới cho nước.
+        - Không sao, cậu quên rồi.
+      answer: 0
+    - id: q-h1-37-x18
+      type: choice
+      tests:
+        words:
+          - 忘记
+      prompt:
+        kind: audio
+        ref: s-h1-37-12
+      optionKind: vi
+      options:
+        - Tớ quên cho nước rồi.
+        - Tớ nhớ cho nước rồi.
+        - Tớ quên cho gạo rồi.
+      answer: 0
+    - id: q-h1-37-x19
+      type: choice
+      tests:
+        words:
+          - 准备
+      prompt:
+        kind: audio
+        ref: s-h1-37-02
+      optionKind: vi
+      options:
+        - Tớ đang chuẩn bị bữa tối.
+        - Tớ đang ăn bữa tối.
+        - Tớ đang chuẩn bị bữa sáng.
+      answer: 0
+    - id: q-h1-37-x20
+      type: choice
+      tests:
+        words:
+          - 觉得
+      prompt:
+        kind: audio
+        ref: s-h1-37-03
+      optionKind: vi
+      options:
+        - Cậu thấy nấu ăn thế nào?
+        - Cậu thích nấu ăn không?
+        - Cậu đang nấu món gì?
+      answer: 0
+    - id: q-h1-37-x21
+      type: choice
+      tests:
+        words:
+          - 地-de5
+        grammar:
+          - h1-g80
+      prompt:
+        kind: audio
+        ref: s-h1-37-15
+      optionKind: vi
+      options:
+        - Mẹ vui vẻ ăn cơm.
+        - Mẹ nấu cơm.
+        - Mẹ không ăn cơm.
+      answer: 0
+    - id: q-h1-37-x22
+      type: trueFalse
+      tests:
+        words:
+          - 干净
+      prompt:
+        kind: hanzi
+        ref: 干净
+      statement: 干净 nghĩa là “sạch sẽ”.
+      answer: true

@@ -1,0 +1,693 @@
+id: h1-38
+level: 1
+topic: Sinh hoạt
+order: 38
+title: Xem phim
+titleHanzi: 电影
+goal: Kể chuyện xem phim bằng câu ghép hai vế, vế sau có 也; hỏi chính phản với 好不好玩儿, 有没有, 是不是
+scene:
+  file: lessons/h1-38.png
+  cast:
+    - redpanda
+    - takin
+  prompt: Only the red panda and the takin. They sit side by side in a dark cinema with a tub of popcorn between them; the red panda laughs at the big glowing screen and the takin points at it, smiling.
+sentences:
+  - id: s-h1-38-01
+    hanzi: 你昨天去电影院了吗？
+    pinyin: nǐ zuótiān qù diànyǐngyuàn le ma?
+    vi: Hôm qua cậu có đi rạp chiếu phim không?
+    speaker: takin
+  - id: s-h1-38-02
+    hanzi: 去了，我看了一个电影。
+    pinyin: qù le, wǒ kàn le yí ge diànyǐng.
+    vi: Có, tớ xem một bộ phim.
+    speaker: redpanda
+  - id: s-h1-38-03
+    hanzi: 那个电影好不好玩儿？
+    pinyin: nàge diànyǐng hǎo bu hǎowánr?
+    vi: Phim đó có vui không?
+    speaker: takin
+  - id: s-h1-38-04
+    hanzi: 很好玩儿，我笑了，朋友也笑了。
+    pinyin: hěn hǎowánr, wǒ xiào le, péngyou yě xiào le.
+    vi: Rất vui, tớ cười, bạn tớ cũng cười.
+    speaker: redpanda
+  - id: s-h1-38-05
+    hanzi: 电影里有没有歌？
+    pinyin: diànyǐng lǐ yǒu méi yǒu gē?
+    vi: Trong phim có bài hát không?
+    speaker: takin
+  - id: s-h1-38-06
+    hanzi: 有，歌很好听，电影也很好看。
+    pinyin: yǒu, gē hěn hǎotīng, diànyǐng yě hěn hǎokàn.
+    vi: Có, bài hát rất hay, phim cũng rất hay.
+    speaker: redpanda
+  - id: s-h1-38-07
+    hanzi: 你在电影院看见谁了？
+    pinyin: nǐ zài diànyǐngyuàn kànjiàn shéi le?
+    vi: Cậu thấy ai ở rạp chiếu phim?
+    speaker: takin
+  - id: s-h1-38-08
+    hanzi: 我看见老师了，她也看见我了。
+    pinyin: wǒ kànjiàn lǎoshī le, tā yě kànjiàn wǒ le.
+    vi: Tớ thấy cô giáo, cô cũng thấy tớ.
+    speaker: redpanda
+  - id: s-h1-38-09
+    hanzi: 你看到电影的最后了吗？
+    pinyin: nǐ kàndào diànyǐng de zuìhòu le ma?
+    vi: Cậu xem đến phần cuối phim chưa?
+    speaker: takin
+  - id: s-h1-38-10
+    hanzi: 看到了，最后他们都笑了。
+    pinyin: kàndào le, zuìhòu tāmen dōu xiào le.
+    vi: Xem rồi, cuối cùng ai cũng cười.
+    speaker: redpanda
+  - id: s-h1-38-11
+    hanzi: 你喜欢哪个歌？
+    pinyin: nǐ xǐhuan nǎ ge gē?
+    vi: Cậu thích bài hát nào?
+    speaker: takin
+  - id: s-h1-38-12
+    hanzi: 我喜欢第二个歌。
+    pinyin: wǒ xǐhuan dì èr ge gē.
+    vi: Tớ thích bài thứ hai.
+    speaker: redpanda
+  - id: s-h1-38-13
+    hanzi: 你是不是想再看一个电影？
+    pinyin: nǐ shì bu shì xiǎng zài kàn yí ge diànyǐng?
+    vi: Có phải cậu muốn xem thêm một bộ phim không?
+    speaker: takin
+  - id: s-h1-38-14
+    hanzi: 想，明天你去不去电影院？
+    pinyin: xiǎng, míngtiān nǐ qù bu qù diànyǐngyuàn?
+    vi: Muốn, mai cậu có đi rạp chiếu phim không?
+    speaker: redpanda
+  - id: s-h1-38-15
+    hanzi: 我喜欢看电影，他喜欢听歌。
+    pinyin: wǒ xǐhuan kàn diànyǐng, tā xǐhuan tīng gē.
+    vi: Tớ thích xem phim, anh ấy thích nghe nhạc.
+  - id: s-h1-38-16
+    hanzi: 他不笑，我也不笑。
+    pinyin: tā bú xiào, wǒ yě bú xiào.
+    vi: Anh ấy không cười, tớ cũng không cười.
+sections:
+  warmup: {}
+  words:
+    ids:
+      - 电影院
+      - 看见
+      - 看到
+      - 好玩儿
+      - 笑
+      - 歌
+      - 第
+      - 最后
+  grammar:
+    ids:
+      - h1-g81
+      - h1-g23
+    drills:
+      - id: q-h1-38-g01
+        type: choice
+        tests:
+          words:
+            - 歌
+          grammar:
+            - h1-g81
+        prompt:
+          kind: vi
+          text: Bài hát rất hay, phim cũng rất hay.
+        optionKind: hanzi
+        options:
+          - 歌很好听，电影也很好看
+          - 歌很好听，也电影很好看
+          - 歌很好听，电影很好看也
+        answer: 0
+      - id: q-h1-38-g02
+        type: trueFalse
+        tests:
+          words:
+            - 笑
+          grammar:
+            - h1-g81
+        prompt:
+          kind: vi
+          text: Câu này đúng không?
+        statement: 我笑了，朋友笑也了。
+        answer: false
+      - id: q-h1-38-g03
+        type: order
+        tests:
+          words:
+            - 歌
+          grammar:
+            - h1-g81
+        tiles:
+          - 歌
+          - 很
+          - 好听
+          - 电影
+          - 也
+          - 很
+          - 好看
+        answer: s-h1-38-06
+      - id: q-h1-38-g04
+        type: choice
+        tests:
+          grammar:
+            - h1-g23
+        prompt:
+          kind: vi
+          text: Phim đó có vui không?
+        optionKind: hanzi
+        options:
+          - 那个电影好不好玩儿
+          - 那个电影好不好玩儿吗
+          - 那个电影不好好玩儿
+        answer: 0
+      - id: q-h1-38-g05
+        type: trueFalse
+        tests:
+          words:
+            - 歌
+          grammar:
+            - h1-g23
+        prompt:
+          kind: vi
+          text: Câu này đúng không?
+        statement: 电影里有没有歌吗？
+        answer: false
+      - id: q-h1-38-g06
+        type: order
+        tests:
+          words:
+            - 歌
+          grammar:
+            - h1-g23
+        tiles:
+          - 电影
+          - 里
+          - 有
+          - 没
+          - 有
+          - 歌
+        answer: s-h1-38-05
+      - id: q-h1-38-g07
+        type: choice
+        tests:
+          grammar:
+            - h1-g23
+        prompt:
+          kind: vi
+          text: Có phải cậu muốn xem thêm một bộ phim không?
+        optionKind: hanzi
+        options:
+          - 你是不是想再看一个电影
+          - 你是想不看再一个电影
+          - 你想是不是再看一个电影
+        answer: 0
+      - id: q-h1-38-g08
+        type: choice
+        tests:
+          words:
+            - 看见
+        prompt:
+          kind: vi
+          text: Tớ thấy cô giáo rồi.
+        optionKind: hanzi
+        options:
+          - 我看见老师了
+          - 我看老师见了
+          - 我见看老师了
+        answer: 0
+  dialogue:
+    parts:
+      - title: Phim hôm qua
+        lines:
+          - s-h1-38-01
+          - s-h1-38-02
+          - s-h1-38-03
+          - s-h1-38-04
+      - title: Trong rạp
+        lines:
+          - s-h1-38-05
+          - s-h1-38-06
+          - s-h1-38-07
+          - s-h1-38-08
+      - title: Cuối phim
+        lines:
+          - s-h1-38-09
+          - s-h1-38-10
+          - s-h1-38-11
+          - s-h1-38-12
+          - s-h1-38-13
+          - s-h1-38-14
+    questions:
+      - id: q-h1-38-d01
+        type: choice
+        ask: Phim đó thế nào, và bạn của gấu trúc đỏ làm gì?
+        tests:
+          words:
+            - 好玩儿
+            - 笑
+          grammar:
+            - h1-g81
+        prompt:
+          kind: audio
+          ref: s-h1-38-04
+        optionKind: vi
+        options:
+          - Phim vui, cả hai cùng cười
+          - Phim vui, chỉ gấu trúc đỏ cười
+          - Phim không vui, không ai cười
+        answer: 0
+      - id: q-h1-38-d02
+        type: choice
+        ask: Takin hỏi gì?
+        tests:
+          words:
+            - 歌
+          grammar:
+            - h1-g23
+        prompt:
+          kind: audio
+          ref: s-h1-38-05
+        optionKind: vi
+        options:
+          - Trong phim có bài hát không
+          - Phim có vui không
+          - Ai đi xem phim
+        answer: 0
+      - id: q-h1-38-d03
+        type: choice
+        ask: Cuối phim mọi người thế nào?
+        tests:
+          words:
+            - 最后
+            - 笑
+        prompt:
+          kind: audio
+          ref: s-h1-38-10
+        optionKind: vi
+        options:
+          - Ai cũng cười
+          - Ai cũng khóc
+          - Ai cũng ngủ
+        answer: 0
+  listenSpeak:
+    items:
+      - id: q-h1-38-l01
+        type: tone
+        tests:
+          words:
+            - 歌
+          tone: true
+        prompt:
+          kind: audio
+          ref: 歌
+        syllable: 0
+        answer: 1
+      - id: q-h1-38-l02
+        type: choice
+        tests:
+          words:
+            - 电影院
+        prompt:
+          kind: audio
+          ref: 电影院
+        optionKind: hanzi
+        options:
+          - 电影院
+          - 看见
+          - 好玩儿
+          - 最后
+        answer: 0
+      - id: q-h1-38-l03
+        type: choice
+        tests:
+          words:
+            - 好玩儿
+        prompt:
+          kind: audio
+          ref: 好玩儿
+        optionKind: hanzi
+        options:
+          - 好玩儿
+          - 最后
+          - 看到
+          - 看见
+        answer: 0
+      - id: q-h1-38-s01
+        type: readAloud
+        tests:
+          grammar:
+            - h1-g81
+          tone: true
+        sentence: s-h1-38-04
+      - id: q-h1-38-f01
+        type: freeAnswer
+        tests:
+          words:
+            - 歌
+          grammar:
+            - h1-g81
+        prompt:
+          kind: vi
+          text: Nói về một bộ phim cậu đã xem, bài hát thế nào, phim thế nào (dùng 也).
+        rubric:
+          - Hai vế cách nhau bằng dấu phẩy
+          - Vế sau dùng 也 sau chủ ngữ
+        answer: s-h1-38-06
+  writing:
+    chars:
+      - 影
+      - 院
+      - 歌
+gate:
+  draw: 10
+  pool:
+    - id: q-h1-38-x01
+      type: choice
+      tests:
+        words:
+          - 电影院
+      prompt:
+        kind: hanzi
+        ref: 电影院
+      optionKind: vi
+      options:
+        - rạp chiếu phim
+        - bài hát
+        - cuối cùng
+        - vui, thú vị
+      answer: 0
+    - id: q-h1-38-x02
+      type: choice
+      tests:
+        words:
+          - 看见
+      prompt:
+        kind: vi
+        text: thấy (bằng mắt)
+      optionKind: hanzi
+      options:
+        - 看见
+        - 笑
+        - 歌
+        - 第
+      answer: 0
+    - id: q-h1-38-x03
+      type: choice
+      tests:
+        words:
+          - 看到
+      prompt:
+        kind: audio
+        ref: s-h1-38-09
+      optionKind: vi
+      options:
+        - Cậu xem đến phần cuối phim chưa?
+        - Cậu xem phim ở đâu?
+        - Cậu thích bài hát nào?
+      answer: 0
+    - id: q-h1-38-x04
+      type: choice
+      tests:
+        words:
+          - 好玩儿
+      prompt:
+        kind: hanzi
+        ref: 好玩儿
+      optionKind: vi
+      options:
+        - vui, thú vị
+        - cuối cùng
+        - rạp chiếu phim
+        - cười
+      answer: 0
+    - id: q-h1-38-x05
+      type: choice
+      tests:
+        words:
+          - 笑
+      prompt:
+        kind: vi
+        text: cười
+      optionKind: hanzi
+      options:
+        - 笑
+        - 歌
+        - 第
+        - 看见
+      answer: 0
+    - id: q-h1-38-x06
+      type: choice
+      tests:
+        words:
+          - 歌
+      prompt:
+        kind: hanzi
+        ref: 歌
+      optionKind: vi
+      options:
+        - bài hát
+        - cười
+        - thứ (số thứ tự)
+        - nhìn thấy
+      answer: 0
+    - id: q-h1-38-x07
+      type: choice
+      tests:
+        words:
+          - 第
+      prompt:
+        kind: vi
+        text: thứ (số thứ tự)
+      optionKind: hanzi
+      options:
+        - 第
+        - 笑
+        - 歌
+        - 看见
+      answer: 0
+    - id: q-h1-38-x08
+      type: choice
+      tests:
+        words:
+          - 最后
+      prompt:
+        kind: hanzi
+        ref: 最后
+      optionKind: vi
+      options:
+        - cuối cùng, sau hết
+        - thứ hai
+        - nhìn thấy
+        - bài hát
+      answer: 0
+    - id: q-h1-38-x09
+      type: choice
+      tests:
+        words:
+          - 歌
+        grammar:
+          - h1-g81
+      prompt:
+        kind: vi
+        text: Bài hát rất hay, phim cũng rất hay.
+      optionKind: hanzi
+      options:
+        - 歌很好听，电影也很好看
+        - 歌很好听，也电影很好看
+        - 歌很好听，电影很好看也
+      answer: 0
+    - id: q-h1-38-x10
+      type: trueFalse
+      tests:
+        words:
+          - 笑
+        grammar:
+          - h1-g81
+      prompt:
+        kind: vi
+        text: Câu này đúng không?
+      statement: 我笑了，朋友笑也了。
+      answer: false
+    - id: q-h1-38-x11
+      type: order
+      tests:
+        words:
+          - 歌
+        grammar:
+          - h1-g81
+      tiles:
+        - 歌
+        - 很
+        - 好听
+        - 电影
+        - 也
+        - 很
+        - 好看
+      answer: s-h1-38-06
+    - id: q-h1-38-x12
+      type: choice
+      tests:
+        grammar:
+          - h1-g23
+      prompt:
+        kind: vi
+        text: Phim đó có vui không?
+      optionKind: hanzi
+      options:
+        - 那个电影好不好玩儿
+        - 那个电影好不好玩儿吗
+        - 那个电影不好好玩儿
+      answer: 0
+    - id: q-h1-38-x13
+      type: trueFalse
+      tests:
+        words:
+          - 歌
+        grammar:
+          - h1-g23
+      prompt:
+        kind: vi
+        text: Câu này đúng không?
+      statement: 电影里有没有歌吗？
+      answer: false
+    - id: q-h1-38-x14
+      type: order
+      tests:
+        words:
+          - 歌
+        grammar:
+          - h1-g23
+      tiles:
+        - 电影
+        - 里
+        - 有
+        - 没
+        - 有
+        - 歌
+      answer: s-h1-38-05
+    - id: q-h1-38-x15
+      type: choice
+      tests:
+        grammar:
+          - h1-g23
+      prompt:
+        kind: vi
+        text: Có phải cậu muốn xem thêm một bộ phim không?
+      optionKind: hanzi
+      options:
+        - 你是不是想再看一个电影
+        - 你是想不看再一个电影
+        - 你想是不是再看一个电影
+      answer: 0
+    - id: q-h1-38-x16
+      type: choice
+      tests:
+        words:
+          - 看见
+        grammar:
+          - h1-g81
+      prompt:
+        kind: audio
+        ref: s-h1-38-08
+      optionKind: vi
+      options:
+        - Tớ thấy cô giáo, cô cũng thấy tớ.
+        - Tớ thấy cô giáo, cô không thấy tớ.
+        - Tớ không thấy cô giáo.
+      answer: 0
+    - id: q-h1-38-x17
+      type: choice
+      tests:
+        words:
+          - 好玩儿
+          - 笑
+        grammar:
+          - h1-g81
+      prompt:
+        kind: audio
+        ref: s-h1-38-04
+      optionKind: vi
+      options:
+        - Rất vui, tớ cười, bạn tớ cũng cười.
+        - Rất vui, tớ cười, bạn tớ không cười.
+        - Không vui, tớ không cười.
+      answer: 0
+    - id: q-h1-38-x18
+      type: choice
+      tests:
+        grammar:
+          - h1-g23
+      prompt:
+        kind: audio
+        ref: s-h1-38-03
+      optionKind: vi
+      options:
+        - Phim đó có vui không?
+        - Phim đó mấy giờ chiếu?
+        - Phim đó ở đâu?
+      answer: 0
+    - id: q-h1-38-x19
+      type: choice
+      tests:
+        grammar:
+          - h1-g23
+      prompt:
+        kind: audio
+        ref: s-h1-38-14
+      optionKind: vi
+      options:
+        - Muốn, mai cậu có đi rạp chiếu phim không?
+        - Muốn, hôm qua cậu đi rạp chiếu phim chưa?
+        - Không muốn, mai tớ không đi.
+      answer: 0
+    - id: q-h1-38-x20
+      type: choice
+      tests:
+        words:
+          - 看到
+          - 最后
+        grammar:
+          - h1-g81
+      prompt:
+        kind: audio
+        ref: s-h1-38-10
+      optionKind: vi
+      options:
+        - Xem rồi, cuối cùng ai cũng cười.
+        - Xem rồi, cuối cùng không ai cười.
+        - Chưa xem đến cuối.
+      answer: 0
+    - id: q-h1-38-x21
+      type: choice
+      tests:
+        words:
+          - 第
+          - 歌
+      prompt:
+        kind: vi
+        text: Tớ thích bài thứ hai.
+      optionKind: hanzi
+      options:
+        - 我喜欢第二个歌
+        - 我喜欢二第个歌
+        - 我喜欢个二第歌
+      answer: 0
+    - id: q-h1-38-x22
+      type: choice
+      tests:
+        words:
+          - 电影院
+      prompt:
+        kind: audio
+        ref: s-h1-38-01
+      optionKind: vi
+      options:
+        - Hôm qua cậu có đi rạp chiếu phim không?
+        - Hôm qua cậu xem phim ở nhà à?
+        - Hôm nay cậu đi rạp chiếu phim chưa?
+      answer: 0

@@ -1,0 +1,20 @@
+id: h1-g79
+level: 1
+std:
+  - 39
+title: "Vừa… vừa…: 一边…一边…"
+pattern: chủ ngữ + 一边 + động từ 1 + 一边 + động từ 2
+explain: |-
+  一边 (nhất biên, yībiān) … 一边 … nối hai việc cùng một người làm cùng lúc: 他一边吃饭，一边看电视 = anh ấy vừa ăn cơm vừa xem tivi.
+
+  Mỗi động từ có 一边 đứng ngay trước nó. Chủ ngữ chỉ nói một lần, ở đầu câu.
+examples:
+  - s-h1-37-04
+  - s-h1-37-16
+pitfalls:
+  - wrong: 我一边做饭，听歌
+    right: 我一边做饭，一边听歌
+    why: Việc thứ hai cũng cần 一边 đứng trước động từ.
+  - wrong: 我做饭一边，听歌一边
+    right: 我一边做饭，一边听歌
+    why: 一边 đứng trước động từ, không đứng sau.

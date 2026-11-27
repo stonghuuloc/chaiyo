@@ -882,7 +882,89 @@ const rows: Record<string, Row> = {
 		kind: 'etymology'
 	},
 	衣: { readings: [r('yī', 'y')], radical: '衣', ids: '⿱亠𧘇', strokes: 6, kind: 'etymology' },
-	门: { readings: [r('mén', 'môn')], radical: '門', ids: '门', strokes: 3, kind: 'etymology' }
+	门: { readings: [r('mén', 'môn')], radical: '門', ids: '门', strokes: 3, kind: 'etymology' },
+	住: { readings: [r('zhù', 'trú')], radical: '人', ids: '⿰亻主', strokes: 7, kind: 'etymology' },
+	假: {
+		readings: [r('jià', 'giá'), r('jiǎ', 'giả', true)],
+		radical: '人',
+		ids: '⿰亻叚',
+		strokes: 11,
+		kind: 'etymology'
+	},
+	净: { readings: [r('jìng', 'tịnh')], radical: '冫', ids: '⿰冫争', strokes: 8, kind: 'invented' },
+	准: {
+		readings: [r('zhǔn', 'chuẩn')],
+		radical: '冫',
+		ids: '⿰冫隹',
+		strokes: 10,
+		kind: 'invented'
+	},
+	听: {
+		readings: [r('tīng', 'thính')],
+		radical: '口',
+		ids: '⿰口斤',
+		strokes: 7,
+		kind: 'etymology'
+	},
+	告: { readings: [r('gào', 'cáo')], radical: '口', ids: '⿱𠂒口', strokes: 7, kind: 'invented' },
+	备: { readings: [r('bèi', 'bị')], radical: '夂', ids: '⿱夂田', strokes: 8, kind: 'invented' },
+	干: {
+		readings: [r('gān', 'can'), r('gàn', 'cán')],
+		radical: '干',
+		ids: '干',
+		strokes: 3,
+		kind: 'etymology'
+	},
+	得: {
+		readings: [r('de', 'đắc'), r('dé', 'đắc'), r('děi', 'đắc')],
+		radical: '彳',
+		ids: '⿰彳㝵',
+		strokes: 11,
+		kind: 'etymology'
+	},
+	忘: {
+		readings: [r('wàng', 'vong')],
+		radical: '心',
+		ids: '⿱亡心',
+		strokes: 7,
+		kind: 'etymology'
+	},
+	正: {
+		readings: [r('zhèng', 'chính')],
+		radical: '止',
+		ids: '⿱一止',
+		strokes: 5,
+		kind: 'etymology'
+	},
+	知: { readings: [r('zhī', 'tri')], radical: '矢', ids: '⿰矢口', strokes: 8, kind: 'etymology' },
+	笑: {
+		readings: [r('xiào', 'tiếu')],
+		radical: '竹',
+		ids: '⿱竹夭',
+		strokes: 10,
+		kind: 'invented'
+	},
+	第: { readings: [r('dì', 'đệ')], radical: '竹', ids: '⿱竹𢎨', strokes: 11, kind: 'etymology' },
+	答: { readings: [r('dá', 'đáp')], radical: '竹', ids: '⿱竹合', strokes: 12, kind: 'invented' },
+	考: { readings: [r('kǎo', 'khảo')], radical: '老', ids: '⿸耂丂', strokes: 6, kind: 'invented' },
+	记: { readings: [r('jì', 'ký')], radical: '言', ids: '⿰讠己', strokes: 5, kind: 'etymology' },
+	诉: {
+		readings: [r('sù', 'tố')],
+		radical: '言',
+		ids: '⿰讠斥',
+		strokes: 7,
+		kind: 'invented'
+	},
+	试: { readings: [r('shì', 'thí')], radical: '言', ids: '⿰讠式', strokes: 8, kind: 'etymology' },
+	话: {
+		readings: [r('huà', 'thoại')],
+		radical: '言',
+		ids: '⿰讠舌',
+		strokes: 8,
+		kind: 'etymology'
+	},
+	道: { readings: [r('dào', 'đạo')], radical: '辵', ids: '⿺辶首', strokes: 12, kind: 'etymology' },
+	问: { readings: [r('wèn', 'vấn')], radical: '門', ids: '⿵门口', strokes: 6, kind: 'etymology' }
 };
 
 // drafts for chars the vault has not reached yet; the vault's own entry wins once it exists
@@ -1246,6 +1328,72 @@ const local: Record<string, Mnemonic> = {
 		am: '"xuyên" trong xuyên qua, xuyên suốt',
 		doiThat: '穿衣服 là mặc quần áo; 穿过马路 là băng qua đường',
 		tuongPhan: '≠ 牙 (yá, răng): 穿 có 穴 che bên trên'
+	},
+	住: {
+		hinh: '亻 người + 主 chủ → người ở lại làm chủ một chỗ = ở, trú',
+		am: '"trú" trong cư trú, trú ngụ',
+		doiThat: '你住哪儿？ — hỏi chỗ ở; 住址 trên đơn đăng ký',
+		tuongPhan: '≠ 主 (zhǔ, chủ): 住 có thêm 亻 bên trái'
+	},
+	净: {
+		hinh: '冫 nước lạnh + 争 tranh nhau → nước cuốn sạch bụi bặm = sạch',
+		am: '"tịnh" trong thanh tịnh',
+		doiThat: '干净 — nhãn "sạch sẽ" ở phòng khách sạn',
+		tuongPhan: '≠ 争 (zhēng, tranh): 净 có 冫 bên trái'
+	},
+	准: {
+		hinh: '冫 + 隹 chim → chim đậu yên trên mặt nước phẳng = chuẩn, đúng',
+		am: '"chuẩn" trong tiêu chuẩn, chuẩn bị',
+		doiThat: '准备 trên thông báo; 准时 là đúng giờ',
+		tuongPhan: '≠ 难 (nán, khó): cùng có 隹, 准 có 冫 còn 难 có 又'
+	},
+	告: {
+		hinh: '口 miệng + 牛 trâu → miệng kêu cho trâu hiểu = báo cho biết',
+		am: '"cáo" trong báo cáo, thông cáo',
+		doiThat: '告诉我 khi nhờ nói; 广告 là quảng cáo',
+		tuongPhan: '≠ 吉 (jí, cát): 告 có nét thò lên ở đầu'
+	},
+	备: {
+		hinh: '夂 chân đi + 田 ruộng → ra ruộng mang đủ đồ = chuẩn bị đầy đủ',
+		am: '"bị" trong chuẩn bị, trang bị',
+		doiThat: '准备好了吗？ — hỏi đã sẵn sàng chưa',
+		tuongPhan: '≠ 各 (gè): 备 có 田 ở dưới, 各 có 口'
+	},
+	笑: {
+		hinh: '竹 tre + 夭 uốn → tre uốn cong trong gió như người cười ngả nghiêng = cười',
+		am: '"tiếu" trong tiếu lâm, tiếu ngạo',
+		doiThat: '哈哈笑 trong tin nhắn; emoji cười',
+		tuongPhan: '≠ 夭 (yāo): 笑 có 竹 trên đầu'
+	},
+	答: {
+		hinh: '竹 ống tre + 合 khớp → nắp ống khớp với ống = đáp lại khớp câu hỏi',
+		am: '"đáp" trong trả đáp, đáp án',
+		doiThat: '回答, 答案 trên đề thi',
+		tuongPhan: '≠ 合 (hé, hợp): 答 có 竹 trên đầu'
+	},
+	考: {
+		hinh: '耂 người già + 丂 → người từng trải xem xét kỹ = khảo, thi',
+		am: '"khảo" trong khảo thí, khảo cổ',
+		doiThat: '考试 trên lịch học',
+		tuongPhan: '≠ 老 (lǎo, già): 考 có 丂 ở dưới'
+	},
+	记: {
+		hinh: '讠 lời nói + 己 mình → lời của mình ghi vào lòng = nhớ, ghi chép',
+		am: '"ký" trong nhật ký, ghi ký',
+		doiThat: '日记; 记住 trong app học',
+		tuongPhan: '≠ 己 (jǐ, kỷ): 记 có 讠 bên trái'
+	},
+	诉: {
+		hinh: '讠 lời nói + 斥 đẩy ra → đẩy lời ra cho người khác nghe = kể, tố',
+		am: '"tố" trong tố cáo, tố tụng',
+		doiThat: '告诉你 trong tin nhắn',
+		tuongPhan: '≠ 斥 (chì): 诉 có 讠 bên trái'
+	},
+	试: {
+		hinh: '讠 lời nói + 式 mẫu → làm theo mẫu rồi nói kết quả = thử, thi',
+		am: '"thí" trong thí nghiệm, khảo thí',
+		doiThat: '考试, 试试 khi thử đồ',
+		tuongPhan: '≠ 式 (shì, thức): 试 có 讠 bên trái'
 	}
 };
 
