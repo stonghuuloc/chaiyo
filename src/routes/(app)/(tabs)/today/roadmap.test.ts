@@ -1,4 +1,4 @@
-import { CURRICULUM } from '#lib/curriculum/index.js';
+import { CURRICULUM, LESSONS } from '#lib/curriculum/index.js';
 import { initialState, type State } from '#lib/study/index.js';
 import { describe, expect, it } from 'vitest';
 import { roadmapSlice } from './roadmap';
@@ -90,7 +90,7 @@ describe('roadmapSlice', () => {
 		// Assert
 		expect(rows.map((r) => r.id)).toEqual(ids.slice(-4));
 		expect(rows.map((r) => r.status)).toEqual(['done', 'done', 'now', 'locked']);
-		expect(rows[3].after).toBe(CURRICULUM.lessons.find((l) => l.id === ids.at(-2))!.n);
+		expect(rows[3].after).toBe(LESSONS.find((l) => l.id === ids.at(-2))!.n);
 	});
 
 	it('Given_PlacementUnlockedTwo_When_Slice_Then_SecondIsOpen', () => {

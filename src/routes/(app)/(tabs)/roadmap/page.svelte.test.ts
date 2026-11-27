@@ -327,7 +327,8 @@ describe('/roadmap', () => {
 		// Assert
 		expect(page.sum()).toBe('HSK 1 · 1/40 bài · 300 từ mới');
 		expect(page.rowNote('h1-01')).toBe('Đã xong · điểm cao nhất 85%');
-		expect(page.cardTitle()).toBe('Bài 2 · Bạn tên gì? 你叫什么名字');
+		const bai2 = LESSONS.find((l) => l.id === 'h1-02')!;
+		expect(page.cardTitle()).toBe(`Bài 2 · ${bai2.title} ${bai2.titleHanzi}`);
 		expect(page.rowNote('h1-03')).toBe('Mở khi qua Bài 2');
 	});
 

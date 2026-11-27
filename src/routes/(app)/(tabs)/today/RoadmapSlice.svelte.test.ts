@@ -1,5 +1,5 @@
 import { flushSync, mount, unmount } from 'svelte';
-import { CURRICULUM } from '#lib/curriculum/index.js';
+import { CURRICULUM, LESSONS } from '#lib/curriculum/index.js';
 import { initialState } from '#lib/study/index.js';
 import { afterEach, describe, expect, it } from 'vitest';
 import RoadmapSlice from './RoadmapSlice.svelte';
@@ -37,6 +37,11 @@ afterEach(() => {
 	target = app = undefined;
 });
 
+const baiTitle = (id: string) => {
+	const l = LESSONS.find((x) => x.id === id)!;
+	return `Bài ${l.n} · ${l.title} ${l.titleHanzi}`;
+};
+
 describe('RoadmapSlice', () => {
 	it('Given_Ac6Rows_When_Render_Then_FourRowsTitlesAndNotes', () => {
 		// Arrange / Act
@@ -47,8 +52,8 @@ describe('RoadmapSlice', () => {
 		expect(slice.titles()).toEqual([
 			'Bài 0 · Nhập môn 拼音',
 			'Bài 1 · Xin chào 你好',
-			'Bài 2 · Bạn tên gì? 你叫什么名字',
-			'Bài 3 · Đây là ai? 这是谁'
+			baiTitle('h1-02'),
+			baiTitle('h1-03')
 		]);
 		expect(slice.notes()).toEqual(['Đã xong', 'Đang học', 'Mở khi qua Bài 1', 'Mở khi qua Bài 2']);
 	});
