@@ -50,3 +50,45 @@ export function isStandalone(
 export function isIosTab(nav: { standalone?: boolean }): boolean {
 	return nav.standalone === false;
 }
+
+type InstallEvent = Event & {
+	prompt(): Promise<void>;
+	userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+};
+
+export function createInstallSource() {
+	let kept: InstallEvent | null = null;
+	const subs = new Set<() => void>();
+	const notify = () => subs.forEach((fn) => fn());
+	return {
+		listen(target: Pick<EventTarget, 'addEventListener'>) {
+			target.addEventListener('beforeinstallprompt', (e) => {
+				e.preventDefault();
+				kept = e as InstallEvent;
+				notify();
+			});
+			target.addEventListener('appinstalled', () => {
+				kept = null;
+				notify();
+			});
+		},
+		has: () => kept !== null,
+		async prompt(): Promise<'accepted' | 'dismissed' | null> {
+			const e = kept;
+			if (!e) return null;
+			kept = null;
+			notify();
+			await e.prompt();
+			return (await e.userChoice).outcome;
+		},
+		subscribe(fn: () => void): () => void {
+			subs.add(fn);
+			return () => void subs.delete(fn);
+		}
+	};
+}
+
+export const install = createInstallSource();
+
+export const listenForInstall = (target: Pick<EventTarget, 'addEventListener'>) =>
+	install.listen(target);

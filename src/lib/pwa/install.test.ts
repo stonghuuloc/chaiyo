@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
+	createInstallSource,
 	DISMISS_KEY,
 	isIosTab,
 	isStandalone,
@@ -280,5 +281,96 @@ describe('isIosTab', () => {
 
 		// Assert
 		expect(value).toBe(false);
+	});
+});
+
+const bip = (outcome: 'accepted' | 'dismissed' = 'dismissed') => {
+	const prompt = vi.fn(async () => {});
+	const event = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), {
+		prompt,
+		userChoice: Promise.resolve({ outcome })
+	});
+	return { event, prompt };
+};
+
+const listening = () => {
+	const target = new EventTarget();
+	const source = createInstallSource();
+	source.listen(target);
+	return { target, source };
+};
+
+describe('createInstallSource', () => {
+	it('Given_Bip_When_Dispatch_Then_PreventDefaultKeptNotified', () => {
+		// Arrange
+		const { target, source } = listening();
+		const fn = vi.fn();
+		source.subscribe(fn);
+		const { event } = bip();
+
+		// Act
+		target.dispatchEvent(event);
+
+		// Assert
+		expect(event.defaultPrevented).toBe(true);
+		expect(source.has()).toBe(true);
+		expect(fn).toHaveBeenCalledTimes(1);
+	});
+
+	it('Given_Kept_When_Prompt_Then_CallsOnceReturnsOutcomeAndEmpties', async () => {
+		// Arrange
+		const { target, source } = listening();
+		const { event, prompt } = bip('dismissed');
+		target.dispatchEvent(event);
+
+		// Act
+		const first = await source.prompt();
+		const second = await source.prompt();
+
+		// Assert
+		expect(first).toBe('dismissed');
+		expect(second).toBeNull();
+		expect(prompt).toHaveBeenCalledTimes(1);
+		expect(source.has()).toBe(false);
+	});
+
+	it('Given_None_When_Prompt_Then_Null', async () => {
+		// Arrange
+		const { source } = listening();
+
+		// Act
+		const outcome = await source.prompt();
+
+		// Assert
+		expect(outcome).toBeNull();
+	});
+
+	it('Given_Kept_When_AppInstalled_Then_EmptyAndNotified', () => {
+		// Arrange
+		const { target, source } = listening();
+		target.dispatchEvent(bip().event);
+		const fn = vi.fn();
+		source.subscribe(fn);
+
+		// Act
+		target.dispatchEvent(new Event('appinstalled'));
+
+		// Assert
+		expect(source.has()).toBe(false);
+		expect(fn).toHaveBeenCalledTimes(1);
+	});
+
+	it('Given_Unsubscribed_When_Dispatch_Then_NotCalled', () => {
+		// Arrange
+		const { target, source } = listening();
+		const fn = vi.fn();
+		const off = source.subscribe(fn);
+		off();
+
+		// Act
+		target.dispatchEvent(bip().event);
+
+		// Assert
+		expect(fn).not.toHaveBeenCalled();
 	});
 });
