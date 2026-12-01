@@ -7,7 +7,7 @@ export type GradeOutcome =
 
 export type Invoke = (
 	body: GradeInput
-) => Promise<{ data: unknown; error: { context?: unknown } | null }>;
+) => Promise<{ data: unknown; error: (Error & { context?: unknown }) | null }>;
 
 const Result = z.object({
 	sentences: z.array(z.object({ text: z.string(), ok: z.boolean(), feedback_vi: z.string() })),
