@@ -56,6 +56,7 @@ describe('credits page', () => {
 		['CC-CEDICT', 'CC BY-SA'],
 		['CVDICT', 'CC BY-SA'],
 		['Hanzi Writer data', 'Arphic Public License'],
+		['AR PL UKai', 'Arphic Public License'],
 		['Giọng đọc TTS (Azure)', 'Microsoft Azure Speech, Product Terms']
 	])('Given_Page_Then_EachAC2NameShowsItsLicence %s', (name, licence) => {
 		const row = render().row(name);
