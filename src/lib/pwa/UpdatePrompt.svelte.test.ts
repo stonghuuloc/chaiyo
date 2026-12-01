@@ -67,6 +67,18 @@ describe('UpdatePrompt', () => {
 		expect(toast()?.querySelector('svg')).toBeNull();
 	});
 
+	it('Given_NoServiceWorker_When_Mount_Then_NoToast', async () => {
+		// Arrange
+		Reflect.deleteProperty(navigator, 'serviceWorker');
+
+		// Act
+		await show();
+
+		// Assert
+		expect('serviceWorker' in navigator).toBe(false);
+		expect(toast()).toBeNull();
+	});
+
 	it('Given_WaitingOnLessonRoute_When_Mount_Then_NoToast', async () => {
 		// Arrange
 		stubWorker();

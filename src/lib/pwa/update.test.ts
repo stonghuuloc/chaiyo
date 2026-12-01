@@ -109,6 +109,34 @@ describe('watchUpdate', () => {
 		expect(onWaiting).toHaveBeenCalledWith(next);
 	});
 
+	it('Given_InstallingAtLoad_When_Redundant_Then_NoCall', async () => {
+		// Arrange
+		const sw = new FakeContainer(true);
+		const installing = new FakeWorker();
+		sw.reg!.installing = installing;
+		const { onWaiting } = await watch(sw);
+
+		// Act
+		installing.state = 'redundant';
+		installing.dispatchEvent(new Event('statechange'));
+
+		// Assert
+		expect(onWaiting).not.toHaveBeenCalled();
+	});
+
+	it('Given_UpdateFoundNoInstalling_When_Fired_Then_NoThrowNoCall', async () => {
+		// Arrange
+		const sw = new FakeContainer(true);
+		const { onWaiting } = await watch(sw);
+
+		// Act
+		const act = () => sw.reg!.dispatchEvent(new Event('updatefound'));
+
+		// Assert
+		expect(act).not.toThrow();
+		expect(onWaiting).not.toHaveBeenCalled();
+	});
+
 	it('Given_InstalledNoController_When_StateChange_Then_NoCall', async () => {
 		// Arrange
 		const sw = new FakeContainer(false);
