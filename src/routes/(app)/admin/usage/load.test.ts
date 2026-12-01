@@ -27,6 +27,7 @@ const stored = (v: string | null) =>
 	});
 
 beforeEach(() => {
+	vi.resetModules();
 	rpc.mockReset();
 	depends.mockReset();
 	stored(null);
@@ -35,6 +36,24 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('admin usage load', () => {
+	it('Given_SaveFails_When_Picked30_Then_BothRpcsDays30', async () => {
+		vi.stubGlobal('localStorage', {
+			getItem: vi.fn(() => '7'),
+			setItem: vi.fn(() => {
+				throw new Error('quota');
+			})
+		});
+		answer(true);
+		const { saveDays } = await import('#lib/admin/usage-view.js');
+		saveDays(localStorage, 30);
+		const data = (await run()) as { days: number };
+		expect(data.days).toBe(30);
+		expect(rpc.mock.calls.slice(1)).toEqual([
+			['admin_usage', { p_days: 30 }],
+			['admin_reminders', { p_days: 30 }]
+		]);
+	});
+
 	it('Given_Stored30_Then_BothRpcsDays30', async () => {
 		stored('30');
 		answer(true);

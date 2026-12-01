@@ -7,7 +7,10 @@ export const DAYS_KEY = 'chaiyo:usage-days';
 
 type Store = Pick<Storage, 'getItem' | 'setItem'>;
 
+let picked: 7 | 30 | null = null;
+
 export function readDays(store: Store): 7 | 30 {
+	if (picked) return picked;
 	try {
 		return store.getItem(DAYS_KEY) === '30' ? 30 : 7;
 	} catch {
@@ -16,6 +19,7 @@ export function readDays(store: Store): 7 | 30 {
 }
 
 export function saveDays(store: Store, days: 7 | 30) {
+	picked = days;
 	try {
 		store.setItem(DAYS_KEY, String(days));
 	} catch {

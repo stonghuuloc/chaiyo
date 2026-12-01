@@ -38,6 +38,13 @@ describe('usage range storage', () => {
 		expect(s.setItem).toHaveBeenCalledWith('chaiyo:usage-days', '30');
 	});
 
+	it('Given_SetItemThrows_When_Save30_Then_ReadIs30', async () => {
+		vi.resetModules();
+		const fresh = await import('./usage-view');
+		fresh.saveDays(broken(), 30);
+		expect(fresh.readDays(store('7'))).toBe(30);
+	});
+
 	it('Given_SetItemThrows_Then_NoThrow', () => {
 		const s = broken();
 		expect(() => saveDays(s, 7)).not.toThrow();
