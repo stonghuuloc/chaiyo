@@ -439,6 +439,9 @@ verify_jwt = true
 [functions.speech]
 verify_jwt = true
 
+[functions.grade]
+verify_jwt = true
+
 [analytics]
 enabled = false
 port = 56327

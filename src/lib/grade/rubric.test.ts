@@ -20,7 +20,10 @@ const walk = (node: unknown, visit: (o: Record<string, unknown>) => void) => {
 
 describe('splitSentences', () => {
 	it('Given_TwoSentencesNoFinalMark_When_Split_Then_2', () => {
-		expect(splitSentences('我周末去公园。我们吃了很多饭')).toEqual(['我周末去公园。', '我们吃了很多饭']);
+		expect(splitSentences('我周末去公园。我们吃了很多饭')).toEqual([
+			'我周末去公园。',
+			'我们吃了很多饭'
+		]);
 	});
 
 	it('Given_NewlinesAndBang_When_Split_Then_KeepsMarks', () => {
