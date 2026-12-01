@@ -15,7 +15,8 @@ export const load: PageLoad = async ({ params, url }) => {
 		const { contentSha, mock } = await catalog.mock(entry.id);
 		return { shell: { template: 'focus' } satisfies Shell, level, mode, contentSha, mock };
 	} catch (e) {
-		if (e instanceof CatalogError && e.code === 'not-found') throw error(404, `no mock ${entry.id}`);
+		if (e instanceof CatalogError && e.code === 'not-found')
+			throw error(404, `no mock ${entry.id}`);
 		if (e instanceof CatalogError && e.code === 'offline') throw error(503, 'offline');
 		throw e;
 	}

@@ -92,7 +92,14 @@
 			{entry.item.text}
 		</p>
 		{#if entry.item.q}
-			<p data-part="q" lang="zh" class="mt-2 font-hanzi text-[22px]">★ {entry.item.q}</p>
+			<p
+				data-part="q"
+				lang="zh"
+				class="mt-2 inline-flex items-center gap-1.5 font-hanzi text-[22px]"
+			>
+				<svg class="size-5 fill-current" aria-hidden="true"><use href="#i-fill-star" /></svg>
+				{entry.item.q}
+			</p>
 		{/if}
 	</div>
 {/if}

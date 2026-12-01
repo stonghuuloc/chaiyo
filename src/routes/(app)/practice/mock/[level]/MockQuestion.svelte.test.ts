@@ -161,7 +161,9 @@ describe('MockQuestion', () => {
 		const { root } = mountQuestion({ entry: items[35], playsLeft: null });
 		expect(root.querySelector('[data-part=listen]')).toBeNull();
 		expect(text(root.querySelector('[data-part=prompt]'))).toBe(items[35].item.text);
-		expect(text(root.querySelector('[data-part=q]'))).toBe(`★ ${items[35].item.q}`);
+		const q = root.querySelector('[data-part=q]');
+		expect(text(q)).toBe(items[35].item.q);
+		expect(q?.querySelector('use')?.getAttribute('href')).toBe('#i-fill-star');
 	});
 
 	it('Given_ReadingNoQ_Then_NoQLine', () => {

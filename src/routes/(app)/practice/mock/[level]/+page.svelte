@@ -21,7 +21,10 @@
 
 	let { data } = $props();
 
-	type Player = { play: (key: string, o: { slow: boolean }) => Promise<boolean>; pause: () => void };
+	type Player = {
+		play: (key: string, o: { slow: boolean }) => Promise<boolean>;
+		pause: () => void;
+	};
 
 	let run = $state.raw(untrack(() => createRun(data.mock, data.mode)));
 	let current = $state<Cta | null>(null);
@@ -121,7 +124,7 @@
 				class="grid grid-cols-[repeat(var(--n),1fr)] gap-[2px]"
 				style="--n:{total}"
 			>
-				{#each run.items as _, i (i)}
+				{#each run.items.keys() as i (i)}
 					{@const on = done || i < run.n}
 					<i class="h-1 rounded-pill {on ? 'bg-lantern-red' : 'bg-ruled-line'}" data-on={on}></i>
 				{/each}

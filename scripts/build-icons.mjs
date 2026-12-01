@@ -43,6 +43,7 @@ export const ICONS = [
 	['i-fill-shield', 'shield-user-bold-duotone'],
 	['i-fill-snowflake', 'snowflake-bold-duotone'],
 	['i-fill-speaker-high', 'volume-loud-bold-duotone'],
+	['i-fill-star', 'star-bold-duotone'],
 	['i-fill-suitcase', 'suitcase-bold-duotone'],
 	['i-fill-trash', 'trash-bin-minimalistic-bold-duotone'],
 	['i-fill-user-block', 'user-block-bold-duotone'],

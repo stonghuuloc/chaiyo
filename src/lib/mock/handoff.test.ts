@@ -48,8 +48,7 @@ describe('mock result hand-off', () => {
 
 	it('Given_NoPicks_Then_Null', () => {
 		const s = memory();
-		const { picks: _, ...rest } = handoff;
-		s.setItem(MOCK_RESULT, JSON.stringify(rest));
+		s.setItem(MOCK_RESULT, JSON.stringify({ ...handoff, picks: undefined }));
 		expect(readMockResult(s, 'h1-mock-1')).toBeNull();
 	});
 
