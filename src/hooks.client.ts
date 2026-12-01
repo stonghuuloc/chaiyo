@@ -1,10 +1,10 @@
 import * as Sentry from '@sentry/sveltekit';
 import type { HandleClientError } from '@sveltejs/kit/hooks';
-import { listenForInstall } from '#lib/pwa/install.js';
+import { install } from '#lib/pwa/install.js';
 import { sentryOptions } from '#lib/sentry.js';
 
 Sentry.init(sentryOptions);
-listenForInstall(window);
+install.listen(window);
 
 const handleClientError: HandleClientError = ({ error }) => {
 	console.error(error);

@@ -89,6 +89,3 @@ export function createInstallSource() {
 }
 
 export const install = createInstallSource();
-
-export const listenForInstall = (target: Pick<EventTarget, 'addEventListener'>) =>
-	install.listen(target);

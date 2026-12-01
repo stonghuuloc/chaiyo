@@ -12,7 +12,7 @@ vi.mock('$app/state', () => ({
 	}
 }));
 
-const { listenForInstall } = await import('#lib/pwa/install.js');
+const { install } = await import('#lib/pwa/install.js');
 const { default: InstallPrompt } = await import('./InstallPrompt.svelte');
 
 const T = 1796090410000;
@@ -52,7 +52,7 @@ const toast = () => document.querySelector('[role="status"]');
 const button = () => document.querySelector<HTMLButtonElement>('[role="status"] button');
 
 beforeAll(() => {
-	listenForInstall(window);
+	install.listen(window);
 });
 
 beforeEach(() => {
@@ -112,6 +112,36 @@ describe('InstallPrompt install offer', () => {
 
 		// Assert
 		expect(prompt).toHaveBeenCalledTimes(1);
+		expect(localStorage.getItem(KEY)).toBeNull();
+		expect(toast()).toBeNull();
+	});
+
+	it('Given_PromptRejects_When_Tap_Then_NoUnhandledRejectionNoStampClosed', async () => {
+		// Arrange
+		const prompt = vi.fn(async () => {
+			throw new Error('NotAllowedError');
+		});
+		window.dispatchEvent(
+			Object.assign(new Event('beforeinstallprompt', { cancelable: true }), {
+				prompt,
+				userChoice: Promise.resolve({ outcome: 'dismissed' as const })
+			})
+		);
+		const unhandled = vi.fn();
+		window.addEventListener('unhandledrejection', unhandled);
+		process.on('unhandledRejection', unhandled);
+		show();
+
+		// Act
+		button()?.click();
+		await drain();
+		await new Promise((r) => setTimeout(r, 0));
+
+		// Assert
+		window.removeEventListener('unhandledrejection', unhandled);
+		process.off('unhandledRejection', unhandled);
+		expect(prompt).toHaveBeenCalledTimes(1);
+		expect(unhandled).not.toHaveBeenCalled();
 		expect(localStorage.getItem(KEY)).toBeNull();
 		expect(toast()).toBeNull();
 	});

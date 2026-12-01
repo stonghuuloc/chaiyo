@@ -48,7 +48,7 @@
 			markDismissed(localStorage, Date.now());
 			return;
 		}
-		const outcome = await install.prompt();
+		const outcome = await install.prompt().catch(() => null);
 		if (outcome === 'dismissed') markDismissed(localStorage, Date.now());
 	}
 </script>
