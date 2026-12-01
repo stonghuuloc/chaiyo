@@ -1,11 +1,28 @@
 <script lang="ts">
 	import { m } from '#lib/paraglide/messages.js';
 	import { resolve } from '$app/paths';
+	import type { GradeOutcome } from '#lib/grade/client.js';
+	import type { GradeInput } from '#lib/grade/handler.js';
+	import Button from '#lib/ui/Button.svelte';
+	import DoanFlow from './DoanFlow.svelte';
 	import { ENTRIES, noteFor, type SkillKey } from './skills';
 
-	let { k, level, lv }: { k: SkillKey; level?: number; lv?: number } = $props();
+	let {
+		k,
+		level,
+		lv,
+		grade
+	}: {
+		k: SkillKey;
+		level?: number;
+		lv?: number;
+		grade?: (input: GradeInput) => Promise<GradeOutcome>;
+	} = $props();
 
 	const entry = $derived(ENTRIES[k]);
+	const writing = $derived(
+		k === 'doan' && level !== undefined && level >= 3 && grade !== undefined
+	);
 </script>
 
 <article data-k={k} class="flex flex-col gap-4 pb-8">
@@ -40,8 +57,13 @@
 		{noteFor(k, level, lv)}
 	</p>
 
-	<a
-		href={resolve('/(app)/(tabs)/practice')}
-		class="rounded-full bg-lantern-red p-4 text-center font-bold text-white">{m.skill_back()}</a
-	>
+	{#if writing && level !== undefined && grade}
+		<DoanFlow {level} {grade} />
+		<Button variant="outline" href={resolve('/(app)/(tabs)/practice')}>{m.skill_back()}</Button>
+	{:else}
+		<a
+			href={resolve('/(app)/(tabs)/practice')}
+			class="rounded-full bg-lantern-red p-4 text-center font-bold text-white">{m.skill_back()}</a
+		>
+	{/if}
 </article>

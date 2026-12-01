@@ -8,8 +8,9 @@ vi.mock('$app/paths', () => ({
 	resolve: (id: string) => (id === '/(app)/(tabs)/practice' ? '/practice' : id)
 }));
 
-const hoisted = vi.hoisted(() => ({ load: vi.fn() }));
+const hoisted = vi.hoisted(() => ({ load: vi.fn(), invoke: vi.fn() }));
 vi.mock('#lib/learner/index.js', () => ({ learnerLedger: hoisted.load }));
+vi.mock('#lib/supabase.js', () => ({ supabase: { functions: { invoke: hoisted.invoke } } }));
 
 const { default: Page } = await import('./+page.svelte');
 
@@ -47,6 +48,7 @@ let app: Record<string, unknown> | undefined;
 afterEach(() => {
 	listeners.clear();
 	hoisted.load.mockReset();
+	hoisted.invoke.mockReset();
 	if (app) unmount(app as never);
 	target?.remove();
 	target = app = undefined;
@@ -88,6 +90,10 @@ const mountThi = async (lv?: number, withSession = true) => {
 };
 
 const notes = (root: HTMLElement) => [...root.querySelectorAll('[data-part="demo-note"]')];
+const backLink = (root: HTMLElement) =>
+	[...root.querySelectorAll('a')].find((a) => a.textContent?.trim() === 'Về Luyện tập')!;
+const reds = (root: HTMLElement) =>
+	root.querySelectorAll('a.bg-lantern-red, button.bg-lantern-red');
 
 describe('practice skill entry', () => {
 	it.each(SKILL_KEYS)('Given_EachK_%s_When_Render_Then_H1_ThreeLi_OneSample_BackLink', (k) => {
@@ -225,8 +231,94 @@ describe('practice skill entry', () => {
 		// Act
 		const root = await mountWithSession('doan');
 		// Assert
-		expect(root.querySelectorAll('button, input')).toHaveLength(0);
+		expect(root.querySelectorAll('button, input, textarea')).toHaveLength(0);
 		expect(notes(root)).toHaveLength(1);
+		expect(backLink(root).classList.contains('bg-lantern-red')).toBe(true);
+	});
+
+	it('Given_DoanHsk2_Then_NoTextarea', async () => {
+		// Arrange
+		current = atLevel(2);
+		hoisted.load.mockResolvedValue(ledger);
+		// Act
+		const root = await mountWithSession('doan');
+		// Assert
+		expect(root.querySelectorAll('button, input, textarea')).toHaveLength(0);
+		expect(notes(root)[0].textContent).toBe('Mở khi bạn tới HSK 3. Bạn đang ở HSK 2.');
+	});
+
+	it('Given_DoanNoSession_Then_NoTextarea', () => {
+		// Arrange
+		// Act
+		const root = mountPage('doan');
+		// Assert
+		expect(root.querySelectorAll('textarea')).toHaveLength(0);
+	});
+
+	it('Given_DoanLedgerRejects_Then_NoTextarea', async () => {
+		// Arrange
+		hoisted.load.mockRejectedValue(new Error('ledger down'));
+		// Act
+		const root = await mountWithSession('doan');
+		// Assert
+		expect(root.querySelectorAll('textarea')).toHaveLength(0);
+	});
+
+	it('Given_DoanHsk3_Then_OneTextareaBackLinkOutline', async () => {
+		// Arrange
+		current = atLevel(3);
+		hoisted.load.mockResolvedValue(ledger);
+		// Act
+		const root = await mountWithSession('doan');
+		// Assert
+		expect(root.querySelectorAll('textarea')).toHaveLength(1);
+		const back = backLink(root);
+		expect(back.classList.contains('bg-lantern-red')).toBe(false);
+		expect(back.classList.contains('border-ruled-line')).toBe(true);
+		expect(reds(root)).toHaveLength(1);
+		expect(reds(root)[0].textContent?.trim()).toBe('Nộp bài');
+	});
+
+	it('Given_DoanHsk2_When_PublishHsk3_Then_TextareaAppears', async () => {
+		// Arrange
+		current = atLevel(2);
+		hoisted.load.mockResolvedValue(ledger);
+		const root = await mountWithSession('doan');
+		expect(root.querySelectorAll('textarea')).toHaveLength(0);
+		// Act
+		publish(atLevel(3));
+		await settle();
+		// Assert
+		expect(root.querySelectorAll('textarea')).toHaveLength(1);
+	});
+
+	it('Given_DoanHsk3_When_Submit_Then_InvokeGradeWithBody', async () => {
+		// Arrange
+		current = atLevel(3);
+		hoisted.load.mockResolvedValue(ledger);
+		hoisted.invoke.mockResolvedValue({
+			data: {
+				sentences: [{ text: '我周末去公园。', ok: true, feedback_vi: 'Câu đúng.' }],
+				score: 72,
+				label: 'điểm ước tính'
+			},
+			error: null
+		});
+		const root = await mountWithSession('doan');
+		const area = root.querySelector('textarea')!;
+		area.value = '我周末去公园。';
+		area.dispatchEvent(new Event('input', { bubbles: true }));
+		flushSync();
+		// Act
+		root.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+		await settle();
+		await settle();
+		// Assert
+		expect(hoisted.invoke).toHaveBeenCalledTimes(1);
+		expect(hoisted.invoke).toHaveBeenCalledWith('grade', {
+			body: { kind: 'doan', level: 3, prompt: 'weekend', text: '我周末去公园。' }
+		});
+		expect(root.querySelector('[data-part="result"] h2')?.textContent).toBe('72/100');
 	});
 
 	it('Given_ThiHsk1Lv1_Then_OneDashedNoteAc4Lv1Literal', async () => {
