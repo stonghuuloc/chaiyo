@@ -1,5 +1,9 @@
 <script lang="ts">
+	import { gradeDoan } from '#lib/grade/client.js';
+	import type { GradeInput } from '#lib/grade/handler.js';
 	import { learnerLedger } from '#lib/learner/index.js';
+	import { supabase } from '#lib/supabase.js';
+	import { publishedHsk } from '#lib/social/stats.js';
 	import { currentLevel, type State } from '#lib/study/index.js';
 	import SkillEntry from './SkillEntry.svelte';
 
@@ -27,4 +31,12 @@
 	});
 </script>
 
-<SkillEntry k={data.k} level={study ? currentLevel(study) : undefined} lv={data.lv} />
+<SkillEntry
+	k={data.k}
+	level={study ? (data.k === 'doan' ? publishedHsk(study) : currentLevel(study)) : undefined}
+	lv={data.lv}
+	grade={data.session
+		? (input: GradeInput) =>
+				gradeDoan((body) => supabase.functions.invoke('grade', { body }), input)
+		: undefined}
+/>

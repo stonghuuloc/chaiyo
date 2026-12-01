@@ -16,6 +16,21 @@ export type PublicStats = {
 
 const numberOf = (id: string | undefined) => LESSONS.find((l) => l.id === id)?.n;
 
+// Same rule as v_level in supabase/migrations/20261129000200_friends_board.sql: correct section or gate answers only.
+export const publishedHsk = (state: State): number =>
+	Math.min(
+		currentLevel(state),
+		Object.values(state.runs).reduce((top, { step, answers }) => {
+			if (
+				(step.kind !== 'section' && step.kind !== 'gate') ||
+				!Object.values(answers).some(Boolean)
+			)
+				return top;
+			const level = state.curriculum.lessons.find((l) => l.id === step.lesson)?.level ?? 1;
+			return Math.max(top, level);
+		}, 1)
+	);
+
 export function publicStats(state: State, now: Date): PublicStats {
 	const today = localDate(now, state.tz);
 	const monday = addDays(today, -((new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7));
@@ -31,7 +46,7 @@ export function publicStats(state: State, now: Date): PublicStats {
 			return firsts.length > 0 && localDate(new Date(firsts.sort()[0]), state.tz) >= monday;
 		}).length,
 		wordsKnown: entries.length,
-		hsk: currentLevel(state),
+		hsk: publishedHsk(state),
 		lesson: numberOf(roadAnchor(state)) ?? Math.max(0, ...passed.map((id) => numberOf(id) ?? 0)),
 		badges: Object.keys(state.badges).sort()
 	};

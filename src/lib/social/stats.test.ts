@@ -3,7 +3,13 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { CURRICULUM } from '#lib/curriculum/index.js';
 import { countDays } from '#lib/study/fixtures/streak.js';
 import { initialState, type Card, type State } from '#lib/study/index.js';
-import { publicStats, publishOnChange, publishStats, type PublicStats } from './stats';
+import {
+	publicStats,
+	publishedHsk,
+	publishOnChange,
+	publishStats,
+	type PublicStats
+} from './stats';
 
 const at = (iso: string) => new Date(iso);
 const fresh = () => initialState({ curriculum: CURRICULUM });
@@ -84,10 +90,67 @@ describe('publicStats', () => {
 				Object.keys(base.lessons).map((id) => [id, { unlocked: true, passed: true, done: [] }])
 			)
 		};
-		expect(publicStats(state, at('2026-11-16T03:00:00Z'))).toMatchObject({
+		const last = base.curriculum.lessons.at(-1)!;
+		const answeredLast: State = {
+			...state,
+			runs: {
+				g: { step: { kind: 'gate', lesson: last.id, run: 'g', of: 10 }, answers: { q: true } }
+			}
+		};
+		expect(publicStats(answeredLast, at('2026-11-16T03:00:00Z'))).toMatchObject({
 			lesson: 116,
 			hsk: 5
 		});
+	});
+
+	it.each([
+		['NoRuns', {}, 1],
+		['WrongOnlyH3', { g: { lesson: 'h3-01', answers: { q: false } } }, 1],
+		['CorrectH2', { g: { lesson: 'h2-01', answers: { q: false, r: true } } }, 2],
+		['CorrectH3', { g: { lesson: 'h3-01', answers: { q: true } } }, 3]
+	] as const)(
+		'Given_H301Unlocked%s_When_PublishedHsk_Then_HighestCorrectLevel',
+		(_, runs, expected) => {
+			const base = fresh();
+			const state: State = {
+				...base,
+				lessons: Object.fromEntries(
+					Object.entries(base.lessons).map(([id, l]) => [
+						id,
+						{ ...l, unlocked: /^h[0-3]-/.test(id) && (!id.startsWith('h3-') || id === 'h3-01') }
+					])
+				),
+				runs: Object.fromEntries(
+					Object.entries(runs).map(([run, r]) => [
+						run,
+						{ step: { kind: 'gate', lesson: r.lesson, run, of: 10 }, answers: r.answers }
+					])
+				)
+			};
+			expect(publishedHsk(state)).toBe(expected);
+			expect(publicStats(state, at('2026-11-16T03:00:00Z')).hsk).toBe(publishedHsk(state));
+		}
+	);
+
+	it.each([
+		['section', 3],
+		['practice', 1],
+		['placement', 1]
+	])('Given_CorrectH3Answer_When_StepKind%s_Then_PublishedHsk%i', (kind, expected) => {
+		const base = fresh();
+		const state: State = {
+			...base,
+			lessons: Object.fromEntries(
+				Object.entries(base.lessons).map(([id, l]) => [
+					id,
+					{ ...l, unlocked: /^h[0-3]-/.test(id) && (!id.startsWith('h3-') || id === 'h3-01') }
+				])
+			),
+			runs: {
+				r: { step: { kind, lesson: 'h3-01', run: 'r', of: 10 } as never, answers: { q: true } }
+			}
+		};
+		expect(publishedHsk(state)).toBe(expected);
 	});
 
 	it('Given_Fresh_When_Stats_Then_Lesson0Hsk1', () => {
