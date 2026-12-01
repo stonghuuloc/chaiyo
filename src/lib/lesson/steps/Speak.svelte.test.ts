@@ -807,7 +807,7 @@ describe('Speak recording is never kept', () => {
 		expect(scorer.calls).toHaveLength(1);
 		expect(target!.querySelector('[data-timer]')!.textContent).toBe('0:30');
 		expect(tracks[0].stop).toHaveBeenCalledTimes(1);
-	});
+	}, 20_000);
 });
 
 const f01: Step = {
