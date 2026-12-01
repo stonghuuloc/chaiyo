@@ -213,3 +213,82 @@ describe('handleSpeech score guard', () => {
 		expect(text).not.toContain(KEY);
 	});
 });
+
+const decodeAssessment = (h: string) =>
+	JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(h), (c) => c.charCodeAt(0))));
+const sentHeaders = (fetch: ReturnType<typeof azureOk>) =>
+	new Headers(fetch.mock.calls[0][1]?.headers);
+
+describe('handleSpeech score azure', () => {
+	it('Given_MeiGuanxi_When_Score_Then_200SyllablesScore100', async () => {
+		const fetch = azureOk(meiguanxi);
+		const res = await handleSpeech(await scoreReq(valid()), deps({ fetch }));
+		expect(res.status).toBe(200);
+		expect(await res.json()).toEqual({
+			syllables: [
+				{ hanzi: '没', syl: 'méi', ok: true },
+				{ hanzi: '关', syl: 'guān', ok: true },
+				{ hanzi: '系', syl: 'xi', ok: true }
+			],
+			score: 100
+		});
+		expect(fetch.mock.calls[0][0]).toBe(
+			'https://southeastasia.stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1?language=zh-CN&format=detailed'
+		);
+	});
+
+	it('Given_MeiGuanxi_When_Score_Then_HeaderDecodesToSpecJson', async () => {
+		const fetch = azureOk(meiguanxi);
+		await handleSpeech(await scoreReq(valid()), deps({ fetch }));
+		const h = sentHeaders(fetch);
+		expect(decodeAssessment(h.get('Pronunciation-Assessment')!)).toEqual({
+			ReferenceText: '没关系',
+			GradingSystem: 'HundredMark',
+			Granularity: 'Phoneme',
+			Dimension: 'Comprehensive',
+			EnableMiscue: true
+		});
+		expect(h.get('Content-Type')).toBe('audio/wav; codecs=audio/pcm; samplerate=16000');
+		expect(h.get('Ocp-Apim-Subscription-Key')).toBe(KEY);
+	});
+
+	it('Given_Ogg_When_Score_Then_OpusContentType', async () => {
+		const fetch = azureOk(meiguanxi);
+		const fd = form({
+			audio: wav(AUDIO_MARK, 'audio/ogg'),
+			hanzi: '没关系',
+			pinyin: 'méi guānxi'
+		});
+		await handleSpeech(await scoreReq(fd), deps({ fetch }));
+		expect(sentHeaders(fetch).get('Content-Type')).toBe('audio/ogg; codecs=opus');
+	});
+
+	it('Given_Unaligned_When_Score_Then_400NoFetch', async () => {
+		const fetch = azureOk(meiguanxi);
+		const fd = form({ audio: wav(), hanzi: '没关系', pinyin: 'méi guān' });
+		const res = await handleSpeech(await scoreReq(fd), deps({ fetch }));
+		expect(res.status).toBe(400);
+		expect(await res.json()).toEqual({ error: 'unaligned' });
+		expect(fetch).not.toHaveBeenCalled();
+	});
+
+	it('Given_Azure500_When_Score_Then_502', async () => {
+		const fetch = vi.fn<typeof globalThis.fetch>(async () => new Response('', { status: 500 }));
+		const res = await handleSpeech(await scoreReq(valid()), deps({ fetch }));
+		expect(res.status).toBe(502);
+		expect(await res.json()).toEqual({ error: 'azure 500' });
+	});
+
+	it('Given_InitialSilence_When_Score_Then_422', async () => {
+		const fetch = azureOk({ RecognitionStatus: 'InitialSilenceTimeout' });
+		const res = await handleSpeech(await scoreReq(valid()), deps({ fetch }));
+		expect(res.status).toBe(422);
+		expect(await res.json()).toEqual({ error: 'no speech' });
+	});
+
+	it('Given_SuccessWithoutNBest_When_Score_Then_422', async () => {
+		const fetch = azureOk({ RecognitionStatus: 'Success' });
+		const res = await handleSpeech(await scoreReq(valid()), deps({ fetch }));
+		expect(res.status).toBe(422);
+	});
+});

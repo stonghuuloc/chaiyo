@@ -1,4 +1,5 @@
-import { alignScore } from './align';
+import { splitSyllables } from '../content/derive/pinyin';
+import { alignScore, referenceHanzi, type Azure as AzureResult } from './align';
 
 const CORS = {
 	'access-control-allow-origin': '*',
@@ -73,18 +74,42 @@ async function readInput(req: Request): Promise<Input | Response> {
 	return { audio, hanzi, pinyin };
 }
 
+const base64Json = (value: unknown) =>
+	btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(value))));
+
+const azureContentType = (type: string) =>
+	type.startsWith('audio/ogg')
+		? 'audio/ogg; codecs=opus'
+		: 'audio/wav; codecs=audio/pcm; samplerate=16000';
+
 async function score(az: Azure, input: Input) {
+	const ref = referenceHanzi(input.hanzi);
+	if (!ref.length || !splitSyllables(input.pinyin, ref.length).aligned)
+		return reply({ error: 'unaligned' }, 400);
 	const r = await callAzure(
 		az.fetch,
 		`https://${az.region}.stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1?language=zh-CN&format=detailed`,
 		{
 			method: 'POST',
-			headers: { 'Ocp-Apim-Subscription-Key': az.key },
+			headers: {
+				'Ocp-Apim-Subscription-Key': az.key,
+				'Content-Type': azureContentType(input.audio.type),
+				'Pronunciation-Assessment': base64Json({
+					ReferenceText: ref.join(''),
+					GradingSystem: 'HundredMark',
+					Granularity: 'Phoneme',
+					Dimension: 'Comprehensive',
+					EnableMiscue: true
+				})
+			},
 			body: await input.audio.arrayBuffer()
 		}
 	);
 	if (r.fail) return r.fail;
-	return reply(alignScore(await r.res.json(), input.hanzi, input.pinyin), 200);
+	const result: AzureResult = await r.res.json();
+	const scored =
+		result.RecognitionStatus === 'Success' ? alignScore(result, input.hanzi, input.pinyin) : null;
+	return scored ? reply(scored, 200) : reply({ error: 'no speech' }, 422);
 }
 
 export async function handleSpeech(req: Request, deps: SpeechDeps): Promise<Response> {
