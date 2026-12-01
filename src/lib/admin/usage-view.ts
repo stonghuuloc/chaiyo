@@ -5,7 +5,7 @@ import { m } from '#lib/paraglide/messages.js';
 
 export const DAYS_KEY = 'chaiyo:usage-days';
 
-type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+type Store = Pick<Storage, 'getItem' | 'setItem'>;
 
 export function readDays(store: Store): 7 | 30 {
 	try {
@@ -23,7 +23,7 @@ export function saveDays(store: Store, days: 7 | 30) {
 	}
 }
 
-export const pct = (n: number, base: number) => (base > 0 ? Math.round((n / base) * 100) : 0);
+const pct = (n: number, base: number) => (base > 0 ? Math.round((n / base) * 100) : 0);
 
 export function lessonLabel(id: string): string {
 	const lesson = LESSONS.find((l) => l.id === id);

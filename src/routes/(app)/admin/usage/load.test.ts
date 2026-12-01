@@ -23,8 +23,7 @@ const run = async () => {
 const stored = (v: string | null) =>
 	vi.stubGlobal('localStorage', {
 		getItem: vi.fn(() => v),
-		setItem: vi.fn(),
-		removeItem: vi.fn()
+		setItem: vi.fn()
 	});
 
 beforeEach(() => {

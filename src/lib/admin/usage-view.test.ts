@@ -4,8 +4,7 @@ import { DAYS_KEY, gateRows, readDays, reminderBlocks, saveDays, sectionBars } f
 
 const store = (v: string | null) => ({
 	getItem: vi.fn(() => v),
-	setItem: vi.fn(),
-	removeItem: vi.fn()
+	setItem: vi.fn()
 });
 
 const broken = () => ({
@@ -14,8 +13,7 @@ const broken = () => ({
 	}),
 	setItem: vi.fn(() => {
 		throw new Error('denied');
-	}),
-	removeItem: vi.fn()
+	})
 });
 
 describe('usage range storage', () => {

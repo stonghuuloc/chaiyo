@@ -77,7 +77,7 @@ const render = (
 beforeEach(() => {
 	setItem.mockReset();
 	vi.mocked(invalidate).mockReset();
-	vi.stubGlobal('localStorage', { getItem: vi.fn(() => null), setItem, removeItem: vi.fn() });
+	vi.stubGlobal('localStorage', { getItem: vi.fn(() => null), setItem });
 });
 
 afterEach(() => {
