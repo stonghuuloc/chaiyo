@@ -19,11 +19,13 @@
 	import { liveScorer } from '../../speak/live';
 	import { openMic, type Mic } from '../../speak/mic';
 	import { scorable } from '../../speak/sample';
-	import type { Score, ScoreRef } from '../../speak/scorer';
+	import { ScoreFailed, type Score, type ScoreRef } from '../../speak/scorer';
 	import { toWav } from '../../speak/wav';
 	import type { StepProps } from '../types';
 
 	let { step, cta, next }: StepProps<Step> = $props();
+
+	const SCORE_TIMEOUT_MS = 15_000;
 
 	const src = $derived(step.answer ?? step);
 	const ref = $derived(
@@ -37,6 +39,7 @@
 		'idle' | 'opening' | 'live' | 'short' | 'blocked' | 'scoring' | 'failed' | 'done'
 	>('idle');
 	let result = $state<Score | null>(null);
+	let failure = $state<'failed' | 'unheard'>('failed');
 	let levels = $state<number[]>(Array(BARS).fill(0));
 	let elapsed = $state(0);
 
@@ -53,7 +56,7 @@
 	}
 
 	async function press() {
-		if (phase !== 'idle' && phase !== 'short') return;
+		if (phase !== 'idle' && phase !== 'short' && phase !== 'failed') return;
 		const me = ++session;
 		phase = 'opening';
 		let opened: Mic;
@@ -92,16 +95,26 @@
 		const me = session;
 		phase = 'scoring';
 		result = null;
-		try {
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		const late = new Promise<never>((_, reject) => {
+			timer = setTimeout(() => reject(new Error('timeout')), SCORE_TIMEOUT_MS);
+		});
+		const run = async () => {
 			const audio = await taken;
 			if (!audio) throw new Error('no audio');
-			const scored = await liveScorer.score(await toWav(audio), target);
+			return liveScorer.score(await toWav(audio), target);
+		};
+		try {
+			const scored = await Promise.race([run(), late]);
 			if (me !== session) return;
 			result = scored;
 			phase = 'done';
-		} catch {
+		} catch (e) {
 			if (me !== session) return;
+			failure = e instanceof ScoreFailed && e.status === 422 ? 'unheard' : 'failed';
 			phase = 'failed';
+		} finally {
+			clearTimeout(timer);
 		}
 	}
 
@@ -214,6 +227,18 @@
 		{/if}
 	{:else if phase === 'scoring'}
 		<p class="text-center text-label text-graphite">{m.chy57s2_scoring()}</p>
+	{:else if phase === 'failed'}
+		<div class="text-center">
+			<p class="text-label text-graphite">
+				{failure === 'unheard' ? m.chy57s2_unheard() : m.chy57s2_failed()}
+			</p>
+			<button
+				type="button"
+				class="mt-3 inline-flex min-h-11 items-center rounded-pill border border-ruled-line bg-white/50 px-4 text-[15px] font-medium"
+				data-skip
+				onclick={() => next()}>{m.lesson_speak_skip()}</button
+			>
+		</div>
 	{:else if phase === 'short'}
 		<p class="text-center text-label text-graphite">{m.lesson_speak_short()}</p>
 	{:else if phase === 'blocked'}

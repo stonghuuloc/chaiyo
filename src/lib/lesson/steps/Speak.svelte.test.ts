@@ -2,7 +2,7 @@ import { m } from '#lib/paraglide/messages.js';
 import { flushSync, mount, unmount } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { BARS } from '../../speak/hold';
-import { fakeScorer, type Score, type Scorer, type ScoreRef } from '../../speak/scorer';
+import { fakeScorer, ScoreFailed, type Score, type Scorer, type ScoreRef } from '../../speak/scorer';
 import type { Answer, Cta } from '../types';
 import Speak, { type Step } from './Speak.svelte';
 
@@ -570,6 +570,167 @@ describe('Speak score result', () => {
 		// Assert
 		expect(target!.querySelector('[data-note]')).toBeNull();
 		expect(cta!.hint).toBeUndefined();
+	});
+});
+
+const skip = () => target!.querySelector<HTMLButtonElement>('[data-skip]');
+
+describe('Speak scoring failure', () => {
+	it('Given_Scorer502_When_Released_Then_FailedCopyHoldCtaSkipPill', async () => {
+		// Arrange
+		useScorer(new ScoreFailed(502));
+
+		// Act
+		await recordFor(3_100);
+
+		// Assert
+		expect(text()).toContain('Chưa chấm được. Giữ nút để nói lại.');
+		expect(cta!.label).toBe(m.lesson_speak_hold());
+		expect(cta!.disabled).toBeFalsy();
+		expect(typeof cta!.hold?.onpress).toBe('function');
+		expect(skip()!.textContent!.trim()).toBe(m.lesson_speak_skip());
+		expect(tiles()).toHaveLength(0);
+	});
+
+	it('Given_Scorer422_When_Released_Then_UnheardCopy', async () => {
+		// Arrange
+		useScorer(new ScoreFailed(422));
+
+		// Act
+		await recordFor(3_100);
+
+		// Assert
+		expect(text()).toContain('Chưa nghe rõ. Giữ nút và nói to hơn.');
+		expect(text()).not.toContain('Chưa chấm được');
+	});
+
+	it('Given_Failed_When_Skip_Then_NextOnceNoArg', async () => {
+		// Arrange
+		useScorer(new ScoreFailed(502));
+		await recordFor(3_100);
+
+		// Act
+		skip()!.click();
+
+		// Assert
+		expect(calls).toHaveLength(1);
+		expect(calls[0]).toBeUndefined();
+	});
+
+	it('Given_ScorerHangs15s_When_Waiting_Then_FailedCopyAndSkip', async () => {
+		// Arrange
+		const pending = pendingScorer();
+		await recordFor(3_100);
+
+		// Act
+		await vi.advanceTimersByTimeAsync(14_999);
+		flushSync();
+		expect(text()).toContain('Đang chấm…');
+		await vi.advanceTimersByTimeAsync(1);
+		flushSync();
+		pending.resolve(bukeqi);
+		await settle();
+
+		// Assert
+		expect(text()).toContain('Chưa chấm được. Giữ nút để nói lại.');
+		expect(skip()).not.toBeNull();
+		expect(tiles()).toHaveLength(0);
+	});
+
+	it('Given_StopHangs15s_When_Waiting_Then_FailedCopyAndSkipNoScorerCall', async () => {
+		// Arrange
+		FakeRecorder.hang = true;
+		await recordFor(3_100);
+
+		// Act
+		await vi.advanceTimersByTimeAsync(15_000);
+		flushSync();
+
+		// Assert
+		expect(text()).toContain('Chưa chấm được. Giữ nút để nói lại.');
+		expect(skip()).not.toBeNull();
+		expect(scorer.calls).toHaveLength(0);
+	});
+
+	it('Given_RecorderInactive_When_Released_Then_FailedNoScorerCall', async () => {
+		// Arrange
+		await press();
+		await vi.advanceTimersByTimeAsync(3_100);
+		flushSync();
+		FakeRecorder.made[0].state = 'inactive';
+
+		// Act
+		await release();
+
+		// Assert
+		expect(text()).toContain('Chưa chấm được. Giữ nút để nói lại.');
+		expect(scorer.calls).toHaveLength(0);
+	});
+
+	it('Given_Failed_When_HoldAgain_Then_NewBlobScoredAndTilesShown', async () => {
+		// Arrange
+		const calls: { audio: Blob; ref: ScoreRef }[] = [];
+		const outcomes: (Score | Error)[] = [new ScoreFailed(502), bukeqi];
+		scoring.impl = {
+			score: async (audio, ref) => {
+				calls.push({ audio, ref });
+				const o = outcomes.shift()!;
+				if (o instanceof Error) throw o;
+				return o;
+			}
+		};
+		await recordFor(3_100);
+		expect(skip()).not.toBeNull();
+
+		// Act
+		await recordFor(3_100);
+
+		// Assert
+		expect(calls).toHaveLength(2);
+		expect(calls[1].audio).not.toBe(calls[0].audio);
+		expect(FakeRecorder.made).toHaveLength(2);
+		expect(tiles()).toHaveLength(3);
+		expect(skip()).toBeNull();
+	});
+
+	it('Given_ScoringPending_When_UnmountThenResolve_Then_NoRenderNoNext', async () => {
+		// Arrange
+		const pending = pendingScorer();
+		await recordFor(3_100);
+		const host = target!;
+
+		// Act
+		unmount(app as never);
+		app = undefined;
+		pending.resolve(bukeqi);
+		await settle();
+
+		// Assert
+		expect(host.querySelectorAll('[data-tile]')).toHaveLength(0);
+		expect(tracks[0].stop).toHaveBeenCalledTimes(1);
+		expect(calls).toHaveLength(0);
+	});
+
+	it('Given_NotAllowed_When_Press_Then_BlockedAndNoScorerCall', async () => {
+		// Arrange
+		setMic({
+			getUserMedia: vi.fn(async () => {
+				throw new DOMException('denied', 'NotAllowedError');
+			})
+		});
+		const hold = cta!.hold!;
+
+		// Act
+		await press();
+		await vi.advanceTimersByTimeAsync(3_100);
+		hold.onrelease();
+		await settle();
+
+		// Assert
+		expect(text()).toContain(m.lesson_speak_blocked());
+		expect(cta!.label).toBe(m.lesson_speak_skip());
+		expect(scorer.calls).toHaveLength(0);
+		expect(FakeRecorder.made).toHaveLength(0);
 	});
 });
 
