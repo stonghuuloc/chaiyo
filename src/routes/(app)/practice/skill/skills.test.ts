@@ -220,6 +220,10 @@ describe('mockList', () => {
 		expect(mockList(state(true, true), 1).open).toBe(true);
 	});
 
+	it('Given_Level2Hsk1UnpassedNoExam_When_MockListLv1_Then_ClosedLikeT2T3', () => {
+		expect(mockList(state(false, true), 1).open).toBe(false);
+	});
+
 	it('Given_Level2AllPassedNoHsk1Exam_When_MockListLv2_Then_ClosedLikeT2T3', () => {
 		// Arrange
 		const s = state(true, true);
@@ -233,6 +237,7 @@ describe('mockList', () => {
 			expect(list.rows).toHaveLength(1);
 			expect(list.open).toBe(false);
 			expect(mockList(exam(s, '130'), 2).open).toBe(true);
+			expect(mockList(exam(state(false, true), '130'), 1).open).toBe(true);
 		} finally {
 			mocks.pop();
 		}
