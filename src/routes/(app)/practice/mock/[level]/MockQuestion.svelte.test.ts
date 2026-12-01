@@ -65,7 +65,11 @@ describe('MockQuestion', () => {
 
 	it('Given_Exam_When_Pick_Then_NoMark_CtaCauTiep', () => {
 		const { options, cta, picks, root } = mountQuestion();
-		expect([cta().label, cta().disabled]).toEqual(['Câu tiếp', true]);
+		expect([cta().label, cta().disabled, cta().hint]).toEqual([
+			'Câu tiếp',
+			true,
+			'Chọn một đáp án'
+		]);
 		options()[0].click();
 		flushSync();
 		expect(options()[0].getAttribute('aria-pressed')).toBe('true');

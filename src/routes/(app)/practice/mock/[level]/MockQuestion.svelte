@@ -52,6 +52,7 @@
 		});
 		cta({
 			...c,
+			hint: mode === 'test' && pick === null ? m.lesson_pick_hint() : c.hint,
 			onclick: () => {
 				if (pick === null) return;
 				if (mode === 'feedback' && phase === 'picking') phase = 'graded';
@@ -66,7 +67,7 @@
 	};
 </script>
 
-<p data-part="ask" class="mt-5 text-label text-pencil">{ask}</p>
+<p data-part="ask" class="text-label text-pencil">{ask}</p>
 <h2 class="mt-1 font-display text-headline">{entry.part.ask}</h2>
 
 {#if entry.item.say}
@@ -145,9 +146,9 @@
 			{/if}
 			{#if mark}
 				<svg
-					class="absolute right-2 bottom-2 size-5 flex-none fill-current {entry.pic
-						? 'rounded-full bg-white'
-						: ''}"
+					class="absolute flex-none fill-current {entry.pic
+						? 'top-2.5 right-2.5 size-6 rounded-full bg-white p-1'
+						: 'top-1/2 right-4 size-5 -translate-y-1/2'}"
 					aria-hidden="true"><use href={mark === 'right' ? '#i-bold-check' : '#i-regular-x'} /></svg
 				>
 			{/if}

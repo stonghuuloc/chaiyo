@@ -141,7 +141,7 @@
 	{/snippet}
 
 	{#if run.phase === 'intro'}
-		<div data-part="intro" class="mt-12">
+		<div data-part="intro" class="mt-8">
 			<h2 class="font-display text-[28px] leading-[1.2] font-semibold">
 				{m.chy56s2_intro_title({ name })}
 			</h2>
@@ -182,7 +182,7 @@
 			/>
 		{/key}
 	{:else}
-		<div data-part="done" class="mt-12">
+		<div data-part="done" class="mt-8">
 			<h2 class="font-display text-[28px] leading-[1.2] font-semibold">{m.chy56s2_done_title()}</h2>
 			<p class="mt-2 text-graphite">
 				{m.chy56s2_done_body({ n: answered(run), total })}
