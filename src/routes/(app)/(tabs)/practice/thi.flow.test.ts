@@ -2,6 +2,7 @@ import { CURRICULUM, LESSONS } from '#lib/curriculum/index.js';
 import { apply, currentLevel, initialState, type Attempt, type State } from '#lib/study/index.js';
 import { feed, gateRun, placementBlock, sectionRun, T } from '#lib/study/fixtures/runs.js';
 import { describe, expect, it } from 'vitest';
+import { roadmapLevel } from '../roadmap/roadmap';
 import { thiChips } from './thi';
 
 const MIN = 60_000;
@@ -38,6 +39,12 @@ describe('thi flow through apply', () => {
 		expect(currentLevel(s)).toBe(2);
 		expect(lines(s).slice(0, 2)).toEqual(['ready', 'after']);
 		expect(thiChips(s).selected).toBe(1);
+	});
+
+	it('Given_LastHsk1GatePassed_Then_RoadmapLevel1Open_Level2After', () => {
+		const s = allHsk1Gates();
+		expect(roadmapLevel(s, 1).exams?.rows.find((e) => !e.part)?.status).toBe('open');
+		expect(roadmapLevel(s, 2).exams?.rows.find((e) => !e.part)?.status).toBe('after');
 	});
 
 	it('Given_Exam130_Then_Hsk1Passed', () => {

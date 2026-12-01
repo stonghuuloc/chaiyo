@@ -1,5 +1,6 @@
 import { LESSONS, LEVELS } from '#lib/curriculum/index.js';
 import { outlineNumbers } from '#lib/curriculum/numbers.js';
+import { thiLevel } from '#lib/mock/index.js';
 import { m } from '#lib/paraglide/messages.js';
 import { currentLevel, roadRows, type Road, type State } from '#lib/study/index.js';
 
@@ -24,7 +25,7 @@ export type ExamRow = {
 	part?: 'viet' | 'noi';
 	level: number;
 	last: number;
-	status: 'locked' | 'open';
+	status: 'locked' | 'open' | 'after';
 };
 export type LevelView = {
 	level: number;
@@ -121,9 +122,11 @@ export function roadmapLevel(state: State, level: number): LevelView {
 	const live = LESSONS.filter((l) => l.level === level);
 	const lastLive = ids.findLastIndex((id) => live.some((l) => l.id === id)) + 1;
 	const status: ExamRow['status'] =
-		level <= top && live.length > 0 && live.every((l) => state.lessons[l.id]?.passed)
-			? 'open'
-			: 'locked';
+		level > thiLevel(state)
+			? 'after'
+			: level <= top && live.length > 0 && live.every((l) => state.lessons[l.id]?.passed)
+				? 'open'
+				: 'locked';
 	const parts = level >= SPEAKING_FROM ? (['viet', 'noi'] as const) : [undefined];
 	return {
 		level,
@@ -167,3 +170,6 @@ export const examToast = (row: ExamRow) =>
 	row.status === 'open'
 		? m.chy49s2_mock_soon({ level: row.level })
 		: m.chy49s2_mock_toast({ last: row.last, level: row.level });
+
+export const examTap = (row: ExamRow): { thi: number } | { toast: string } =>
+	!row.part && row.status === 'open' ? { thi: row.level } : { toast: examToast(row) };
