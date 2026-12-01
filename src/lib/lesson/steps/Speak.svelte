@@ -214,7 +214,7 @@
 					</div>
 				{/each}
 			</div>
-			<p class="mt-3 text-center text-label text-graphite" data-count>
+			<p class="mt-3 text-center text-[15px] text-graphite" data-count>
 				<b class="font-semibold text-ink"
 					>{m.chy57s2_count({
 						ok: result.syllables.filter((s) => s.ok).length,
