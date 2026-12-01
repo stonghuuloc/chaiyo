@@ -11,12 +11,11 @@
 		mode: Mode;
 		last: boolean;
 		playsLeft: number | null;
-		playing?: boolean;
 		onplay: () => void;
 		cta: (c: Cta) => void;
 		next: (pick: string) => void;
 	};
-	let { entry, ask, mode, last, playsLeft, playing = false, onplay, cta, next }: Props = $props();
+	let { entry, ask, mode, last, playsLeft, onplay, cta, next }: Props = $props();
 
 	const step = $derived<Step>({
 		kind: 'choice',
@@ -74,9 +73,7 @@
 	<div data-part="listen" class="mt-5 flex items-center gap-4 rounded-cell bg-shaded-paper p-4">
 		<button
 			type="button"
-			class="grid size-14 flex-none place-items-center rounded-full bg-ink text-notebook-paper active:scale-[.96] disabled:opacity-35 {playing
-				? 'bg-graphite'
-				: ''}"
+			class="grid size-14 flex-none place-items-center rounded-full bg-ink text-notebook-paper active:scale-[.96] disabled:opacity-35"
 			aria-label={m.chy56s2_play()}
 			disabled={playsLeft === 0}
 			onclick={onplay}

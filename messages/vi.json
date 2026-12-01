@@ -848,5 +848,18 @@
 	"chy56s2_plays_free": "Nghe lại bao nhiêu lần cũng được",
 	"chy56s2_pic": "Tranh {letter}",
 	"chy56s2_explain_pic": "tranh {letter}. {why}",
-	"chy56s2_explain_text": "{letter}. {answer}. {why}"
+	"chy56s2_explain_text": "{letter}. {answer}. {why}",
+	"chy56s2_title": "Thi thử HSK {level}",
+	"chy56s2_exit": "Thoát bài thi",
+	"chy56s2_intro_title": "Phần {name}",
+	"chy56s2_intro_exam": "{items} câu · {minutes} phút",
+	"chy56s2_intro_exam_plays": "{items} câu · {minutes} phút · mỗi câu nghe tối đa {plays} lần",
+	"chy56s2_intro_practice": "{items} câu · không giới hạn thời gian, xem đáp án sau mỗi câu",
+	"chy56s2_intro_timer": "Thời gian chạy ngay khi bạn bấm bắt đầu.",
+	"chy56s2_start_section": "Bắt đầu phần {name}",
+	"chy56s2_ask": "{section} · phần {part} · câu {n}/{total}",
+	"chy56s2_count_label": "Thời gian còn lại",
+	"chy56s2_done_title": "Đã nộp bài",
+	"chy56s2_done_body": "Bạn đã làm {n}/{total} câu.",
+	"chy56s2_done_back": "Về Luyện tập"
 }

@@ -1,0 +1,200 @@
+<script lang="ts">
+	import { untrack } from 'svelte';
+	import { resolve } from '$app/paths';
+	import type { Cta } from '#lib/lesson/types.js';
+	import { writeMockResult } from '#lib/mock/handoff.js';
+	import {
+		answered,
+		canPlay,
+		clock,
+		createRun,
+		pick,
+		played,
+		playsLeft,
+		start,
+		tick
+	} from '#lib/mock/run.js';
+	import { m } from '#lib/paraglide/messages.js';
+	import Button from '#lib/ui/Button.svelte';
+	import FocusFrame from '#lib/ui/FocusFrame.svelte';
+	import MockQuestion from './MockQuestion.svelte';
+
+	let { data } = $props();
+
+	type Player = { play: (key: string, o: { slow: boolean }) => Promise<boolean>; pause: () => void };
+
+	let run = $state.raw(untrack(() => createRun(data.mock, data.mode)));
+	let current = $state<Cta | null>(null);
+	let player: Player | null = null;
+
+	const total = $derived(run.items.length);
+	const exam = $derived(run.mode === 'exam');
+	const section = $derived(run.mock.sections[run.section]);
+	const entry = $derived(run.items[run.n]);
+	const name = $derived(section.title.toLowerCase());
+	const sectionItems = $derived(run.items.filter((e) => e.section === run.section).length);
+	const exit = $derived(resolve('/(app)/practice/skill') + '?k=thi&lv=' + data.level);
+	const at = $derived(`${run.phase}:${run.n}`);
+	const timing = $derived(exam && run.phase === 'item' ? run.section : -1);
+	const done = $derived(run.phase === 'done');
+	const low = $derived(exam && run.phase === 'item' && run.left <= 60);
+	const count = $derived(
+		exam
+			? clock(run.phase === 'intro' ? section.minutes * 60 : run.left)
+			: run.phase === 'intro'
+				? `${run.n}/${total}`
+				: run.phase === 'item'
+					? `${run.n + 1}/${total}`
+					: `${total}/${total}`
+	);
+	const action = $derived<Cta | null>(
+		run.phase === 'intro'
+			? {
+					label: m.chy56s2_start_section({ name }),
+					caret: true,
+					onclick: () => (run = start(run))
+				}
+			: run.phase === 'item'
+				? current
+				: null
+	);
+
+	$effect(() => {
+		let live = true;
+		void import('#lib/audio/index.js').then((a) => {
+			if (live) player = a.player;
+		});
+		return () => {
+			live = false;
+		};
+	});
+
+	$effect(() => {
+		void at;
+		return () => player?.pause();
+	});
+
+	$effect(() => {
+		if (timing < 0) return;
+		const id = setInterval(() => (run = tick(run)), 1000);
+		return () => clearInterval(id);
+	});
+
+	$effect(() => {
+		if (!done) return;
+		untrack(() =>
+			writeMockResult(sessionStorage, {
+				mockId: run.mock.id,
+				level: data.level,
+				mode: run.mode,
+				contentSha: data.contentSha,
+				picks: run.picks
+			})
+		);
+	});
+
+	const onplay = () => {
+		if (!canPlay(run) || !entry.clip) return;
+		run = played(run);
+		void player?.play(entry.clip, { slow: false });
+	};
+</script>
+
+<svelte:head><title>{m.chy56s2_title({ level: data.level })}</title></svelte:head>
+
+<FocusFrame step={at}>
+	{#snippet top()}
+		<div class="grid grid-cols-[44px_1fr_auto] items-center gap-3">
+			<!-- eslint-disable svelte/no-navigation-without-resolve -- resolve()d path plus a query -->
+			<a
+				href={exit}
+				data-part="exit"
+				class="grid size-11 place-items-center rounded-full"
+				aria-label={m.chy56s2_exit()}
+			>
+				<svg class="size-[22px] fill-current" aria-hidden="true"><use href="#i-regular-x" /></svg>
+			</a>
+			<!-- eslint-enable svelte/no-navigation-without-resolve -->
+			<div
+				data-seg
+				aria-hidden="true"
+				class="grid grid-cols-[repeat(var(--n),1fr)] gap-[2px]"
+				style="--n:{total}"
+			>
+				{#each run.items as _, i (i)}
+					{@const on = done || i < run.n}
+					<i class="h-1 rounded-pill {on ? 'bg-lantern-red' : 'bg-ruled-line'}" data-on={on}></i>
+				{/each}
+			</div>
+			<span
+				data-part="count"
+				data-low={low || undefined}
+				aria-label={exam ? m.chy56s2_count_label() : undefined}
+				class="min-w-11 text-right text-label tabular-nums {low
+					? 'font-semibold text-ink'
+					: 'font-semibold text-graphite'}">{count}</span
+			>
+		</div>
+	{/snippet}
+
+	{#if run.phase === 'intro'}
+		<div data-part="intro" class="mt-12">
+			<h2 class="font-display text-[28px] leading-[1.2] font-semibold">
+				{m.chy56s2_intro_title({ name })}
+			</h2>
+			<p class="mt-2 text-graphite">
+				{exam
+					? section.plays
+						? m.chy56s2_intro_exam_plays({
+								items: sectionItems,
+								minutes: section.minutes,
+								plays: section.plays
+							})
+						: m.chy56s2_intro_exam({ items: sectionItems, minutes: section.minutes })
+					: m.chy56s2_intro_practice({ items: sectionItems })}
+			</p>
+			{#if exam}
+				<p class="mt-2 text-graphite">{m.chy56s2_intro_timer()}</p>
+			{/if}
+		</div>
+	{:else if run.phase === 'item'}
+		{#key run.n}
+			<MockQuestion
+				{entry}
+				ask={m.chy56s2_ask({
+					section: section.title,
+					part: entry.partIndex + 1,
+					n: run.n + 1,
+					total
+				})}
+				mode={exam ? 'test' : 'feedback'}
+				last={entry.last}
+				playsLeft={playsLeft(run)}
+				{onplay}
+				cta={(c: Cta) => (current = c)}
+				next={(p: string) => {
+					current = null;
+					run = pick(run, p);
+				}}
+			/>
+		{/key}
+	{:else}
+		<div data-part="done" class="mt-12">
+			<h2 class="font-display text-[28px] leading-[1.2] font-semibold">{m.chy56s2_done_title()}</h2>
+			<p class="mt-2 text-graphite">
+				{m.chy56s2_done_body({ n: answered(run), total })}
+			</p>
+		</div>
+	{/if}
+
+	{#snippet actions()}
+		{#if done}
+			<Button href={exit}>{m.chy56s2_done_back()}</Button>
+		{:else}
+			<Button caret={action?.caret} disabled={!action || action.disabled} onclick={action?.onclick}>
+				{action?.label ?? ''}
+			</Button>
+			<p class="mt-2 min-h-5 text-center text-label text-graphite">{action?.hint ?? ''}</p>
+		{/if}
+	{/snippet}
+</FocusFrame>
