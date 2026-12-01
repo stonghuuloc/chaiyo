@@ -60,8 +60,6 @@ export const rubricRequest = (o: { level: number; prompt: string; sentences: str
 	]
 });
 
-export type RubricRequest = ReturnType<typeof rubricRequest>;
-
 const Output = z.object({
 	score: z.number().int().min(0).max(100),
 	rows: z.array(
