@@ -52,6 +52,14 @@ describe('usage range storage', () => {
 		expect(fresh.readDays(store('30'))).toBe(30);
 	});
 
+	it('Given_FailedThenOkSave_Then_ReadsStore', async () => {
+		vi.resetModules();
+		const fresh = await import('./usage-view');
+		fresh.saveDays(broken(), 30);
+		fresh.saveDays(store(null), 7);
+		expect(fresh.readDays(store('7'))).toBe(7);
+	});
+
 	it('Given_SetItemThrows_Then_NoThrow', async () => {
 		vi.resetModules();
 		const { saveDays } = await import('./usage-view');
