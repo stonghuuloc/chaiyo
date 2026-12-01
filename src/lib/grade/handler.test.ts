@@ -19,8 +19,22 @@ const post = (body: unknown, raw?: string) =>
 		body: raw ?? JSON.stringify(body)
 	});
 
-const setup = (o: { uid?: string | null; take?: boolean; model?: string | Error | null } = {}) => {
-	const take = vi.fn(async () => o.take ?? true);
+const setup = (
+	o: {
+		uid?: string | null;
+		level?: number | null | Error;
+		take?: boolean | Error;
+		model?: string | Error | null;
+	} = {}
+) => {
+	const level = vi.fn(async () => {
+		if (o.level instanceof Error) throw o.level;
+		return o.level === undefined ? 3 : o.level;
+	});
+	const take = vi.fn(async () => {
+		if (o.take instanceof Error) throw o.take;
+		return o.take ?? true;
+	});
 	const model =
 		o.model === null
 			? null
@@ -28,8 +42,13 @@ const setup = (o: { uid?: string | null; take?: boolean; model?: string | Error 
 					if (o.model instanceof Error) throw o.model;
 					return o.model ?? OUTPUT;
 				});
-	const deps = { uid: vi.fn(async () => (o.uid === undefined ? LINH : o.uid)), take, model };
-	return { deps, take, model };
+	const deps = {
+		uid: vi.fn(async () => (o.uid === undefined ? LINH : o.uid)),
+		level,
+		take,
+		model
+	};
+	return { deps, level, take, model };
 };
 
 const send = async (req: Request, deps: ReturnType<typeof setup>['deps']) => {
@@ -89,6 +108,60 @@ describe('handleGrade', () => {
 		expect(model).not.toHaveBeenCalled();
 	});
 
+	it('Given_BodyLevel3ServerLevel1_Then_403AndNoTakeNoModel', async () => {
+		const { deps, level, take, model } = setup({ level: 1 });
+		const { status, body } = await send(post(INPUT), deps);
+		expect(status).toBe(403);
+		expect(body).toEqual({ error: 'level' });
+		expect(level).toHaveBeenCalledWith(LINH);
+		expect(take).not.toHaveBeenCalled();
+		expect(model).not.toHaveBeenCalled();
+	});
+
+	it('Given_ServerLevelMissing_Then_403AndNoTakeNoModel', async () => {
+		const { deps, take, model } = setup({ level: null });
+		const { status, body } = await send(post(INPUT), deps);
+		expect(status).toBe(403);
+		expect(body).toEqual({ error: 'level' });
+		expect(take).not.toHaveBeenCalled();
+		expect(model).not.toHaveBeenCalled();
+	});
+
+	it('Given_ServerLevelThrows_Then_502CorsAndNoTakeNoModel', async () => {
+		const { deps, take, model } = setup({ level: new Error('db down') });
+		const { status, body, res } = await send(post(INPUT), deps);
+		expect(status).toBe(502);
+		expect(body).toEqual({ error: 'grade failed' });
+		expect(res.headers.get('access-control-allow-origin')).toBe('*');
+		expect(take).not.toHaveBeenCalled();
+		expect(model).not.toHaveBeenCalled();
+	});
+
+	it('Given_BodyLevel6ServerLevel3_Then_Level3SentenceRubric', async () => {
+		const { deps, model } = setup({ level: 3 });
+		expect((await send(post({ ...INPUT, level: 6 }), deps)).status).toBe(200);
+		const sent = model!.mock.calls[0] as unknown as [{ system: string }];
+		expect(sent[0].system).toContain('HSK 3.');
+		expect(sent[0].system).toContain('Chấm từng câu');
+	});
+
+	it('Given_BodyLevel4ServerLevel5_Then_Level4ParagraphRubric', async () => {
+		const { deps, model } = setup({ level: 5 });
+		expect((await send(post({ ...INPUT, level: 4 }), deps)).status).toBe(200);
+		const sent = model!.mock.calls[0] as unknown as [{ system: string }];
+		expect(sent[0].system).toContain('HSK 4.');
+		expect(sent[0].system).toContain('Chấm cả đoạn');
+	});
+
+	it('Given_TakeThrows_Then_502CorsAndNoModel', async () => {
+		const { deps, model } = setup({ take: new Error('rpc failed') });
+		const { status, body, res } = await send(post(INPUT), deps);
+		expect(status).toBe(502);
+		expect(body).toEqual({ error: 'grade failed' });
+		expect(res.headers.get('access-control-allow-origin')).toBe('*');
+		expect(model).not.toHaveBeenCalled();
+	});
+
 	it('Given_TakeFalse_Then_429AndNoModel', async () => {
 		const { deps, take, model } = setup({ take: false });
 		const { status, body } = await send(post(INPUT), deps);
@@ -120,12 +193,18 @@ describe('handleGrade', () => {
 		]);
 	});
 
-	it('Given_ModelThrows_Then_502TakeCalledOnce', async () => {
+	it('Given_ModelThrows_Then_502TakeCalledOnceErrorLoggedWithoutText', async () => {
+		const log = vi.spyOn(console, 'error').mockImplementation(() => {});
 		const { deps, take } = setup({ model: new Error('anthropic: 500') });
 		const { status, body } = await send(post(INPUT), deps);
 		expect(status).toBe(502);
 		expect(body).toEqual({ error: 'grade failed' });
 		expect(take).toHaveBeenCalledTimes(1);
+		expect(log).toHaveBeenCalledTimes(1);
+		const logged = log.mock.calls.flat().map(String).join(' ');
+		expect(logged).toContain('anthropic: 500');
+		expect(logged).not.toContain('公园');
+		log.mockRestore();
 	});
 
 	it('Given_ModelBadOutput_Then_502', async () => {

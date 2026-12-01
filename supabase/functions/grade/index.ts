@@ -17,6 +17,15 @@ Deno.serve((req) =>
 			const { data } = await client.auth.getUser(jwt);
 			return data.user?.id ?? null;
 		},
+		async level(learnerId) {
+			const { data, error } = await client
+				.from('profiles')
+				.select('hsk')
+				.eq('learner_id', learnerId)
+				.maybeSingle();
+			if (error) throw new Error(error.message);
+			return data?.hsk ?? null;
+		},
 		async take(learnerId) {
 			const { data, error } = await client.rpc('grade_take', { p_learner: learnerId, p_cap: 50 });
 			if (error) throw new Error(error.message);
