@@ -1,7 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { BARS, clock, held, level, push } from './hold';
+import { BARS, clock, held, level, MAX_HOLD_MS, push } from './hold';
 
 describe('hold', () => {
+	it('Given_MaxHold_When_EncodedAt16k_Then_960044BytesUnder1MiB', () => {
+		// Arrange / Act
+		const bytes = 44 + (MAX_HOLD_MS / 1000) * 16_000 * 2;
+
+		// Assert
+		expect(MAX_HOLD_MS).toBe(30_000);
+		expect(bytes).toBe(960_044);
+		expect(bytes).toBeLessThan(1_048_576);
+	});
+
 	it('Given_699ms_When_Held_Then_Short', () => {
 		// Arrange / Act
 		const state = held(0, 699);

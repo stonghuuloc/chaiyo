@@ -1,5 +1,7 @@
 export const MIN_HOLD_MS = 700;
 
+export const MAX_HOLD_MS = 30_000;
+
 export const BARS = 28;
 
 export const held = (micOnAt: number | null, releasedAt: number): 'short' | 'done' =>

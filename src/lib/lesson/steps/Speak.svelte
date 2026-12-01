@@ -15,7 +15,7 @@
 
 <script lang="ts">
 	import { m } from '#lib/paraglide/messages.js';
-	import { BARS, clock, held, push } from '../../speak/hold';
+	import { BARS, clock, held, MAX_HOLD_MS, push } from '../../speak/hold';
 	import { liveScorer } from '../../speak/live';
 	import { openMic, type Mic } from '../../speak/mic';
 	import { scorable } from '../../speak/sample';
@@ -52,7 +52,8 @@
 		if (!mic || micOnAt === null) return;
 		levels = push(levels, mic.level());
 		elapsed = performance.now() - micOnAt;
-		raf = requestAnimationFrame(tick);
+		if (elapsed >= MAX_HOLD_MS) release();
+		else raf = requestAnimationFrame(tick);
 	}
 
 	async function press() {

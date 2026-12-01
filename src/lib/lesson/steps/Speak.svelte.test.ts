@@ -734,6 +734,77 @@ describe('Speak scoring failure', () => {
 	});
 });
 
+const persistSpies = () => {
+	const setItem = vi.spyOn(Storage.prototype, 'setItem');
+	const idb = vi.fn();
+	vi.stubGlobal('indexedDB', { open: idb });
+	const cacheOpen = vi.fn();
+	vi.stubGlobal('caches', { open: cacheOpen });
+	const objectUrl = vi.fn(() => 'blob:x');
+	Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: objectUrl });
+	return () =>
+		[setItem, idb, cacheOpen, objectUrl].map((spy) => spy.mock.calls.length);
+};
+
+describe('Speak recording is never kept', () => {
+	it('Given_FullHold_When_Scored_Then_OneScorerCallWavBlobNoStorageIdbCacheUrl', async () => {
+		// Arrange
+		const persisted = persistSpies();
+
+		// Act
+		await recordFor(3_100);
+
+		// Assert
+		expect(scorer.calls).toHaveLength(1);
+		expect(scorer.calls[0].audio).toBeInstanceOf(Blob);
+		expect(scorer.calls[0].audio.type).toBe('audio/wav');
+		expect(persisted()).toEqual([0, 0, 0, 0]);
+		expect(tiles()).toHaveLength(3);
+	});
+
+	it('Given_ScorerError_When_Scored_Then_NoPersist', async () => {
+		// Arrange
+		useScorer(new ScoreFailed(502));
+		const persisted = persistSpies();
+
+		// Act
+		await recordFor(3_100);
+
+		// Assert
+		expect(scorer.calls).toHaveLength(1);
+		expect(persisted()).toEqual([0, 0, 0, 0]);
+		expect(skip()).not.toBeNull();
+	});
+
+	it('Given_Held500ms_When_Release_Then_NoScorerCall', async () => {
+		// Act
+		await recordFor(500);
+
+		// Assert
+		expect(scorer.calls).toHaveLength(0);
+		expect(text()).toContain(m.lesson_speak_short());
+	});
+
+	it('Given_Held31s_When_Holding_Then_AutoReleaseScoredOnce', async () => {
+		// Arrange
+		const hold = cta!.hold!;
+		await press();
+
+		// Act
+		await vi.advanceTimersByTimeAsync(31_000);
+		flushSync();
+		const before = tiles().length;
+		hold.onrelease();
+		await settle();
+
+		// Assert
+		expect(before).toBe(3);
+		expect(scorer.calls).toHaveLength(1);
+		expect(target!.querySelector('[data-timer]')!.textContent).toBe('0:30');
+		expect(tracks[0].stop).toHaveBeenCalledTimes(1);
+	});
+});
+
 const f01: Step = {
 	kind: 'speak',
 	id: 'q-h1-01-f01',
