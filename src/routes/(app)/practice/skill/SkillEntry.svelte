@@ -27,17 +27,21 @@
 
 <article data-k={k} class="flex flex-col gap-4 pb-8">
 	<header class="flex flex-col gap-2">
-		<span class="flex items-center gap-2 text-label text-pencil">
-			<svg class="size-5" aria-hidden="true"><use href="#{entry.icon}" /></svg>
-			{entry.label()}
+		<span class="text-label text-pencil">{entry.label()}</span>
+		<span class="mt-2 grid size-16 place-items-center rounded-action bg-white text-ink">
+			<svg class="size-[34px] fill-current" aria-hidden="true"><use href="#{entry.icon}" /></svg>
 		</span>
-		<h1 class="font-display text-headline">{entry.title()}</h1>
+		<h1 class="mt-2 font-display text-headline">{entry.title()}</h1>
 		<p class="text-graphite">{entry.lead()}</p>
 	</header>
 
-	<ol class="flex list-decimal flex-col gap-1 pl-5">
+	<ol class="flex flex-col [counter-reset:n]">
 		{#each entry.steps as step, i (i)}
-			<li>{step()}</li>
+			<li
+				class="relative border-t border-ruled-line py-3 pl-10 [counter-increment:n] before:absolute before:top-3 before:left-0 before:grid before:size-[26px] before:place-items-center before:rounded-pill before:bg-shaded-paper before:text-label before:font-bold before:text-graphite before:content-[counter(n)]"
+			>
+				{step()}
+			</li>
 		{/each}
 	</ol>
 
@@ -61,9 +65,6 @@
 		<DoanFlow {level} {grade} />
 		<Button variant="outline" href={resolve('/(app)/(tabs)/practice')}>{m.skill_back()}</Button>
 	{:else}
-		<a
-			href={resolve('/(app)/(tabs)/practice')}
-			class="rounded-full bg-lantern-red p-4 text-center font-bold text-white">{m.skill_back()}</a
-		>
+		<Button href={resolve('/(app)/(tabs)/practice')} caret>{m.skill_back()}</Button>
 	{/if}
 </article>
