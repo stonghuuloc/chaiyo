@@ -45,7 +45,16 @@ describe('usage range storage', () => {
 		expect(fresh.readDays(store('7'))).toBe(30);
 	});
 
-	it('Given_SetItemThrows_Then_NoThrow', () => {
+	it('Given_SavedOk_When_StoreChangesElsewhere_Then_ReadsStore', async () => {
+		vi.resetModules();
+		const fresh = await import('./usage-view');
+		fresh.saveDays(store(null), 7);
+		expect(fresh.readDays(store('30'))).toBe(30);
+	});
+
+	it('Given_SetItemThrows_Then_NoThrow', async () => {
+		vi.resetModules();
+		const { saveDays } = await import('./usage-view');
 		const s = broken();
 		expect(() => saveDays(s, 7)).not.toThrow();
 		expect(s.setItem).toHaveBeenCalledWith('chaiyo:usage-days', '7');

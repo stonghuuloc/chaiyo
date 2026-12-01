@@ -19,11 +19,11 @@ export function readDays(store: Store): 7 | 30 {
 }
 
 export function saveDays(store: Store, days: 7 | 30) {
-	picked = days;
 	try {
 		store.setItem(DAYS_KEY, String(days));
+		picked = null;
 	} catch {
-		return;
+		picked = days;
 	}
 }
 
