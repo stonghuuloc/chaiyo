@@ -11,7 +11,7 @@
 		icon: string;
 		title: string;
 		sub: string;
-		to?: '/(app)/me/friends' | '/(app)/settings' | '/(app)/admin/reports';
+		to?: '/(app)/me/friends' | '/(app)/settings' | '/(app)/admin/reports' | '/(app)/admin/usage';
 	};
 
 	const rows = $derived<Row[]>([
@@ -35,7 +35,12 @@
 						sub: m.chy50s3_reports_sub(),
 						to: '/(app)/admin/reports' as const
 					},
-					{ icon: 'fill-chart', title: m.chy50s3_usage(), sub: m.chy50s3_usage_sub() }
+					{
+						icon: 'fill-chart',
+						title: m.chy50s3_usage(),
+						sub: m.chy50s3_usage_sub(),
+						to: '/(app)/admin/usage' as const
+					}
 				]
 			: [])
 	]);
