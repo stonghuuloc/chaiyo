@@ -187,7 +187,7 @@ describe('/me', () => {
 		// Assert
 		expect(page.parts()).toEqual(['me-memory', 'me-badges', 'me-menu']);
 		expect(page.badgesSub()).toBe('Có 2/9. Cái tiếp theo: Chuỗi 30 ngày.');
-		expect(page.menuTitles()).toEqual(['Bạn bè', 'Cài đặt']);
+		expect(page.menuTitles()).toEqual(['Bạn bè', 'Cài đặt', 'Nguồn & giấy phép']);
 	});
 
 	it('Given_Streak30EarnedPublished_When_Render_Then_Sub3of9', async () => {
@@ -218,7 +218,13 @@ describe('/me', () => {
 		const page = await mountPage();
 
 		// Assert
-		expect(page.menuTitles()).toEqual(['Bạn bè', 'Cài đặt', 'Báo lỗi nội dung', 'Số liệu sử dụng']);
+		expect(page.menuTitles()).toEqual([
+			'Bạn bè',
+			'Cài đặt',
+			'Báo lỗi nội dung',
+			'Số liệu sử dụng',
+			'Nguồn & giấy phép'
+		]);
 		expect(hoisted.isAdmin).toHaveBeenCalledTimes(1);
 	});
 
@@ -232,7 +238,7 @@ describe('/me', () => {
 		const page = await mountPage();
 
 		// Assert
-		expect(page.menuTitles()).toEqual(['Bạn bè', 'Cài đặt']);
+		expect(page.menuTitles()).toEqual(['Bạn bè', 'Cài đặt', 'Nguồn & giấy phép']);
 	});
 
 	it('Given_IsAdminRejects_When_Open_Then_TwoRows', async () => {
@@ -245,7 +251,7 @@ describe('/me', () => {
 		const page = await mountPage();
 
 		// Assert
-		expect(page.menuTitles()).toEqual(['Bạn bè', 'Cài đặt']);
+		expect(page.menuTitles()).toEqual(['Bạn bè', 'Cài đặt', 'Nguồn & giấy phép']);
 	});
 
 	it('Given_AdminPage_When_Open_Then_NoRedPrimaryControl', async () => {
