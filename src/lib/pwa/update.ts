@@ -1,3 +1,4 @@
+type Target = Pick<EventTarget, 'addEventListener' | 'removeEventListener'>;
 type Sw = Pick<
 	ServiceWorkerContainer,
 	'getRegistration' | 'controller' | 'addEventListener' | 'removeEventListener'
@@ -5,14 +6,14 @@ type Sw = Pick<
 
 export function watchUpdate(
 	sw: Sw | undefined,
-	doc: Pick<Document, 'visibilityState' | 'addEventListener' | 'removeEventListener'>,
+	doc: Pick<Document, 'visibilityState'> & Target,
 	onWaiting: (worker: ServiceWorker) => void
 ): () => void {
 	if (!sw) return () => {};
 	const hadController = !!sw.controller;
 	const offs: (() => void)[] = [];
 	let stopped = false;
-	const on = (target: EventTarget, type: string, fn: () => void) => {
+	const on = (target: Target, type: string, fn: () => void) => {
 		target.addEventListener(type, fn);
 		offs.push(() => target.removeEventListener(type, fn));
 	};
@@ -27,7 +28,7 @@ export function watchUpdate(
 		if (reg.waiting) onWaiting(reg.waiting);
 		else track(reg.installing);
 		on(reg, 'updatefound', () => track(reg.installing));
-		on(doc as EventTarget, 'visibilitychange', () => {
+		on(doc, 'visibilitychange', () => {
 			if (doc.visibilityState === 'visible') reg.update().catch(() => {});
 		});
 	});
