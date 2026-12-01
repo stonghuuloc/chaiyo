@@ -1,0 +1,58 @@
+{
+	"RecognitionStatus": "Success",
+	"Offset": 500000,
+	"Duration": 10000000,
+	"DisplayText": "没关系。",
+	"SNR": 48.086037,
+	"NBest": [
+		{
+			"Confidence": 0.97935176,
+			"Lexical": "没关系",
+			"ITN": "没关系",
+			"MaskedITN": "没关系",
+			"Display": "没关系。",
+			"AccuracyScore": 100.0,
+			"FluencyScore": 100.0,
+			"CompletenessScore": 100.0,
+			"PronScore": 100.0,
+			"Words": [
+				{
+					"Word": "没关系",
+					"Offset": 500000,
+					"Duration": 10000000,
+					"Confidence": 0.0,
+					"AccuracyScore": 100.0,
+					"ErrorType": "None",
+					"Syllables": [
+						{
+							"Syllable": "",
+							"Grapheme": "没",
+							"Offset": 500000,
+							"Duration": 3100000,
+							"AccuracyScore": 100.0
+						},
+						{
+							"Syllable": "",
+							"Grapheme": "关",
+							"Offset": 3700000,
+							"Duration": 2700000,
+							"AccuracyScore": 100.0
+						},
+						{
+							"Syllable": "",
+							"Grapheme": "系",
+							"Offset": 6500000,
+							"Duration": 4000000,
+							"AccuracyScore": 100.0
+						}
+					],
+					"Phonemes": [
+						{ "Phoneme": "mei 2", "Offset": 500000, "Duration": 3100000, "AccuracyScore": 100.0 },
+						{ "Phoneme": "guan 1", "Offset": 3700000, "Duration": 2700000, "AccuracyScore": 100.0 },
+						{ "Phoneme": "xi 5", "Offset": 6500000, "Duration": 4000000, "AccuracyScore": 100.0 }
+					]
+				}
+			]
+		}
+	]
+}
