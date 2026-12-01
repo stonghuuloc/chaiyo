@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fakeScorer, functionScorer, ScoreFailed, speechSession, type Invoke } from './scorer';
+import { fakeScorer, functionScorer, ScoreFailed, type Invoke } from './scorer';
 
 const SCORE = {
 	syllables: [
@@ -40,27 +40,6 @@ describe('functionScorer', () => {
 	it('Given_NetworkError_When_Score_Then_RejectsScoreFailed0', async () => {
 		const invoke = vi.fn<Invoke>(async () => ({ data: null, error: { message: 'fetch failed' } }));
 		await expect(functionScorer(invoke).score(audio(), REF)).rejects.toMatchObject({ status: 0 });
-	});
-});
-
-describe('speechSession', () => {
-	it('Given_Token_When_Session_Then_ReturnsTokenRegionExpiry', async () => {
-		const session = {
-			token: 'tok',
-			region: 'southeastasia',
-			expiresAt: '2026-12-01T10:09:00.000Z'
-		};
-		const invoke = vi.fn<Invoke>(async () => ({ data: session, error: null }));
-		expect(await speechSession(invoke)).toEqual(session);
-		expect(invoke).toHaveBeenCalledWith('speech/token', { method: 'POST' });
-	});
-
-	it('Given_401_When_Session_Then_RejectsScoreFailed401', async () => {
-		const invoke = vi.fn<Invoke>(async () => ({
-			data: null,
-			error: { message: 'non-2xx', context: new Response('', { status: 401 }) }
-		}));
-		await expect(speechSession(invoke)).rejects.toMatchObject({ status: 401 });
 	});
 });
 

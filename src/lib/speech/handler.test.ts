@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from 'vitest';
 import { handleSpeech } from './handler';
 import meiguanxi from './fixtures/azure-meiguanxi.json';
 
-const NOW = new Date('2026-12-01T10:00:00Z');
 const KEY = 'secret-azure-key-123';
 const cors = (r: Response) => r.headers.get('access-control-allow-origin');
 
@@ -10,82 +9,7 @@ const deps = (o: { fetch?: typeof fetch; uid?: string | null; key?: string } = {
 	uid: async () => (o.uid === undefined ? 'learner-1' : o.uid),
 	key: 'key' in o ? o.key : KEY,
 	region: 'southeastasia',
-	fetch: o.fetch ?? vi.fn<typeof fetch>(),
-	now: () => NOW
-});
-
-const tokenReq = () =>
-	new Request('http://x/functions/v1/speech/token', {
-		method: 'POST',
-		headers: { authorization: 'Bearer jwt' }
-	});
-
-describe('handleSpeech token', () => {
-	it('Given_Options_When_Handle_Then_204Cors', async () => {
-		const res = await handleSpeech(
-			new Request('http://x/functions/v1/speech', { method: 'OPTIONS' }),
-			deps({ uid: null })
-		);
-		expect(res.status).toBe(204);
-		expect(cors(res)).toBe('*');
-		expect(res.headers.get('access-control-allow-headers')).toBe(
-			'authorization, x-client-info, apikey, content-type'
-		);
-	});
-
-	it('Given_NoUser_When_Token_Then_401', async () => {
-		const res = await handleSpeech(tokenReq(), deps({ uid: null }));
-		expect(res.status).toBe(401);
-		expect(cors(res)).toBe('*');
-	});
-
-	it('Given_NoKey_When_Token_Then_503NoFetch', async () => {
-		const fetch = vi.fn<typeof globalThis.fetch>();
-		const res = await handleSpeech(tokenReq(), deps({ key: undefined, fetch }));
-		expect(res.status).toBe(503);
-		expect(await res.json()).toEqual({ error: 'speech not configured' });
-		expect(fetch).not.toHaveBeenCalled();
-	});
-
-	it('Given_AzureOk_When_Token_Then_TokenRegionExpiry', async () => {
-		const fetch = vi.fn<typeof globalThis.fetch>(async () => new Response('tok'));
-		const res = await handleSpeech(tokenReq(), deps({ fetch }));
-		const body = await res.json();
-		expect(res.status).toBe(200);
-		expect(body).toEqual({
-			token: 'tok',
-			region: 'southeastasia',
-			expiresAt: '2026-12-01T10:09:00.000Z'
-		});
-		expect(JSON.stringify(body)).not.toContain(KEY);
-		expect(fetch).toHaveBeenCalledTimes(1);
-		const [url, init] = fetch.mock.calls[0];
-		expect(url).toBe('https://southeastasia.api.cognitive.microsoft.com/sts/v1.0/issueToken');
-		expect(init?.method).toBe('POST');
-		expect(new Headers(init?.headers).get('Ocp-Apim-Subscription-Key')).toBe(KEY);
-	});
-
-	it('Given_Azure401_When_Token_Then_502', async () => {
-		const fetch = vi.fn<typeof globalThis.fetch>(
-			async () => new Response(`bad ${KEY}`, { status: 401 })
-		);
-		const res = await handleSpeech(tokenReq(), deps({ fetch }));
-		const text = await res.text();
-		expect(res.status).toBe(502);
-		expect(JSON.parse(text)).toEqual({ error: 'azure 401' });
-		expect(text).not.toContain(KEY);
-	});
-
-	it('Given_FetchThrows_When_Token_Then_502', async () => {
-		const fetch = vi.fn<typeof globalThis.fetch>(async () => {
-			throw new TypeError(`connect failed ${KEY}`);
-		});
-		const res = await handleSpeech(tokenReq(), deps({ fetch }));
-		const text = await res.text();
-		expect(res.status).toBe(502);
-		expect(JSON.parse(text)).toEqual({ error: 'azure network' });
-		expect(text).not.toContain(KEY);
-	});
+	fetch: o.fetch ?? vi.fn<typeof fetch>()
 });
 
 const AUDIO_MARK = 'RIFF-AUDIO-MARKER';
@@ -113,6 +37,42 @@ const scoreReq = async (fd: FormData, length?: string) => {
 };
 const valid = () => form({ audio: wav(), hanzi: '没关系。', pinyin: 'méi guānxi' });
 const azureOk = (body: unknown) => vi.fn<typeof globalThis.fetch>(async () => Response.json(body));
+
+describe('handleSpeech routing', () => {
+	it('Given_Options_When_Handle_Then_204Cors', async () => {
+		const res = await handleSpeech(
+			new Request('http://x/functions/v1/speech', { method: 'OPTIONS' }),
+			deps({ uid: null })
+		);
+		expect(res.status).toBe(204);
+		expect(cors(res)).toBe('*');
+		expect(res.headers.get('access-control-allow-headers')).toBe(
+			'authorization, x-client-info, apikey, content-type'
+		);
+	});
+
+	it('Given_NoKey_When_Score_Then_503NoFetch', async () => {
+		const fetch = vi.fn<typeof globalThis.fetch>();
+		const res = await handleSpeech(await scoreReq(valid()), deps({ key: undefined, fetch }));
+		expect(res.status).toBe(503);
+		expect(await res.json()).toEqual({ error: 'speech not configured' });
+		expect(fetch).not.toHaveBeenCalled();
+	});
+
+	it('Given_TokenPath_When_Post_Then_404NoFetch', async () => {
+		const fetch = vi.fn<typeof globalThis.fetch>(async () => new Response('tok'));
+		const res = await handleSpeech(
+			new Request('http://x/functions/v1/speech/token', {
+				method: 'POST',
+				headers: { authorization: 'Bearer jwt' }
+			}),
+			deps({ fetch })
+		);
+		expect(res.status).toBe(404);
+		expect(cors(res)).toBe('*');
+		expect(fetch).not.toHaveBeenCalled();
+	});
+});
 
 describe('handleSpeech score guard', () => {
 	it('Given_ContentLengthOverCap_When_Score_Then_413FormDataNeverCalled', async () => {
@@ -178,6 +138,31 @@ describe('handleSpeech score guard', () => {
 		expect(fetch).not.toHaveBeenCalled();
 	});
 
+	it('Given_Hanzi201Chars_When_Score_Then_400NoFetch', async () => {
+		const fetch = vi.fn<typeof globalThis.fetch>();
+		const fd = form({ audio: wav(), hanzi: '没'.repeat(201), pinyin: 'méi guānxi' });
+		const res = await handleSpeech(await scoreReq(fd), deps({ fetch }));
+		expect(res.status).toBe(400);
+		expect(await res.json()).toEqual({ error: 'bad request' });
+		expect(fetch).not.toHaveBeenCalled();
+	});
+
+	it('Given_Pinyin201Chars_When_Score_Then_400NoFetch', async () => {
+		const fetch = vi.fn<typeof globalThis.fetch>();
+		const fd = form({ audio: wav(), hanzi: '没关系', pinyin: 'a'.repeat(201) });
+		const res = await handleSpeech(await scoreReq(fd), deps({ fetch }));
+		expect(res.status).toBe(400);
+		expect(await res.json()).toEqual({ error: 'bad request' });
+		expect(fetch).not.toHaveBeenCalled();
+	});
+
+	it('Given_Hanzi200Chars_When_Score_Then_PassesLengthGuard', async () => {
+		const fetch = vi.fn<typeof globalThis.fetch>();
+		const fd = form({ audio: wav(), hanzi: '没'.repeat(200), pinyin: 'méi guānxi' });
+		const res = await handleSpeech(await scoreReq(fd), deps({ fetch }));
+		expect(await res.json()).toEqual({ error: 'unaligned' });
+	});
+
 	it('Given_NoAudio_When_Score_Then_400NoFetch', async () => {
 		const fetch = vi.fn<typeof globalThis.fetch>();
 		const fd = form({ hanzi: '没关系', pinyin: 'méi guānxi' });
@@ -215,7 +200,7 @@ describe('handleSpeech score guard', () => {
 		const d = deps({ fetch });
 		const res = await handleSpeech(await scoreReq(valid()), d);
 		const text = await res.text();
-		expect(Object.keys(d)).toEqual(['uid', 'key', 'region', 'fetch', 'now']);
+		expect(Object.keys(d)).toEqual(['uid', 'key', 'region', 'fetch']);
 		expect(res.status).toBe(200);
 		expect(fetch).toHaveBeenCalledTimes(1);
 		expect(new TextDecoder().decode(fetch.mock.calls[0][1]?.body as ArrayBuffer)).toBe(AUDIO_MARK);
@@ -287,6 +272,58 @@ describe('handleSpeech score azure', () => {
 		const res = await handleSpeech(await scoreReq(valid()), deps({ fetch }));
 		expect(res.status).toBe(502);
 		expect(await res.json()).toEqual({ error: 'azure 500' });
+	});
+
+	it('Given_AzureNeverAnswers_When_Score_Then_502AfterTimeout', async () => {
+		const timer = new AbortController();
+		const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(timer.signal);
+		const fetch = vi.fn<typeof globalThis.fetch>(
+			(_url, init) =>
+				new Promise((_resolve, reject) =>
+					init?.signal?.addEventListener('abort', () => reject(init.signal?.reason))
+				)
+		);
+		const pending = handleSpeech(await scoreReq(valid()), deps({ fetch }));
+		await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
+		timer.abort(new DOMException('timed out', 'TimeoutError'));
+		const res = await pending;
+		expect(timeout).toHaveBeenCalledWith(10_000);
+		timeout.mockRestore();
+		expect(res.status).toBe(502);
+		expect(await res.json()).toEqual({ error: 'azure timeout' });
+	});
+
+	it('Given_Azure200Html_When_Score_Then_502BadBodyNotEchoed', async () => {
+		const fetch = vi.fn<typeof globalThis.fetch>(
+			async () => new Response(`<html>${KEY}</html>`, { status: 200 })
+		);
+		const res = await handleSpeech(await scoreReq(valid()), deps({ fetch }));
+		const text = await res.text();
+		expect(res.status).toBe(502);
+		expect(JSON.parse(text)).toEqual({ error: 'azure bad body' });
+		expect(text).not.toContain('html');
+	});
+
+	it('Given_Azure401WithBody_When_Score_Then_502NoBodyEchoed', async () => {
+		const fetch = vi.fn<typeof globalThis.fetch>(
+			async () => new Response(`bad ${KEY}`, { status: 401 })
+		);
+		const res = await handleSpeech(await scoreReq(valid()), deps({ fetch }));
+		const text = await res.text();
+		expect(res.status).toBe(502);
+		expect(JSON.parse(text)).toEqual({ error: 'azure 401' });
+		expect(text).not.toContain(KEY);
+	});
+
+	it('Given_FetchThrows_When_Score_Then_502Network', async () => {
+		const fetch = vi.fn<typeof globalThis.fetch>(async () => {
+			throw new TypeError(`connect failed ${KEY}`);
+		});
+		const res = await handleSpeech(await scoreReq(valid()), deps({ fetch }));
+		const text = await res.text();
+		expect(res.status).toBe(502);
+		expect(JSON.parse(text)).toEqual({ error: 'azure network' });
+		expect(text).not.toContain(KEY);
 	});
 
 	it('Given_InitialSilence_When_Score_Then_422', async () => {

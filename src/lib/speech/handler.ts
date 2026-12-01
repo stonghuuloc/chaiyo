@@ -12,51 +12,46 @@ const reply = (body: unknown, status: number) =>
 		headers: { ...CORS, 'content-type': 'application/json' }
 	});
 
-const TOKEN_TTL_MS = 540_000;
+const AZURE_TIMEOUT_MS = 10_000;
 
 export type SpeechDeps = {
 	uid(auth: string | null): Promise<string | null>;
 	key: string | undefined;
 	region: string | undefined;
 	fetch: typeof fetch;
-	now(): Date;
 };
 
-type Azure = { key: string; region: string; fetch: typeof fetch; now(): Date };
+type Azure = { key: string; region: string; fetch: typeof fetch };
+
+const azureError = (e: unknown) =>
+	e instanceof DOMException && e.name === 'TimeoutError' ? 'azure timeout' : 'azure network';
 
 async function callAzure(f: typeof fetch, url: string, init: RequestInit) {
+	let res: Response;
 	try {
-		const res = await f(url, init);
-		return res.ok ? { res } : { fail: reply({ error: `azure ${res.status}` }, 502) };
-	} catch {
-		return { fail: reply({ error: 'azure network' }, 502) };
+		res = await f(url, { ...init, signal: AbortSignal.timeout(AZURE_TIMEOUT_MS) });
+	} catch (e) {
+		return { fail: reply({ error: azureError(e) }, 502) };
 	}
-}
-
-async function issueToken(az: Azure) {
-	const r = await callAzure(
-		az.fetch,
-		`https://${az.region}.api.cognitive.microsoft.com/sts/v1.0/issueToken`,
-		{ method: 'POST', headers: { 'Ocp-Apim-Subscription-Key': az.key } }
-	);
-	if (r.fail) return r.fail;
-	return reply(
-		{
-			token: await r.res.text(),
-			region: az.region,
-			expiresAt: new Date(az.now().getTime() + TOKEN_TTL_MS).toISOString()
-		},
-		200
-	);
+	if (!res.ok) return { fail: reply({ error: `azure ${res.status}` }, 502) };
+	try {
+		return { body: (await res.json()) as unknown };
+	} catch (e) {
+		return {
+			fail: reply({ error: e instanceof SyntaxError ? 'azure bad body' : azureError(e) }, 502)
+		};
+	}
 }
 
 const MAX_AUDIO = 1_048_576;
 const MAX_BODY = MAX_AUDIO + 65_536;
 const AUDIO_TYPES = ['audio/wav', 'audio/ogg'];
+const MAX_TEXT = 200;
 
 type Input = { audio: File; hanzi: string; pinyin: string };
 
-const text = (v: FormDataEntryValue | null) => (typeof v === 'string' && v.trim() ? v : null);
+const text = (v: FormDataEntryValue | null) =>
+	typeof v === 'string' && v.trim() && v.length <= MAX_TEXT ? v : null;
 
 async function readInput(req: Request): Promise<Input | Response> {
 	const length = Number(req.headers.get('content-length') ?? NaN);
@@ -106,7 +101,7 @@ async function score(az: Azure, input: Input) {
 		}
 	);
 	if (r.fail) return r.fail;
-	const result: AzureResult = await r.res.json();
+	const result = r.body as AzureResult;
 	const scored =
 		result.RecognitionStatus === 'Success' ? alignScore(result, input.hanzi, input.pinyin) : null;
 	return scored ? reply(scored, 200) : reply({ error: 'no speech' }, 422);
@@ -117,9 +112,10 @@ export async function handleSpeech(req: Request, deps: SpeechDeps): Promise<Resp
 	if (!(await deps.uid(req.headers.get('authorization'))))
 		return reply({ error: 'unauthorized' }, 401);
 	if (!deps.key || !deps.region) return reply({ error: 'speech not configured' }, 503);
-	const az = { key: deps.key, region: deps.region, fetch: deps.fetch, now: deps.now };
+	const az = { key: deps.key, region: deps.region, fetch: deps.fetch };
 	if (req.method !== 'POST') return reply({ error: 'method not allowed' }, 405);
-	if (new URL(req.url).pathname.endsWith('/token')) return issueToken(az);
+	if (new URL(req.url).pathname.replace(/\/+$/, '').split('/').pop() !== 'speech')
+		return reply({ error: 'not found' }, 404);
 	const input = await readInput(req);
 	if (input instanceof Response) return input;
 	return score(az, input);

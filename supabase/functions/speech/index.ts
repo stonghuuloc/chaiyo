@@ -16,7 +16,6 @@ Deno.serve((req) =>
 		},
 		key: Deno.env.get('AZURE_SPEECH_KEY'),
 		region: Deno.env.get('AZURE_SPEECH_REGION'),
-		fetch,
-		now: () => new Date()
+		fetch
 	})
 );

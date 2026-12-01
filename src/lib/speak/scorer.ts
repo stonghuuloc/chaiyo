@@ -3,7 +3,6 @@ import type { Score, ScoredSyllable } from '../speech/align';
 export type { Score, ScoredSyllable };
 export type ScoreRef = { hanzi: string; pinyin: string };
 export type Scorer = { score(audio: Blob, ref: ScoreRef): Promise<Score> };
-export type SpeechSession = { token: string; region: string; expiresAt: string };
 
 export type Invoke = (
 	name: string,
@@ -36,9 +35,6 @@ export function functionScorer(invoke: Invoke): Scorer {
 		}
 	};
 }
-
-export const speechSession = (invoke: Invoke) =>
-	call<SpeechSession>(invoke, 'speech/token', { method: 'POST' });
 
 export function fakeScorer(outcome: Score | Error) {
 	const calls: { audio: Blob; ref: ScoreRef }[] = [];
