@@ -2,7 +2,13 @@ import { m } from '#lib/paraglide/messages.js';
 import { flushSync, mount, unmount } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { BARS } from '../../speak/hold';
-import { fakeScorer, ScoreFailed, type Score, type Scorer, type ScoreRef } from '../../speak/scorer';
+import {
+	fakeScorer,
+	ScoreFailed,
+	type Score,
+	type Scorer,
+	type ScoreRef
+} from '../../speak/scorer';
 import type { Answer, Cta } from '../types';
 import Speak, { type Step } from './Speak.svelte';
 
@@ -742,8 +748,7 @@ const persistSpies = () => {
 	vi.stubGlobal('caches', { open: cacheOpen });
 	const objectUrl = vi.fn(() => 'blob:x');
 	Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: objectUrl });
-	return () =>
-		[setItem, idb, cacheOpen, objectUrl].map((spy) => spy.mock.calls.length);
+	return () => [setItem, idb, cacheOpen, objectUrl].map((spy) => spy.mock.calls.length);
 };
 
 describe('Speak recording is never kept', () => {
