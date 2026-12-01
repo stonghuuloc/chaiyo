@@ -27,7 +27,10 @@
 </header>
 <div class="pb-12">
 	{#each GROUPS as g (g.id)}
-		<section data-part="credits-{g.id}" class="mt-6 border-t border-ruled-line pt-5">
+		<section
+			data-part="credits-{g.id}"
+			class="mt-6 border-t border-ruled-line pt-5 first:mt-2 first:border-t-0 first:pt-0"
+		>
 			<h2 class="font-display text-[19px] leading-[1.25] font-semibold">{g.title()}</h2>
 			<ul
 				class="mt-2 divide-y divide-ruled-line overflow-hidden rounded-[18px] border border-ruled-line bg-white/55"
