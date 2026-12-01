@@ -166,11 +166,13 @@ export const lockToast = (view: LevelView, row: LevelRow) =>
 			? m.chy49s2_lock_after({ k: row.after ?? 0, n: row.n })
 			: m.chy49s2_lock_draft({ n: row.n });
 
+export const afterNote = (level: number) => m.chy41s3_mock_after({ level: level - 1 });
+
 export const examToast = (row: ExamRow) =>
 	row.status === 'open'
 		? m.chy49s2_mock_soon({ level: row.level })
 		: row.status === 'after' && !row.part
-			? m.chy41s3_mock_after({ level: row.level - 1 })
+			? afterNote(row.level)
 			: m.chy49s2_mock_toast({ last: row.last, level: row.level });
 
 export const examTap = (row: ExamRow): { thi: number } | { toast: string } =>

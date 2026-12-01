@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { m } from '#lib/paraglide/messages.js';
-	import { examTap, type ExamRow } from './roadmap';
+	import { afterNote, examTap, type ExamRow } from './roadmap';
 
 	let {
 		exams,
@@ -19,7 +19,7 @@
 	const sub = (row: ExamRow) => {
 		const base = row.part === 'noi' ? m.chy49s2_sub_noi() : m.chy49s2_sub_viet();
 		if (row.status === 'open') return base;
-		if (row.status === 'after' && !row.part) return m.chy41s3_mock_after({ level: row.level - 1 });
+		if (row.status === 'after' && !row.part) return afterNote(row.level);
 		return m.chy49s2_mock_after({ sub: base, last: row.last });
 	};
 </script>

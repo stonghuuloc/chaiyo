@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { m } from '#lib/paraglide/messages.js';
 	import { resolve } from '$app/paths';
+	import { afterNote } from '../roadmap/roadmap';
 	import type { ThiChip } from './thi';
 
 	let { view }: { view: { chips: ThiChip[]; selected: number } } = $props();
@@ -14,7 +15,7 @@
 		if (c.line === 'passed') return m.chy41s3_mock_passed();
 		if (c.line === 'ready') return m.chy56s1_mock_ready();
 		if (c.line === 'next') return m.chy56s1_mock_next({ n: c.lesson ?? 0, level: c.level });
-		return m.chy41s3_mock_after({ level: c.level - 1 });
+		return afterNote(c.level);
 	};
 </script>
 
