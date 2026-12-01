@@ -3,6 +3,7 @@
 	import sprite from '#lib/assets/icons.svg?raw';
 	import { m } from '#lib/paraglide/messages.js';
 	import InstallPrompt from '#lib/pwa/InstallPrompt.svelte';
+	import UpdatePrompt from '#lib/pwa/UpdatePrompt.svelte';
 	import AppNav from '#lib/shell/AppNav.svelte';
 	import { bootHanziStyle } from '#lib/shell/hanzi-style.js';
 	import { navFor } from '#lib/shell/template.js';
@@ -48,4 +49,5 @@
 		{@render children()}
 	</main>
 	<InstallPrompt />
+	<UpdatePrompt />
 </div>

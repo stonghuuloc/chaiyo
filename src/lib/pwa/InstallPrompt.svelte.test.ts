@@ -13,6 +13,7 @@ vi.mock('$app/state', () => ({
 }));
 
 const { install } = await import('#lib/pwa/install.js');
+const { updateToast } = await import('#lib/pwa/update-toast.svelte.js');
 const { default: InstallPrompt } = await import('./InstallPrompt.svelte');
 
 const T = 1796090410000;
@@ -70,6 +71,7 @@ afterEach(() => {
 	window.matchMedia = realMatchMedia;
 	page.route.id = '/(app)/(tabs)/today';
 	page.data.shell = { template: 'tab-root' };
+	updateToast.open = false;
 });
 
 describe('InstallPrompt install offer', () => {
@@ -304,6 +306,24 @@ describe('InstallPrompt dismissal', () => {
 		show();
 
 		// Assert
+		expect(toast()?.textContent).toContain(INSTALL);
+	});
+});
+
+describe('InstallPrompt and update toast', () => {
+	it('Given_UpdateToastOpen_When_InstallReady_Then_InstallClosed', async () => {
+		// Arrange
+		updateToast.open = true;
+		bip();
+		show();
+		const before = toast();
+
+		// Act
+		updateToast.open = false;
+		await drain();
+
+		// Assert
+		expect(before).toBeNull();
 		expect(toast()?.textContent).toContain(INSTALL);
 	});
 });

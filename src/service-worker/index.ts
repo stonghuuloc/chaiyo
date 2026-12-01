@@ -8,6 +8,7 @@ import { APP_SHELL, appShell, cachedPage } from './shell';
 import { AUDIO_CACHE, audioMessage, isAudio, serveAudio } from './audio';
 import { AUDIO_BASE, SYLLABLE_BASE } from '../lib/audio/base';
 import { clickTarget, notificationFrom } from './push';
+import { isSkipWaiting } from './update';
 
 const CACHE = `shell-${version}`;
 const SHELL = appShell(
@@ -67,6 +68,7 @@ self.addEventListener('fetch', (event) => {
 });
 
 self.addEventListener('message', (event) => {
+	if (isSkipWaiting(event.data)) return void event.waitUntil(self.skipWaiting());
 	event.waitUntil(
 		(async () => {
 			const urls = event.data?.urls;

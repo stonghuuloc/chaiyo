@@ -9,6 +9,7 @@
 		offerFor,
 		readDismissed
 	} from '#lib/pwa/install.js';
+	import { updateToast } from '#lib/pwa/update-toast.svelte.js';
 	import Toast from '#lib/ui/Toast.svelte';
 	import { page } from '$app/state';
 
@@ -54,7 +55,7 @@
 </script>
 
 <Toast
-	open={offer !== null}
+	open={offer !== null && !updateToast.open}
 	placement="top"
 	duration={10000}
 	icon="regular-download-simple"
