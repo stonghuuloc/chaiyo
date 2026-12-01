@@ -54,7 +54,6 @@
 	const cell = 'px-4 py-3 text-right first:text-left';
 	const th = `${cell} text-[12.5px] font-semibold text-pencil`;
 	const sectionClass = 'mt-6 border-t border-ruled-line pt-5';
-	const h2 = 'font-display text-[19px] leading-[1.3] font-semibold';
 	const sub = 'mt-[2px] text-[14px] text-pencil';
 </script>
 
@@ -110,7 +109,7 @@
 </div>
 
 <section data-part="usage-active" class={sectionClass}>
-	<h2 class={h2}>{m.chy55s3_active_h2()}</h2>
+	<h2 class="font-display text-[19px] leading-[1.3] font-semibold">{m.chy55s3_active_h2()}</h2>
 	<p class={sub}>{m.chy55s3_active_sub()}</p>
 	<div class={card}>
 		<table class="w-full text-[15px] tabular-nums">
@@ -133,7 +132,7 @@
 </section>
 
 <section data-part="usage-gates" class={sectionClass}>
-	<h2 class={h2}>{m.chy55s3_gate_h2()}</h2>
+	<h2 class="font-display text-[19px] leading-[1.3] font-semibold">{m.chy55s3_gate_h2()}</h2>
 	<p class={sub}>{m.chy55s3_gate_sub({ range })}</p>
 	<div class={card}>
 		<table class="w-full text-[15px] tabular-nums">
@@ -162,7 +161,7 @@
 </section>
 
 <section data-part="usage-dropoff" class={sectionClass}>
-	<h2 class={h2}>{m.chy55s3_drop_h2()}</h2>
+	<h2 class="font-display text-[19px] leading-[1.3] font-semibold">{m.chy55s3_drop_h2()}</h2>
 	<p class={sub}>{m.chy55s3_drop_sub({ range })}</p>
 	{#each dropoff as lesson, i (i)}
 		<h3 class="mt-4 text-[13.5px] font-semibold text-pencil">
@@ -181,7 +180,7 @@
 </section>
 
 <section data-part="usage-reminders" class={sectionClass}>
-	<h2 class={h2}>{m.chy55s3_rem_h2()}</h2>
+	<h2 class="font-display text-[19px] leading-[1.3] font-semibold">{m.chy55s3_rem_h2()}</h2>
 	<p class={sub}>{m.chy55s3_rem_sub({ range })}</p>
 	{#each channels as c (c.channel)}
 		<div data-part="channel" class="mt-3">
