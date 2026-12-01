@@ -436,6 +436,9 @@ verify_jwt = false
 [functions.telegram-test]
 verify_jwt = true
 
+[functions.speech]
+verify_jwt = true
+
 [analytics]
 enabled = false
 port = 56327
