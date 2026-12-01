@@ -108,7 +108,9 @@ describe('the same content in every sink', () => {
 
 			const dir = join(out, c.sha);
 			const files = readdirSync(dir).filter((f) => !f.endsWith('manifest.json'));
-			expect(files.sort()).toEqual(c.lessons.map((l) => `${l.id}.json`).sort());
+			expect(files.sort()).toEqual(
+				[...c.lessons, ...c.mocks].map((x) => `${x.id}.json`).sort()
+			);
 			for (const l of c.lessons)
 				expect(JSON.parse(readFileSync(join(dir, `${l.id}.json`), 'utf8'))).toEqual(
 					buildBundle(c, l.id)

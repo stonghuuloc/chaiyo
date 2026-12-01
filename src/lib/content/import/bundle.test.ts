@@ -105,6 +105,17 @@ describe('buildBundle', () => {
 		expect(b.questions.length).toBeGreaterThan(0);
 	});
 
+	it('Given_MockRow_When_BuildLessonBundle_Then_NotIncluded', async () => {
+		const c = await loadOk();
+		const mock = c.mocks[0];
+		const b = buildBundle(
+			{ ...c, questions: [...c.questions, { id: mock.id, lessonId: 'h1-01', role: 'mock', body: mock }] },
+			'h1-01'
+		);
+		expect(b.questions.map((q) => q.id)).not.toContain(mock.id);
+		expect(b.questions).toEqual(buildBundle(c, 'h1-01').questions);
+	});
+
 	it('throws on an unknown lesson', async () => {
 		expect(() => buildBundle(emptyContent(), 'nope')).toThrow('no lesson nope');
 	});
@@ -183,5 +194,6 @@ const emptyContent = (): ImportedContent => ({
 	grammar: [],
 	questions: [],
 	syllables: [],
+	mocks: [],
 	audio: []
 });

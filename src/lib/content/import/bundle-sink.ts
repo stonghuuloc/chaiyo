@@ -1,6 +1,6 @@
 import * as nodeFs from 'node:fs';
 import { join } from 'node:path';
-import { buildBundle } from './bundle';
+import { buildBundle, type MockBundle } from './bundle';
 import type { Sink } from './sink';
 
 type Fs = Pick<
@@ -39,7 +39,13 @@ export function createBundleSink(outDir: string, fs: Fs = nodeFs): Sink {
 					fs.writeFileSync(join(tmp, file), body);
 					return { id: l.id, file, bytes: Buffer.byteLength(body) };
 				});
-				fs.writeFileSync(join(tmp, 'manifest.json'), JSON.stringify({ sha, lessons }));
+				const mocks = content.mocks.map((mock) => {
+					const body = JSON.stringify({ sha, mock } satisfies MockBundle);
+					const file = `${mock.id}.json`;
+					fs.writeFileSync(join(tmp, file), body);
+					return { id: mock.id, level: mock.level, file, bytes: Buffer.byteLength(body) };
+				});
+				fs.writeFileSync(join(tmp, 'manifest.json'), JSON.stringify({ sha, lessons, mocks }));
 				fs.writeFileSync(
 					join(tmp, 'audio-manifest.json'),
 					JSON.stringify({ sha, entries: content.audio })

@@ -1,8 +1,14 @@
 import { SYLLABLE_VERSION } from '../../audio/version';
-import type { Char, GrammarPoint, Question } from '../schemas';
+import type { Char, GrammarPoint, Mock, Question } from '../schemas';
 import type { ThinEntry } from '../derive';
 import { bundleSentences } from './assemble';
-import type { ImportedContent, ImportedLesson, ImportedSentence, ImportedWord } from './sink';
+import {
+	isLessonQuestion,
+	type ImportedContent,
+	type ImportedLesson,
+	type ImportedSentence,
+	type ImportedWord
+} from './sink';
 
 export const BUNDLE_FORMAT = 3;
 
@@ -21,13 +27,18 @@ export type Bundle = {
 	clips?: Record<string, string>;
 };
 
+export type MockBundle = { sha: string; mock: Mock };
+
 const chipText = (c: string | { say: string }) => (typeof c === 'string' ? c : c.say);
 
 export function buildBundle(content: ImportedContent, id: string): Bundle {
 	const found = content.lessons.find((l) => l.id === id);
 	if (!found) throw new Error(`no lesson ${id}`);
 	const { gateCoverage, thin, ...lesson } = found;
-	const questions = content.questions.filter((q) => q.lessonId === id).map((q) => q.body);
+	const questions = content.questions
+		.filter(isLessonQuestion)
+		.filter((q) => q.lessonId === id)
+		.map((q) => q.body);
 	if ('kind' in found) {
 		const sections = Object.values(found.sections);
 		const texts = [

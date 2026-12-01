@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { scopeFor } from './scope';
 
 const OK = join(__dirname, 'fixtures/ok');
-const FIXED = ['chars', 'sentences', 'syllables.yaml'];
+const FIXED = ['chars', 'sentences', 'syllables.yaml', 'mock'];
 const ALL_WORDS = [
 	'不客气',
 	'你',
@@ -42,6 +42,10 @@ describe('scopeFor', () => {
 			...ALL_WORDS.map((w) => `words/${w}.yaml`),
 			'grammar/h1-g01.yaml'
 		]);
+	});
+
+	it('Given_ProductionRoots_When_Scope_Then_MockFolderIncluded', () => {
+		expect(scopeFor(OK, ['lessons/hsk1'])).toContain('mock');
 	});
 
 	it('gives the same list for a root with a trailing slash', () => {

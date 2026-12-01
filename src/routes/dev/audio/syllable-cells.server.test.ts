@@ -68,7 +68,8 @@ describe('loadSyllableClips', () => {
 			chars: [],
 			grammar: [],
 			questions: [],
-			syllables: []
+			syllables: [],
+			mocks: []
 		} as unknown as Parameters<typeof audioManifest>[0]).find((e) => e.ref === 'nǐ hǎo')?.key;
 		expect(chips.find((c) => c.text === 'nǐ hǎo')?.key).toBe(manifestKey);
 		expect(manifestKey).not.toBe(audioKey('nǐ hǎo', 'redpanda'));

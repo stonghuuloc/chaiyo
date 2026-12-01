@@ -101,8 +101,20 @@ describe('assemble on fixtures/ok', () => {
 		expect(roles['q-h1-01-d01']).toBe('dialogue');
 		expect(roles['q-h1-01-l01']).toBe('listen');
 		expect(roles['q-h1-01-g01']).toBe('gate');
-		expect(c.questions.every((q) => q.lessonId === 'h0-00' || q.lessonId === 'h1-01')).toBe(true);
+		expect(
+			c.questions
+				.filter((q) => q.role !== 'mock')
+				.every((q) => q.lessonId === 'h0-00' || q.lessonId === 'h1-01')
+		).toBe(true);
 		expect(c.questions.some((q) => q.lessonId === 'h0-00' && q.role === 'drill')).toBe(true);
+	});
+
+	it('Given_Mock_When_Assemble_Then_OneMockQuestionRow', () => {
+		const c = built();
+		expect(c.mocks.map((m) => m.id)).toEqual(['m-test']);
+		expect(c.questions.filter((q) => q.role === 'mock')).toEqual([
+			{ id: 'm-test', lessonId: 'm-test', role: 'mock', body: c.mocks[0] }
+		]);
 	});
 
 	it('the Primer has empty gateCoverage and thin; the lesson has both', () => {

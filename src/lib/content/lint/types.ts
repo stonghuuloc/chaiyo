@@ -1,4 +1,13 @@
-import type { Char, GrammarPoint, Lesson, Primer, Sentence, Syllables, Word } from '../schemas';
+import type {
+	Char,
+	GrammarPoint,
+	Lesson,
+	Mock,
+	Primer,
+	Sentence,
+	Syllables,
+	Word
+} from '../schemas';
 
 export type LintCheck = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
 
@@ -19,6 +28,7 @@ export type ContentSet = {
 	grammar: { file: string; value: GrammarPoint }[];
 	sentences: { file: string; value: Sentence[] }[];
 	syllables: Syllables;
+	mocks: { file: string; value: Mock }[];
 };
 
 export type Mnemonic = Omit<NonNullable<Char['mnemonic']>, 'kind'>;

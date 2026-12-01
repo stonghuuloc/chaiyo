@@ -119,3 +119,18 @@ describe('loadContentDir', () => {
 		expect(loadContentDir(dir).set.sentences[0].value[0].id).toBe('s-x');
 	});
 });
+
+describe('loadContentDir mocks', () => {
+	it('Given_MockDir_When_Load_Then_SetMocks', () => {
+		mkdirSync(join(dir, 'mock/hsk1'), { recursive: true });
+		cpSync(
+			join(__dirname, '../import/fixtures/ok/mock/hsk1/m-test.yaml'),
+			join(dir, 'mock/hsk1/m-test.yaml')
+		);
+		const { set, errors } = loadContentDir(dir);
+		expect(errors).toEqual([]);
+		expect(set.mocks.map((m) => [m.file, m.value.id])).toEqual([
+			['mock/hsk1/m-test.yaml', 'm-test']
+		]);
+	});
+});

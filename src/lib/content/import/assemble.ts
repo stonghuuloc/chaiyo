@@ -15,6 +15,7 @@ import type { GrammarPoint, Lesson, Primer, Question, Sentence, Word } from '../
 import type {
 	ImportedContent,
 	ImportedLesson,
+	ImportedLessonQuestion,
 	ImportedQuestion,
 	ImportedSentence,
 	ImportedWord
@@ -27,7 +28,11 @@ const byKey =
 
 const isPrimer = (l: Lesson | Primer): l is Primer => 'kind' in l && l.kind === 'primer';
 
-const role = (lessonId: string, r: ImportedQuestion['role'], qs: Question[]): ImportedQuestion[] =>
+const role = (
+	lessonId: string,
+	r: ImportedLessonQuestion['role'],
+	qs: Question[]
+): ImportedLessonQuestion[] =>
 	qs.map((body) => ({ id: body.id, lessonId, role: r, body }));
 
 export function bundleSentences(
@@ -120,6 +125,8 @@ export function assemble(
 		);
 	}
 	sentences.push(...free.values());
+	const mocks = set.mocks.map((m) => m.value).sort(byKey((m) => m.id));
+	questions.push(...mocks.map((m) => ({ id: m.id, lessonId: m.id, role: 'mock' as const, body: m })));
 
 	const content: Omit<ImportedContent, 'sha' | 'audio'> = {
 		lessons: lessons.sort(
@@ -130,7 +137,8 @@ export function assemble(
 		chars: set.chars.map((c) => c.value).sort(byKey((c) => c.hanzi)),
 		grammar: set.grammar.map((g) => g.value).sort(byKey((g) => g.id)),
 		questions: questions.sort(byKey((q) => q.id + '\0' + q.lessonId)),
-		syllables: [...set.syllables].sort(byKey((s) => s.syllable))
+		syllables: [...set.syllables].sort(byKey((s) => s.syllable)),
+		mocks
 	};
 	return { content: { ...content, audio: audioManifest(content) } };
 }
