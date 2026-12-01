@@ -242,6 +242,42 @@ describe('watchUpdate', () => {
 		expect(sw.reg!.update).not.toHaveBeenCalled();
 	});
 
+	it('Given_ReportedWaiting_When_Redundant_Then_Cleared', async () => {
+		// Arrange
+		const sw = new FakeContainer(true);
+		const waiting = new FakeWorker();
+		waiting.state = 'installed';
+		sw.reg!.waiting = waiting;
+		const { onWaiting } = await watch(sw);
+
+		// Act
+		waiting.state = 'redundant';
+		waiting.dispatchEvent(new Event('statechange'));
+
+		// Assert
+		expect(onWaiting.mock.calls).toEqual([[waiting], [null]]);
+	});
+
+	it('Given_NewerWaiting_When_OlderRedundant_Then_NewerKept', async () => {
+		// Arrange
+		const sw = new FakeContainer(true);
+		const older = new FakeWorker();
+		older.state = 'installed';
+		sw.reg!.waiting = older;
+		const { onWaiting } = await watch(sw);
+		const newer = new FakeWorker();
+		sw.reg!.installing = newer;
+		sw.reg!.dispatchEvent(new Event('updatefound'));
+		newer.install();
+
+		// Act
+		older.state = 'redundant';
+		older.dispatchEvent(new Event('statechange'));
+
+		// Assert
+		expect(onWaiting.mock.calls).toEqual([[older], [newer]]);
+	});
+
 	it('Given_CleanupBeforeRegistration_When_Resolved_Then_NoListeners', async () => {
 		// Arrange
 		const sw = new FakeContainer(true);
@@ -283,6 +319,41 @@ describe('applyUpdate', () => {
 
 		// Assert
 		expect(reload).toHaveBeenCalledTimes(1);
+	});
+
+	it('Given_ControllerIsWorker_When_Apply_Then_ReloadOnceNoPost', () => {
+		// Arrange
+		const sw = new FakeContainer(true);
+		const worker = new FakeWorker();
+		worker.state = 'activated';
+		sw.controller = worker;
+		const reload = vi.fn();
+
+		// Act
+		applyUpdate(asSw(sw), asWorker(worker), reload);
+		sw.dispatchEvent(new Event('controllerchange'));
+
+		// Assert
+		expect(reload).toHaveBeenCalledTimes(1);
+		expect(worker.postMessage).not.toHaveBeenCalled();
+	});
+
+	it('Given_WorkerActivatingOrActivated_When_Apply_Then_ReloadOnce', () => {
+		// Arrange
+		const states: ServiceWorkerState[] = ['activating', 'activated'];
+
+		// Act
+		const reloads = states.map((state) => {
+			const sw = new FakeContainer(true);
+			const worker = new FakeWorker();
+			worker.state = state;
+			const reload = vi.fn();
+			applyUpdate(asSw(sw), asWorker(worker), reload);
+			return reload.mock.calls.length;
+		});
+
+		// Assert
+		expect(reloads).toEqual([1, 1]);
 	});
 
 	it('Given_NotApplied_When_ControllerChange_Then_NoReload', async () => {
