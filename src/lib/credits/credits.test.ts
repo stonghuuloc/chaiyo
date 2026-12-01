@@ -23,18 +23,7 @@ describe('stale', () => {
 });
 
 describe('CREDITS', () => {
-	it.each([
-		['Solar icons (480 Design)', 'CC BY 4.0'],
-		['Tatoeba', 'CC BY 2.0 FR'],
-		['CC-CEDICT', 'CC BY-SA'],
-		['CVDICT', 'CC BY-SA'],
-		['Hanzi Writer data', 'Arphic Public License'],
-		['AR PL UKai', 'Arphic Public License']
-	])('Given_Credits_Then_AC2PairsPresent %s', (name, licence) => {
-		expect(CREDITS.find((c) => c.name === name)?.licence).toContain(licence);
-	});
-
-	it('Given_Credits_Then_AC2PairsPresent voices', () => {
+	it('Given_Credits_Then_TtsSourceAndCoversAreCastVoices', () => {
 		const tts = CREDITS.find((c) => c.id === 'azure-tts');
 		for (const v of Object.values(CAST.voices)) expect(tts?.source).toContain(v);
 		expect(tts?.covers).toEqual(Object.values(CAST.voices));

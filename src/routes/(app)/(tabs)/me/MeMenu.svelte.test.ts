@@ -47,7 +47,7 @@ afterEach(() => {
 });
 
 describe('MeMenu', () => {
-	it('Given_NotAdmin_When_Render_Then_FriendsAndSettingsLinks', () => {
+	it('Given_NotAdmin_When_Render_Then_FriendsSettingsAndCreditsLinks', () => {
 		const v = render(false);
 		expect(v.titles()).toEqual(['Bạn bè', 'Cài đặt', 'Nguồn & giấy phép']);
 		expect(v.subs()).toEqual([
