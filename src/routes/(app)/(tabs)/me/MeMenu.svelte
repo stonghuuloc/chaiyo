@@ -11,7 +11,12 @@
 		icon: string;
 		title: string;
 		sub: string;
-		to?: '/(app)/me/friends' | '/(app)/settings' | '/(app)/admin/reports' | '/(app)/admin/usage';
+		to?:
+			| '/(app)/me/friends'
+			| '/(app)/settings'
+			| '/(app)/admin/reports'
+			| '/(app)/admin/usage'
+			| '/(app)/credits';
 	};
 
 	const rows = $derived<Row[]>([
@@ -42,7 +47,13 @@
 						to: '/(app)/admin/usage' as const
 					}
 				]
-			: [])
+			: []),
+		{
+			icon: 'fill-diploma',
+			title: m.chy62s1_title(),
+			sub: m.chy62s1_sub(),
+			to: '/(app)/credits' as const
+		}
 	]);
 
 	let busy = $state(false);

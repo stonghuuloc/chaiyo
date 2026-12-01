@@ -47,28 +47,41 @@ afterEach(() => {
 });
 
 describe('MeMenu', () => {
-	it('Given_NotAdmin_When_Render_Then_FriendsAndSettingsLinks', () => {
+	it('Given_NotAdmin_When_Render_Then_FriendsSettingsAndCreditsLinks', () => {
 		const v = render(false);
-		expect(v.titles()).toEqual(['Bạn bè', 'Cài đặt']);
-		expect(v.subs()).toEqual(['Bảng xếp hạng tuần', 'Nhắc học · hồ sơ · kiểu chữ']);
+		expect(v.titles()).toEqual(['Bạn bè', 'Cài đặt', 'Nguồn & giấy phép']);
+		expect(v.subs()).toEqual([
+			'Bảng xếp hạng tuần',
+			'Nhắc học · hồ sơ · kiểu chữ',
+			'Biểu tượng · dữ liệu · giọng đọc · phông chữ'
+		]);
 		const hrefs = v.hrefs();
 		expect(hrefs[0]).toMatch(/\/me\/friends$/);
 		expect(hrefs[1]).toMatch(/\/settings$/);
-		expect(v.carets()).toEqual([1, 1]);
+		expect(hrefs[2]).toMatch(/\/credits$/);
+		expect(v.carets()).toEqual([1, 1, 1]);
+		expect(v.rows()[2].querySelector('use')?.getAttribute('href')).toBe('#i-fill-diploma');
 	});
 
 	it('Given_Admin_When_Render_Then_ReportsAndUsageLinks', () => {
 		const v = render(true);
-		expect(v.titles()).toEqual(['Bạn bè', 'Cài đặt', 'Báo lỗi nội dung', 'Số liệu sử dụng']);
-		expect(v.subs().slice(2)).toEqual([
+		expect(v.titles()).toEqual([
+			'Bạn bè',
+			'Cài đặt',
+			'Báo lỗi nội dung',
+			'Số liệu sử dụng',
+			'Nguồn & giấy phép'
+		]);
+		expect(v.subs().slice(2, 4)).toEqual([
 			'Quản trị · hộp thư báo lỗi',
 			'Quản trị · người học bỏ ở đâu'
 		]);
 		const hrefs = v.hrefs();
 		expect(hrefs[2]).toMatch(/\/admin\/reports$/);
 		expect(hrefs[3]).toMatch(/\/admin\/usage$/);
+		expect(hrefs[4]).toMatch(/\/credits$/);
 		expect(hrefs.every(Boolean)).toBe(true);
-		expect(v.carets()).toEqual([1, 1, 1, 1]);
+		expect(v.carets()).toEqual([1, 1, 1, 1, 1]);
 	});
 
 	it('Given_SignOutOk_When_Logout_Then_GotoLoginReplace', async () => {
