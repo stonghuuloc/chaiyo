@@ -816,5 +816,11 @@
 	"chy56s1_mode_exam": "Thi thật",
 	"chy56s1_mode_exam_sub": "Có giờ, nghe 2 lần, xem đáp án cuối bài",
 	"chy56s1_mode_practice": "Luyện",
-	"chy56s1_mode_practice_sub": "Không giờ, xem đáp án từng câu"
+	"chy56s1_mode_practice_sub": "Không giờ, xem đáp án từng câu",
+	"chy57s2_scoring": "Đang chấm…",
+	"chy57s2_count": "Đúng {ok}/{total} âm",
+	"chy57s2_estimate": " · {score} điểm ước tính",
+	"chy57s2_uncalibrated": "Máy chấm, chưa hiệu chỉnh",
+	"chy57s2_failed": "Chưa chấm được. Giữ nút để nói lại.",
+	"chy57s2_unheard": "Chưa nghe rõ. Giữ nút và nói to hơn."
 }
