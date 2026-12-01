@@ -1,4 +1,4 @@
-export { apply, initialState } from './apply';
+export { apply, bestMock, initialState } from './apply';
 export { BADGES } from './badges';
 export type { BadgeId } from './badges';
 export { BADGE_ART, badgesView } from './badges-view';

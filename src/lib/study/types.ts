@@ -52,6 +52,7 @@ export type State = {
 	};
 	runs: Record<string, { step: Step; answers: Record<string, boolean>; closed?: true }>;
 	tones: ToneTally;
+	mocks: Record<string, { best: number }>;
 };
 
 export type StudyEvent =
