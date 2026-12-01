@@ -1,3 +1,4 @@
+import { MOCKS, type MockEntry } from '#lib/mock/index.js';
 import { apply, initialState, type State } from '#lib/study/index.js';
 import { describe, expect, it } from 'vitest';
 import { ENTRIES, SKILL_KEYS, mockList, noteFor, skillKey, thiLevel } from './skills';
@@ -216,7 +217,25 @@ describe('mockList', () => {
 	});
 
 	it('Given_Level2Learner_When_MockListLv1_Then_Open', () => {
-		expect(mockList(state(false, true), 1).open).toBe(true);
+		expect(mockList(state(true, true), 1).open).toBe(true);
+	});
+
+	it('Given_Level2AllPassedNoHsk1Exam_When_MockListLv2_Then_ClosedLikeT2T3', () => {
+		// Arrange
+		const s = state(true, true);
+		s.lessons.b.passed = true;
+		const mocks = MOCKS as MockEntry[];
+		mocks.push({ id: 'h2-mock-1', level: 2, items: 60, minutes: 50 });
+		try {
+			// Act
+			const list = mockList(s, 2);
+			// Assert
+			expect(list.rows).toHaveLength(1);
+			expect(list.open).toBe(false);
+			expect(mockList(exam(s, '130'), 2).open).toBe(true);
+		} finally {
+			mocks.pop();
+		}
 	});
 
 	it('Given_Exam135_When_MockList_Then_Best135', () => {

@@ -327,7 +327,7 @@ describe('/roadmap', () => {
 		flushSync();
 		expect(row.getAttribute('data-status')).toBe('after');
 		expect(text(row.querySelector('[data-part=exam-note]'))).toBe('mở khi đỗ thi thử HSK 1');
-		expect(page.toast()).toBe('Qua Bài 41 để mở thi thử HSK 2');
+		expect(page.toast()).toBe('mở khi đỗ thi thử HSK 1');
 		expect(row.querySelector('a')).toBeNull();
 	});
 

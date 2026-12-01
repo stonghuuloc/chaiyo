@@ -169,7 +169,9 @@ export const lockToast = (view: LevelView, row: LevelRow) =>
 export const examToast = (row: ExamRow) =>
 	row.status === 'open'
 		? m.chy49s2_mock_soon({ level: row.level })
-		: m.chy49s2_mock_toast({ last: row.last, level: row.level });
+		: row.status === 'after' && !row.part
+			? m.chy41s3_mock_after({ level: row.level - 1 })
+			: m.chy49s2_mock_toast({ last: row.last, level: row.level });
 
 export const examTap = (row: ExamRow): { thi: number } | { toast: string } =>
 	!row.part && row.status === 'open' ? { thi: row.level } : { toast: examToast(row) };

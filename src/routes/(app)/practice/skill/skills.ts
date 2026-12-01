@@ -1,6 +1,6 @@
-import { mocksFor } from '#lib/mock/index.js';
+import { mocksFor, thiLevel as thiOf } from '#lib/mock/index.js';
 import { m } from '#lib/paraglide/messages.js';
-import { bestMock, currentLevel, type State } from '#lib/study/index.js';
+import { bestMock, type State } from '#lib/study/index.js';
 import { levelReady } from '../../(tabs)/practice/thi';
 
 export const SKILL_KEYS = ['noi', 'doan', 'thi'] as const;
@@ -94,7 +94,7 @@ export function mockList(state: State, lv: number): { open: boolean; rows: MockR
 			...(best === undefined ? {} : { best })
 		};
 	});
-	const level = currentLevel(state);
+	const level = thiOf(state);
 	const open = rows.length > 0 && (lv < level || (lv === level && levelReady(state, lv)));
 	return { open, rows };
 }

@@ -270,8 +270,14 @@ describe('roadmapLevel', () => {
 		expect(examTap({ level: 1, last: 5, status: 'locked' })).toEqual({
 			toast: 'Qua Bài 5 để mở thi thử HSK 1'
 		});
+	});
+
+	it('Given_AfterMockRow_When_Tap_Then_ToastMatchesSub', () => {
 		expect(examTap({ level: 2, last: 41, status: 'after' })).toEqual({
-			toast: 'Qua Bài 41 để mở thi thử HSK 2'
+			toast: 'mở khi đỗ thi thử HSK 1'
+		});
+		expect(examTap({ part: 'viet', level: 3, last: 68, status: 'after' })).toEqual({
+			toast: 'Qua Bài 68 để mở thi thử HSK 3'
 		});
 	});
 
