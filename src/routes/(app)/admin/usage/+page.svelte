@@ -54,7 +54,7 @@
 	const cell = 'px-4 py-3 text-right first:text-left';
 	const th = `${cell} text-[12.5px] font-semibold text-pencil`;
 	const sectionClass = 'mt-6 border-t border-ruled-line pt-5';
-	const sub = 'mt-[2px] text-[14px] text-pencil';
+	const sub = 'mt-[2px] text-[14px] leading-[normal] text-pencil';
 </script>
 
 <div
@@ -85,7 +85,7 @@
 <h1 class="mt-3 font-display text-headline leading-[1.25] font-bold">{m.chy50s3_usage()}</h1>
 <p
 	data-part="usage-note"
-	class="mt-4 rounded-cell border border-ruled-line bg-shaded-paper px-4 py-3 text-[14px] text-graphite"
+	class="mt-4 rounded-cell border border-ruled-line bg-shaded-paper px-4 py-3 text-[14px] leading-[normal] text-graphite"
 >
 	{m.chy55s3_few()}
 </p>
@@ -112,7 +112,7 @@
 	<h2 class="font-display text-[19px] leading-[1.3] font-semibold">{m.chy55s3_active_h2()}</h2>
 	<p class={sub}>{m.chy55s3_active_sub()}</p>
 	<div class={card}>
-		<table class="w-full text-[15px] tabular-nums">
+		<table class="w-full text-[15px] leading-[normal] tabular-nums">
 			<thead>
 				<tr
 					><th class={th}>{m.chy55s3_col_range()}</th><th class={th}>{m.chy55s3_col_learners()}</th
@@ -135,7 +135,7 @@
 	<h2 class="font-display text-[19px] leading-[1.3] font-semibold">{m.chy55s3_gate_h2()}</h2>
 	<p class={sub}>{m.chy55s3_gate_sub({ range })}</p>
 	<div class={card}>
-		<table class="w-full text-[15px] tabular-nums">
+		<table class="w-full text-[15px] leading-[normal] tabular-nums">
 			<thead>
 				<tr>
 					<th class={th}>{m.chy55s3_col_lesson()}</th>
@@ -164,7 +164,7 @@
 	<h2 class="font-display text-[19px] leading-[1.3] font-semibold">{m.chy55s3_drop_h2()}</h2>
 	<p class={sub}>{m.chy55s3_drop_sub({ range })}</p>
 	{#each dropoff as lesson, i (i)}
-		<h3 class="mt-4 text-[13.5px] font-semibold text-pencil">
+		<h3 class="mt-4 font-sans text-[13.5px] leading-[normal] font-semibold text-pencil">
 			{m.chy55s3_drop_h3({ lesson: lesson.lesson })}
 		</h3>
 		<div class={card}>
@@ -184,7 +184,7 @@
 	<p class={sub}>{m.chy55s3_rem_sub({ range })}</p>
 	{#each channels as c (c.channel)}
 		<div data-part="channel" class="mt-3">
-			<b class="flex items-center gap-2 text-[15px] font-semibold">
+			<b class="flex items-center gap-2 text-[15px] leading-[normal] font-semibold">
 				<svg class="size-[18px] fill-current text-graphite" aria-hidden="true"
 					><use href="#i-{c.icon}" /></svg
 				>
@@ -203,7 +203,7 @@
 </section>
 
 {#snippet bar(b: { label: string; n: number; width: number }, cols: string)}
-	<li class="grid {cols} min-h-[38px] items-center gap-3 text-[14px]">
+	<li class="grid {cols} min-h-[38px] items-center gap-3 text-[14px] leading-[normal]">
 		<span>{b.label}</span>
 		<span data-part="bar" class="h-2.5 overflow-hidden rounded-[5px] bg-ruled-line">
 			<i class="block h-full rounded-[5px] bg-ink" style:width="{b.width}%"></i>
