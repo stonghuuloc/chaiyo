@@ -782,5 +782,9 @@
 	"chy55s3_sent": "Đã gửi",
 	"chy55s3_opened": "Đã mở",
 	"chy55s3_studied": "Đã học",
-	"chy55s3_caveat": "“Đã mở” chỉ đếm khi người học mở link lúc đã đăng nhập trên trình duyệt đó. Một lần học được tính cho mọi kênh đã nhắc."
+	"chy55s3_caveat": "“Đã mở” chỉ đếm khi người học mở link lúc đã đăng nhập trên trình duyệt đó. Một lần học được tính cho mọi kênh đã nhắc.",
+	"chy61s1_install": "Cài Chaiyo lên màn hình chính để mở nhanh như ứng dụng.",
+	"chy61s1_install_cta": "Cài đặt",
+	"chy61s1_ios": "Thêm Chaiyo vào màn hình chính: nhấn Chia sẻ rồi chọn “Thêm vào MH chính”.",
+	"chy61s1_ios_ok": "Đã hiểu"
 }

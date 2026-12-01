@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import sprite from '#lib/assets/icons.svg?raw';
 	import { m } from '#lib/paraglide/messages.js';
+	import InstallPrompt from '#lib/pwa/InstallPrompt.svelte';
 	import AppNav from '#lib/shell/AppNav.svelte';
 	import { bootHanziStyle } from '#lib/shell/hanzi-style.js';
 	import { navFor } from '#lib/shell/template.js';
@@ -46,4 +47,5 @@
 	<main id="main" class="page-col" tabindex="-1" bind:this={main}>
 		{@render children()}
 	</main>
+	<InstallPrompt />
 </div>

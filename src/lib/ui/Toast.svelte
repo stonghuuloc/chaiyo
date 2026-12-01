@@ -62,7 +62,7 @@
 			{#if actionLabel}
 				<button
 					type="button"
-					class="min-h-11 rounded-pill px-3 text-toast font-bold text-white underline underline-offset-3"
+					class="min-h-11 flex-none rounded-pill px-3 text-toast font-bold whitespace-nowrap text-white underline underline-offset-3"
 					onclick={act}
 				>
 					{actionLabel}
