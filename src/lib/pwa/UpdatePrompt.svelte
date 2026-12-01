@@ -26,18 +26,17 @@
 			updateToast.open = false;
 		};
 	});
-
-	function reload() {
-		if (worker) applyUpdate(navigator.serviceWorker, worker, () => location.reload());
-	}
 </script>
 
-<Toast
-	{open}
-	placement="top"
-	duration={10000}
-	message={m.chy61s2_ready()}
-	actionLabel={m.chy61s2_reload()}
-	onaction={reload}
-	onclose={() => (closed = true)}
-/>
+{#if worker}
+	{@const waiting = worker}
+	<Toast
+		{open}
+		placement="top"
+		duration={10000}
+		message={m.chy61s2_ready()}
+		actionLabel={m.chy61s2_reload()}
+		onaction={() => applyUpdate(navigator.serviceWorker, waiting, () => location.reload())}
+		onclose={() => (closed = true)}
+	/>
+{/if}
