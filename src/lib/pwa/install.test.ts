@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { DISMISS_KEY, markDismissed, readDismissed } from './install';
+import {
+	DISMISS_KEY,
+	isIosTab,
+	isStandalone,
+	markDismissed,
+	offerFor,
+	readDismissed
+} from './install';
 
 const fakeStorage = (seed?: string) => {
 	const map = new Map<string, string>(seed === undefined ? [] : [[DISMISS_KEY, seed]]);
@@ -86,5 +93,192 @@ describe('markDismissed', () => {
 
 		// Assert
 		expect(act).not.toThrow();
+	});
+});
+
+const T = 1796090410000;
+const base = {
+	now: T,
+	dismissedAt: null,
+	standalone: false,
+	iosTab: false,
+	hasPrompt: true,
+	routeId: '/(app)/(tabs)/today',
+	template: 'tab-root' as const
+};
+
+describe('offerFor', () => {
+	it('Given_PromptOnToday_When_Offer_Then_Install', () => {
+		// Arrange
+		const o = { ...base };
+
+		// Act
+		const offer = offerFor(o);
+
+		// Assert
+		expect(offer).toBe('install');
+	});
+
+	it('Given_IosTabNoPrompt_When_Offer_Then_Ios', () => {
+		// Arrange
+		const o = { ...base, hasPrompt: false, iosTab: true };
+
+		// Act
+		const offer = offerFor(o);
+
+		// Assert
+		expect(offer).toBe('ios');
+	});
+
+	it('Given_Standalone_When_Offer_Then_NullForBoth', () => {
+		// Arrange
+		const install = { ...base, standalone: true };
+		const ios = { ...base, standalone: true, hasPrompt: false, iosTab: true };
+
+		// Act
+		const offers = [offerFor(install), offerFor(ios)];
+
+		// Assert
+		expect(offers).toEqual([null, null]);
+	});
+
+	it('Given_LessonHubRoute_When_Offer_Then_Null', () => {
+		// Arrange
+		const o = { ...base, routeId: '/(app)/lesson/[id]', template: 'pushed' as const };
+
+		// Act
+		const offer = offerFor(o);
+
+		// Assert
+		expect(offer).toBeNull();
+	});
+
+	it('Given_LessonSectionRoute_When_Offer_Then_Null', () => {
+		// Arrange
+		const o = { ...base, routeId: '/(app)/lesson/[id]/[section]', template: 'focus' as const };
+
+		// Act
+		const offer = offerFor(o);
+
+		// Assert
+		expect(offer).toBeNull();
+	});
+
+	it('Given_FocusTemplate_When_Offer_Then_Null', () => {
+		// Arrange
+		const o = { ...base, routeId: '/(app)/practice/session', template: 'focus' as const };
+
+		// Act
+		const offer = offerFor(o);
+
+		// Assert
+		expect(offer).toBeNull();
+	});
+
+	it('Given_Dismissed29d23h59m59s999ms_When_Offer_Then_Null', () => {
+		// Arrange
+		const o = { ...base, dismissedAt: T, now: T + 2591999999 };
+
+		// Act
+		const offer = offerFor(o);
+
+		// Assert
+		expect(offer).toBeNull();
+	});
+
+	it('Given_Dismissed30dExact_When_Offer_Then_Install', () => {
+		// Arrange
+		const o = { ...base, dismissedAt: T, now: T + 2592000000 };
+
+		// Act
+		const offer = offerFor(o);
+
+		// Assert
+		expect(offer).toBe('install');
+	});
+
+	it('Given_NoPromptNotIos_When_Offer_Then_Null', () => {
+		// Arrange
+		const o = { ...base, hasPrompt: false, routeId: null, template: undefined };
+
+		// Act
+		const offer = offerFor(o);
+
+		// Assert
+		expect(offer).toBeNull();
+	});
+});
+
+const match = (matches: boolean) => () => ({ matches });
+
+describe('isStandalone', () => {
+	it('Given_NavigatorStandaloneTrue_When_Check_Then_True', () => {
+		// Arrange
+		const nav = { standalone: true };
+
+		// Act
+		const value = isStandalone(nav, match(false));
+
+		// Assert
+		expect(value).toBe(true);
+	});
+
+	it('Given_DisplayModeMatches_When_Check_Then_True', () => {
+		// Arrange
+		const queries: string[] = [];
+		const media = (q: string) => (queries.push(q), { matches: true });
+
+		// Act
+		const value = isStandalone({}, media);
+
+		// Assert
+		expect(value).toBe(true);
+		expect(queries).toEqual(['(display-mode: standalone)']);
+	});
+
+	it('Given_NoFlagNoMatch_When_Check_Then_False', () => {
+		// Arrange
+		const nav = {};
+
+		// Act
+		const value = isStandalone(nav, match(false));
+
+		// Assert
+		expect(value).toBe(false);
+	});
+});
+
+describe('isIosTab', () => {
+	it('Given_StandaloneFalse_When_Check_Then_True', () => {
+		// Arrange
+		const nav = { standalone: false };
+
+		// Act
+		const value = isIosTab(nav);
+
+		// Assert
+		expect(value).toBe(true);
+	});
+
+	it('Given_NoFlag_When_Check_Then_False', () => {
+		// Arrange
+		const nav = {};
+
+		// Act
+		const value = isIosTab(nav);
+
+		// Assert
+		expect(value).toBe(false);
+	});
+
+	it('Given_StandaloneTrue_When_Check_Then_False', () => {
+		// Arrange
+		const nav = { standalone: true };
+
+		// Act
+		const value = isIosTab(nav);
+
+		// Assert
+		expect(value).toBe(false);
 	});
 });
