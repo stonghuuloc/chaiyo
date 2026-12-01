@@ -794,5 +794,17 @@
 	"chy62s1_audio": "Âm thanh",
 	"chy62s1_fonts": "Phông chữ",
 	"chy61s2_ready": "Đã có bản Chaiyo mới.",
-	"chy61s2_reload": "Tải lại"
+	"chy61s2_reload": "Tải lại",
+	"chy58s1_prompt_label": "Đề bài",
+	"chy58s1_input_label": "Bài viết của bạn",
+	"chy58s1_count": "{n} chữ",
+	"chy58s1_submit": "Nộp bài",
+	"chy58s1_sending": "Đang chấm…",
+	"chy58s1_label": "điểm ước tính",
+	"chy58s1_score": "{score}/100",
+	"chy58s1_retry": "Sửa và nộp lại",
+	"chy58s1_ok": "Câu đúng",
+	"chy58s1_fix": "Cần sửa",
+	"chy58s1_limit": "Hôm nay bạn đã chấm đủ 50 bài. Mai chấm tiếp nhé.",
+	"chy58s1_failed": "Chưa chấm được. Thử lại sau ít phút."
 }
