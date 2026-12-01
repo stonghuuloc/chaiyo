@@ -140,7 +140,18 @@
 		</p>
 	{/if}
 
-	{#if writing && level !== undefined && grade}
+	{#if list.length}
+		<!-- eslint-disable svelte/no-navigation-without-resolve -- resolve()d path plus a query -->
+		<a
+			data-part="start"
+			href={resolve('/(app)/practice/mock/[level]', { level: String(lv ?? level) }) +
+				'?mode=' +
+				mode}
+			class="rounded-full bg-lantern-red p-4 text-center font-bold text-white"
+			>{m.chy56s2_start()}</a
+		>
+		<!-- eslint-enable svelte/no-navigation-without-resolve -->
+	{:else if writing && level !== undefined && grade}
 		<DoanFlow {level} {grade} />
 		<Button variant="outline" href={resolve('/(app)/(tabs)/practice')}>{m.skill_back()}</Button>
 	{:else if speaking && level !== undefined && gradeNoi}
