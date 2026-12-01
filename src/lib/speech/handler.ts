@@ -1,3 +1,5 @@
+import { alignScore } from './align';
+
 const CORS = {
 	'access-control-allow-origin': '*',
 	'access-control-allow-headers': 'authorization, x-client-info, apikey, content-type'
@@ -47,6 +49,44 @@ async function issueToken(az: Azure) {
 	);
 }
 
+const MAX_AUDIO = 1_048_576;
+const MAX_BODY = MAX_AUDIO + 65_536;
+const AUDIO_TYPES = ['audio/wav', 'audio/ogg'];
+
+type Input = { audio: File; hanzi: string; pinyin: string };
+
+const text = (v: FormDataEntryValue | null) => (typeof v === 'string' && v.trim() ? v : null);
+
+async function readInput(req: Request): Promise<Input | Response> {
+	const length = req.headers.get('content-length');
+	if (length === null) return reply({ error: 'length required' }, 411);
+	if (Number(length) > MAX_BODY) return reply({ error: 'too large' }, 413);
+	const form = await req.formData().catch(() => null);
+	if (!form) return reply({ error: 'bad request' }, 400);
+	const audio = form.get('audio');
+	const hanzi = text(form.get('hanzi'));
+	const pinyin = text(form.get('pinyin'));
+	if (!(audio instanceof File) || !hanzi || !pinyin) return reply({ error: 'bad request' }, 400);
+	if (!AUDIO_TYPES.some((t) => audio.type.startsWith(t)))
+		return reply({ error: 'unsupported audio' }, 415);
+	if (audio.size > MAX_AUDIO) return reply({ error: 'too large' }, 413);
+	return { audio, hanzi, pinyin };
+}
+
+async function score(az: Azure, input: Input) {
+	const r = await callAzure(
+		az.fetch,
+		`https://${az.region}.stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1?language=zh-CN&format=detailed`,
+		{
+			method: 'POST',
+			headers: { 'Ocp-Apim-Subscription-Key': az.key },
+			body: await input.audio.arrayBuffer()
+		}
+	);
+	if (r.fail) return r.fail;
+	return reply(alignScore(await r.res.json(), input.hanzi, input.pinyin), 200);
+}
+
 export async function handleSpeech(req: Request, deps: SpeechDeps): Promise<Response> {
 	if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
 	if (!(await deps.uid(req.headers.get('authorization'))))
@@ -55,5 +95,7 @@ export async function handleSpeech(req: Request, deps: SpeechDeps): Promise<Resp
 	const az = { key: deps.key, region: deps.region, fetch: deps.fetch, now: deps.now };
 	if (req.method !== 'POST') return reply({ error: 'method not allowed' }, 405);
 	if (new URL(req.url).pathname.endsWith('/token')) return issueToken(az);
-	return reply({ error: 'not found' }, 404);
+	const input = await readInput(req);
+	if (input instanceof Response) return input;
+	return score(az, input);
 }

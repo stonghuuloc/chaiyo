@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { handleSpeech } from './handler';
+import meiguanxi from './fixtures/azure-meiguanxi.json';
 
 const NOW = new Date('2026-12-01T10:00:00Z');
 const KEY = 'secret-azure-key-123';
@@ -83,6 +84,132 @@ describe('handleSpeech token', () => {
 		const text = await res.text();
 		expect(res.status).toBe(502);
 		expect(JSON.parse(text)).toEqual({ error: 'azure network' });
+		expect(text).not.toContain(KEY);
+	});
+});
+
+const AUDIO_MARK = 'RIFF-AUDIO-MARKER';
+const form = (fields: { audio?: File; hanzi?: string; pinyin?: string }) => {
+	const fd = new FormData();
+	if (fields.audio) fd.set('audio', fields.audio);
+	if (fields.hanzi !== undefined) fd.set('hanzi', fields.hanzi);
+	if (fields.pinyin !== undefined) fd.set('pinyin', fields.pinyin);
+	return fd;
+};
+const wav = (bytes: BlobPart = AUDIO_MARK, type = 'audio/wav') =>
+	new File([bytes], 'a.wav', { type });
+const scoreReq = async (fd: FormData, length?: string) => {
+	const encoded = new Response(fd);
+	const body = new Uint8Array(await encoded.arrayBuffer());
+	return new Request('http://x/functions/v1/speech', {
+		method: 'POST',
+		body,
+		headers: {
+			authorization: 'Bearer jwt',
+			'content-type': encoded.headers.get('content-type')!,
+			...(length === 'none' ? {} : { 'content-length': length ?? String(body.length) })
+		}
+	});
+};
+const valid = () => form({ audio: wav(), hanzi: '没关系。', pinyin: 'méi guānxi' });
+const azureOk = (body: unknown) => vi.fn<typeof globalThis.fetch>(async () => Response.json(body));
+
+describe('handleSpeech score guard', () => {
+	it('Given_ContentLengthOverCap_When_Score_Then_413FormDataNeverCalled', async () => {
+		const fetch = vi.fn<typeof globalThis.fetch>();
+		const req = await scoreReq(valid(), '1114113');
+		const formData = vi.spyOn(req, 'formData');
+		const res = await handleSpeech(req, deps({ fetch }));
+		expect(res.status).toBe(413);
+		expect(formData).not.toHaveBeenCalled();
+		expect(fetch).not.toHaveBeenCalled();
+	});
+
+	it('Given_NoContentLength_When_Score_Then_411FormDataNeverCalled', async () => {
+		const fetch = vi.fn<typeof globalThis.fetch>();
+		const req = await scoreReq(valid(), 'none');
+		const formData = vi.spyOn(req, 'formData');
+		const res = await handleSpeech(req, deps({ fetch }));
+		expect(res.status).toBe(411);
+		expect(formData).not.toHaveBeenCalled();
+		expect(fetch).not.toHaveBeenCalled();
+	});
+
+	it('Given_Webm_When_Score_Then_415NoFetch', async () => {
+		const fetch = vi.fn<typeof globalThis.fetch>();
+		const fd = form({
+			audio: wav(AUDIO_MARK, 'audio/webm'),
+			hanzi: '没关系',
+			pinyin: 'méi guānxi'
+		});
+		const res = await handleSpeech(await scoreReq(fd), deps({ fetch }));
+		expect(res.status).toBe(415);
+		expect(fetch).not.toHaveBeenCalled();
+	});
+
+	it('Given_1048577Bytes_When_Score_Then_413NoFetch', async () => {
+		const fetch = vi.fn<typeof globalThis.fetch>();
+		const fd = form({
+			audio: wav(new Uint8Array(1_048_577)),
+			hanzi: '没关系',
+			pinyin: 'méi guānxi'
+		});
+		const res = await handleSpeech(await scoreReq(fd), deps({ fetch }));
+		expect(res.status).toBe(413);
+		expect(fetch).not.toHaveBeenCalled();
+	});
+
+	it('Given_NoHanzi_When_Score_Then_400NoFetch', async () => {
+		const fetch = vi.fn<typeof globalThis.fetch>();
+		const fd = form({ audio: wav(), pinyin: 'méi guānxi' });
+		const res = await handleSpeech(await scoreReq(fd), deps({ fetch }));
+		expect(res.status).toBe(400);
+		expect(await res.json()).toEqual({ error: 'bad request' });
+		expect(fetch).not.toHaveBeenCalled();
+	});
+
+	it('Given_NoAudio_When_Score_Then_400NoFetch', async () => {
+		const fetch = vi.fn<typeof globalThis.fetch>();
+		const fd = form({ hanzi: '没关系', pinyin: 'méi guānxi' });
+		const res = await handleSpeech(await scoreReq(fd), deps({ fetch }));
+		expect(res.status).toBe(400);
+		expect(fetch).not.toHaveBeenCalled();
+	});
+
+	it('Given_NotForm_When_Score_Then_400', async () => {
+		const res = await handleSpeech(
+			new Request('http://x/functions/v1/speech', {
+				method: 'POST',
+				body: '{}',
+				headers: { 'content-type': 'application/json', 'content-length': '2' }
+			}),
+			deps()
+		);
+		expect(res.status).toBe(400);
+	});
+
+	it('Given_Get_When_Handle_Then_405', async () => {
+		const res = await handleSpeech(new Request('http://x/functions/v1/speech'), deps());
+		expect(res.status).toBe(405);
+	});
+
+	it('Given_NoUser_When_Score_Then_401', async () => {
+		const fetch = vi.fn<typeof globalThis.fetch>();
+		const res = await handleSpeech(await scoreReq(valid()), deps({ uid: null, fetch }));
+		expect(res.status).toBe(401);
+		expect(fetch).not.toHaveBeenCalled();
+	});
+
+	it('Given_ValidWav_When_Score_Then_OneFetchAndNoAudioInBody', async () => {
+		const fetch = azureOk(meiguanxi);
+		const d = deps({ fetch });
+		const res = await handleSpeech(await scoreReq(valid()), d);
+		const text = await res.text();
+		expect(Object.keys(d)).toEqual(['uid', 'key', 'region', 'fetch', 'now']);
+		expect(res.status).toBe(200);
+		expect(fetch).toHaveBeenCalledTimes(1);
+		expect(new TextDecoder().decode(fetch.mock.calls[0][1]?.body as ArrayBuffer)).toBe(AUDIO_MARK);
+		expect(text).not.toContain(AUDIO_MARK);
 		expect(text).not.toContain(KEY);
 	});
 });
