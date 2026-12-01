@@ -18,7 +18,7 @@ let app: ReturnType<typeof mount> | undefined;
 const stubWorker = () => {
 	const postMessage = vi.fn();
 	const registration = Object.assign(new EventTarget(), {
-		waiting: { postMessage, state: 'installed' },
+		waiting: Object.assign(new EventTarget(), { postMessage, state: 'installed' }),
 		installing: null,
 		update: vi.fn(async () => {})
 	});
