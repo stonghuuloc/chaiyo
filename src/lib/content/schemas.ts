@@ -231,6 +231,51 @@ const PrimerSection = z.strictObject({
 	drills: z.array(Question)
 });
 
+const SHARED_OPTS: readonly string[] = ['pic6', 'rpic6', 'reply6', 'gap6'];
+
+const MockItem = z
+	.strictObject({
+		say: z.string().optional(),
+		text: z.string().optional(),
+		q: z.string().optional(),
+		opts: z.array(z.string()).optional(),
+		ans: z.string(),
+		why: z.string()
+	})
+	.refine((i) => !!i.say !== !!i.text, { error: 'exactly one of say, text', path: ['say'] });
+
+const MockPart = z
+	.strictObject({
+		type: z.enum(['pic3', 'ans3', 'pic6', 'qa3', 'rpic6', 'reply6', 'gap6', 'star3']),
+		ask: z.string(),
+		opts: z.array(z.string()).optional(),
+		items: z.array(MockItem)
+	})
+	.superRefine((p, ctx) =>
+		p.items.forEach((it, i) => {
+			const opts = SHARED_OPTS.includes(p.type) ? p.opts : it.opts;
+			if (!opts) ctx.addIssue({ code: 'custom', message: 'opts missing', path: ['items', i, 'opts'] });
+			else if (!opts.includes(it.ans))
+				ctx.addIssue({ code: 'custom', message: 'ans not in opts', path: ['items', i, 'ans'] });
+		})
+	);
+
+export const MockSection = z.strictObject({
+	key: z.enum(['nghe', 'doc']),
+	title: z.string(),
+	minutes: z.number().int().positive(),
+	plays: z.number().int().positive().optional(),
+	parts: z.array(MockPart)
+});
+
+export const Mock = z.strictObject({
+	kind: z.literal('mock'),
+	id: Id,
+	level: Level,
+	title: z.string(),
+	sections: z.array(MockSection)
+});
+
 export const Primer = z.strictObject({
 	kind: z.literal('primer'),
 	id: Id,
@@ -264,7 +309,8 @@ export const schemas = {
 	GrammarPoint,
 	Question,
 	Primer,
-	Syllables
+	Syllables,
+	Mock
 };
 
 export type ContentType = keyof typeof schemas;
@@ -277,3 +323,5 @@ export type GrammarPoint = z.infer<typeof GrammarPoint>;
 export type Question = z.infer<typeof Question>;
 export type Primer = z.infer<typeof Primer>;
 export type Syllables = z.infer<typeof Syllables>;
+export type MockSection = z.infer<typeof MockSection>;
+export type Mock = z.infer<typeof Mock>;
