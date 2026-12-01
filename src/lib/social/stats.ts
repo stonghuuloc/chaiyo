@@ -16,6 +16,7 @@ export type PublicStats = {
 
 const numberOf = (id: string | undefined) => LESSONS.find((l) => l.id === id)?.n;
 
+// Same rule as v_level in supabase/migrations/20261129000200_friends_board.sql: correct section or gate answers only.
 export const publishedHsk = (state: State): number =>
 	Math.min(
 		currentLevel(state),

@@ -132,6 +132,27 @@ describe('publicStats', () => {
 		}
 	);
 
+	it.each([
+		['section', 3],
+		['practice', 1],
+		['placement', 1]
+	])('Given_CorrectH3Answer_When_StepKind%s_Then_PublishedHsk%i', (kind, expected) => {
+		const base = fresh();
+		const state: State = {
+			...base,
+			lessons: Object.fromEntries(
+				Object.entries(base.lessons).map(([id, l]) => [
+					id,
+					{ ...l, unlocked: /^h[0-3]-/.test(id) && (!id.startsWith('h3-') || id === 'h3-01') }
+				])
+			),
+			runs: {
+				r: { step: { kind, lesson: 'h3-01', run: 'r', of: 10 } as never, answers: { q: true } }
+			}
+		};
+		expect(publishedHsk(state)).toBe(expected);
+	});
+
 	it('Given_Fresh_When_Stats_Then_Lesson0Hsk1', () => {
 		expect(publicStats(fresh(), at('2026-11-16T03:00:00Z'))).toEqual({
 			streak: 0,
