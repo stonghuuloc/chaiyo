@@ -403,3 +403,38 @@ describe('no network', () => {
 		expect(spy).not.toHaveBeenCalled();
 	});
 });
+
+describe('mock', () => {
+	it('Given_Source_When_Mock_Then_ContentShaAndMock', async () => {
+		const source = await fixtureSource();
+		const m = await createCatalog(source).mock('m-test');
+		expect(m.contentSha).toBe(await source.current());
+		expect(m.mock.id).toBe('m-test');
+	});
+
+	it('Given_404_When_Mock_Then_NotFound', async () => {
+		const e = await failure(createCatalog(await fixtureSource()).mock('nope'));
+		expect([e.code, e.id]).toEqual(['not-found', 'nope']);
+	});
+
+	it('Given_SourceWithoutMock_When_Mock_Then_NotFound', async () => {
+		const { current, bundle } = await fixtureSource();
+		const e = await failure(createCatalog({ current, bundle }).mock('m-test'));
+		expect([e.code, e.id]).toEqual(['not-found', 'm-test']);
+	});
+
+	it('Given_OtherShaOrId_When_Mock_Then_Malformed', async () => {
+		const inner = await fixtureSource();
+		const other = {
+			...inner,
+			mock: async () => ({
+				...(await inner.mock!(await inner.current(), 'm-test')),
+				sha: 'f'.repeat(64)
+			})
+		};
+		expect((await failure(createCatalog(other).mock('m-test'))).code).toBe('malformed');
+		const wrong = { ...inner, mock: async (sha: string) => inner.mock!(sha, 'm-test') };
+		const e = await failure(createCatalog(wrong).mock('m-x'));
+		expect([e.code, e.id]).toEqual(['malformed', 'm-x']);
+	});
+});

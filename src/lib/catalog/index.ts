@@ -1,11 +1,12 @@
 import type { ThinEntry } from '../content/derive/dictionary';
-import type { Bundle } from '../content/import/bundle';
+import type { Bundle, MockBundle } from '../content/import/bundle';
 import type { ImportedSentence, ImportedWord } from '../content/import/sink';
-import type { Char, GrammarPoint, Lesson, Primer, Question } from '../content/schemas';
+import type { Char, GrammarPoint, Lesson, Mock, Primer, Question } from '../content/schemas';
 
 export type CatalogSource = {
 	current(): Promise<string>;
 	bundle(sha: string, lessonId: string): Promise<Bundle>;
+	mock?(sha: string, mockId: string): Promise<MockBundle>;
 };
 
 export type CatalogErrorCode = 'not-found' | 'offline' | 'malformed';
@@ -43,6 +44,7 @@ export type Catalog = {
 	lookup(sentenceId: string, tapIndex: number): Promise<LookupHit>;
 	find(hanzi: string): Promise<{ word: CatalogWord | null; char: CatalogChar | null }>;
 	thin(hanzi: string): Promise<ThinEntry | null>;
+	mock(id: string): Promise<{ contentSha: string; mock: Mock }>;
 };
 
 const toLessonContent = (b: Bundle): LessonContent => {
@@ -140,6 +142,13 @@ export function createCatalog(
 			const part = bundle.thin.find((t) => t.hanzi === ch);
 			if (!part) throw miss;
 			return { ...part, contentSha: bundle.sha, sentenceId, start: tapIndex };
+		},
+		async mock(id) {
+			if (!source.mock) throw new CatalogError('not-found', id);
+			const sha = await source.current();
+			const body = await source.mock(sha, id);
+			if (body.sha !== sha || body.mock.id !== id) throw new CatalogError('malformed', id);
+			return { contentSha: sha, mock: body.mock };
 		},
 		async thin(hanzi) {
 			return find((b) => b.thin.find((t) => t.hanzi === hanzi))?.hit ?? null;
