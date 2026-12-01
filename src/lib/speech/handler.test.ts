@@ -135,6 +135,16 @@ describe('handleSpeech score guard', () => {
 		expect(fetch).not.toHaveBeenCalled();
 	});
 
+	it('Given_NonNumericContentLength_When_Score_Then_411FormDataNeverCalled', async () => {
+		const fetch = vi.fn<typeof globalThis.fetch>();
+		const req = await scoreReq(valid(), 'abc');
+		const formData = vi.spyOn(req, 'formData');
+		const res = await handleSpeech(req, deps({ fetch }));
+		expect(res.status).toBe(411);
+		expect(formData).not.toHaveBeenCalled();
+		expect(fetch).not.toHaveBeenCalled();
+	});
+
 	it('Given_Webm_When_Score_Then_415NoFetch', async () => {
 		const fetch = vi.fn<typeof globalThis.fetch>();
 		const fd = form({

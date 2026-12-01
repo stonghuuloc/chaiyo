@@ -59,9 +59,9 @@ type Input = { audio: File; hanzi: string; pinyin: string };
 const text = (v: FormDataEntryValue | null) => (typeof v === 'string' && v.trim() ? v : null);
 
 async function readInput(req: Request): Promise<Input | Response> {
-	const length = req.headers.get('content-length');
-	if (length === null) return reply({ error: 'length required' }, 411);
-	if (Number(length) > MAX_BODY) return reply({ error: 'too large' }, 413);
+	const length = Number(req.headers.get('content-length') ?? NaN);
+	if (!Number.isSafeInteger(length) || length < 0) return reply({ error: 'length required' }, 411);
+	if (length > MAX_BODY) return reply({ error: 'too large' }, 413);
 	const form = await req.formData().catch(() => null);
 	if (!form) return reply({ error: 'bad request' }, 400);
 	const audio = form.get('audio');
