@@ -129,7 +129,9 @@ describe('Mock', () => {
 					{
 						type: 'pic3',
 						ask: 'Nghe rồi chọn tranh đúng',
-						items: [{ say: '飞机', opts: ['huoche', 'feiji', 'xuexiao'], ans: 'feiji', why: 'máy bay' }]
+						items: [
+							{ say: '飞机', opts: ['huoche', 'feiji', 'xuexiao'], ans: 'feiji', why: 'máy bay' }
+						]
 					},
 					{
 						type: 'pic6',

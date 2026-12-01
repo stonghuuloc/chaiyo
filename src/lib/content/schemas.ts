@@ -254,7 +254,8 @@ const MockPart = z
 	.superRefine((p, ctx) =>
 		p.items.forEach((it, i) => {
 			const opts = SHARED_OPTS.includes(p.type) ? p.opts : it.opts;
-			if (!opts) ctx.addIssue({ code: 'custom', message: 'opts missing', path: ['items', i, 'opts'] });
+			if (!opts)
+				ctx.addIssue({ code: 'custom', message: 'opts missing', path: ['items', i, 'opts'] });
 			else if (!opts.includes(it.ans))
 				ctx.addIssue({ code: 'custom', message: 'ans not in opts', path: ['items', i, 'ans'] });
 		})

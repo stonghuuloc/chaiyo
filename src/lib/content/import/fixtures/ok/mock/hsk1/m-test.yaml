@@ -11,4 +11,4 @@ sections:
       - type: ans3
         ask: Nghe câu hỏi rồi chọn câu trả lời
         items:
-          - { say: 你好, opts: [ 你好, 们, 好 ], ans: 你好, why: chào lại }
+          - { say: 你好, opts: [你好, 们, 好], ans: 你好, why: chào lại }

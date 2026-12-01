@@ -109,7 +109,10 @@ describe('buildBundle', () => {
 		const c = await loadOk();
 		const mock = c.mocks[0];
 		const b = buildBundle(
-			{ ...c, questions: [...c.questions, { id: mock.id, lessonId: 'h1-01', role: 'mock', body: mock }] },
+			{
+				...c,
+				questions: [...c.questions, { id: mock.id, lessonId: 'h1-01', role: 'mock', body: mock }]
+			},
 			'h1-01'
 		);
 		expect(b.questions.map((q) => q.id)).not.toContain(mock.id);

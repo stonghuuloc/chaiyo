@@ -32,8 +32,7 @@ const role = (
 	lessonId: string,
 	r: ImportedLessonQuestion['role'],
 	qs: Question[]
-): ImportedLessonQuestion[] =>
-	qs.map((body) => ({ id: body.id, lessonId, role: r, body }));
+): ImportedLessonQuestion[] => qs.map((body) => ({ id: body.id, lessonId, role: r, body }));
 
 export function bundleSentences(
 	taught: Word[],
@@ -126,7 +125,9 @@ export function assemble(
 	}
 	sentences.push(...free.values());
 	const mocks = set.mocks.map((m) => m.value).sort(byKey((m) => m.id));
-	questions.push(...mocks.map((m) => ({ id: m.id, lessonId: m.id, role: 'mock' as const, body: m })));
+	questions.push(
+		...mocks.map((m) => ({ id: m.id, lessonId: m.id, role: 'mock' as const, body: m }))
+	);
 
 	const content: Omit<ImportedContent, 'sha' | 'audio'> = {
 		lessons: lessons.sort(
