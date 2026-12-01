@@ -1,5 +1,6 @@
+import { apply, initialState, type State } from '#lib/study/index.js';
 import { describe, expect, it } from 'vitest';
-import { ENTRIES, SKILL_KEYS, noteFor, skillKey, thiLevel } from './skills';
+import { ENTRIES, SKILL_KEYS, mockList, noteFor, skillKey, thiLevel } from './skills';
 
 describe('skill entries', () => {
 	it.each([
@@ -171,5 +172,58 @@ describe('thiLevel', () => {
 		const lv = thiLevel(raw);
 		// Assert
 		expect(lv).toBeUndefined();
+	});
+});
+
+describe('mockList', () => {
+	const curriculum = {
+		lessons: [
+			{ id: 'a', level: 1, sections: [], words: [] },
+			{ id: 'b', level: 2, sections: [], words: [] }
+		]
+	};
+	const state = (passedA: boolean, level2 = false) => {
+		const s = initialState({ curriculum });
+		s.lessons.a.passed = passedA;
+		s.lessons.b.unlocked = level2;
+		return s;
+	};
+	const exam = (s: State, total: string) =>
+		apply(
+			s,
+			{
+				id: `m-${total}`,
+				at: '2026-12-01T00:00:00Z',
+				questionId: 'h1-mock-1',
+				contentSha: 's',
+				correct: null,
+				ms: 0,
+				answer: total,
+				step: { kind: 'mock', level: 1, mode: 'exam' }
+			},
+			new Date('2026-12-01T00:00:00Z')
+		).state;
+
+	it('Given_Hsk1Locked_When_MockList_Then_Closed', () => {
+		expect(mockList(state(false), 1).open).toBe(false);
+	});
+
+	it('Given_Hsk1AllPassed_When_MockList_Then_OpenOneRowNoBest', () => {
+		expect(mockList(state(true), 1)).toEqual({
+			open: true,
+			rows: [{ id: 'h1-mock-1', title: 'Đề 1', sub: '40 câu · 32 phút' }]
+		});
+	});
+
+	it('Given_Level2Learner_When_MockListLv1_Then_Open', () => {
+		expect(mockList(state(false, true), 1).open).toBe(true);
+	});
+
+	it('Given_Exam135_When_MockList_Then_Best135', () => {
+		expect(mockList(exam(state(true), '135'), 1).rows[0].best).toBe(135);
+	});
+
+	it('Given_Lv2_When_MockList_Then_NoRows', () => {
+		expect(mockList(state(true, true), 2)).toEqual({ open: false, rows: [] });
 	});
 });

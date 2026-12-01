@@ -1,4 +1,7 @@
+import { mocksFor } from '#lib/mock/index.js';
 import { m } from '#lib/paraglide/messages.js';
+import { bestMock, currentLevel, type State } from '#lib/study/index.js';
+import { levelReady } from '../../(tabs)/practice/thi';
 
 export const SKILL_KEYS = ['noi', 'doan', 'thi'] as const;
 export type SkillKey = (typeof SKILL_KEYS)[number];
@@ -78,3 +81,20 @@ export const noteFor = (k: SkillKey, level?: number, lv?: number): string =>
 			: k === 'thi'
 				? thiNote(level, lv)
 				: ENTRIES[k].note();
+
+export type MockRow = { id: string; title: string; sub: string; best?: number };
+
+export function mockList(state: State, lv: number): { open: boolean; rows: MockRow[] } {
+	const rows = mocksFor(lv).map((mock, i) => {
+		const best = bestMock(state, mock.id);
+		return {
+			id: mock.id,
+			title: m.chy56s1_generated({ n: i + 1 }),
+			sub: m.chy56s1_generated_sub({ items: mock.items, minutes: mock.minutes }),
+			...(best === undefined ? {} : { best })
+		};
+	});
+	const level = currentLevel(state);
+	const open = rows.length > 0 && (lv < level || (lv === level && levelReady(state, lv)));
+	return { open, rows };
+}

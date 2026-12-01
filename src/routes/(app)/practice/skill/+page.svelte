@@ -6,6 +6,7 @@
 	import { publishedHsk } from '#lib/social/stats.js';
 	import { currentLevel, type State } from '#lib/study/index.js';
 	import SkillEntry from './SkillEntry.svelte';
+	import { mockList } from './skills';
 
 	let { data } = $props();
 
@@ -39,4 +40,5 @@
 		? (input: GradeInput) =>
 				gradeDoan((body) => supabase.functions.invoke('grade', { body }), input)
 		: undefined}
+	mocks={study && data.k === 'thi' ? mockList(study, data.lv ?? currentLevel(study)) : undefined}
 />

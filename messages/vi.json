@@ -808,5 +808,15 @@
 	"chy58s1_limit": "Hôm nay bạn đã chấm đủ 50 bài. Mai chấm tiếp nhé.",
 	"chy58s1_failed": "Chưa chấm được. Thử lại sau ít phút.",
 	"chy56s1_mock_next": "Qua Bài {n} để mở thi thử HSK {level}",
-	"chy56s1_mock_ready": "đã mở · vào làm bài"
+	"chy56s1_mock_ready": "đã mở · vào làm bài",
+	"chy56s1_generated": "Đề {n}",
+	"chy56s1_generated_sub": "{items} câu · {minutes} phút",
+	"chy56s1_official": "Đề chính thức",
+	"chy56s1_official_soon": "sắp có",
+	"chy56s1_best": "Điểm thi thật cao nhất:",
+	"chy56s1_modes": "Chế độ làm bài",
+	"chy56s1_mode_exam": "Thi thật",
+	"chy56s1_mode_exam_sub": "Có giờ, nghe 2 lần, xem đáp án cuối bài",
+	"chy56s1_mode_practice": "Luyện",
+	"chy56s1_mode_practice_sub": "Không giờ, xem đáp án từng câu"
 }

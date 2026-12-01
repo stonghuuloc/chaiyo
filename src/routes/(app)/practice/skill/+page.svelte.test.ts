@@ -1,6 +1,6 @@
 import { flushSync, mount, tick, unmount } from 'svelte';
 import type { Ledger } from '#lib/ledger/index.js';
-import { initialState, type State } from '#lib/study/index.js';
+import { apply, initialState, type State } from '#lib/study/index.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SKILL_KEYS, type SkillKey } from './skills';
 
@@ -105,6 +105,30 @@ const backLink = (root: HTMLElement) =>
 	[...root.querySelectorAll('a')].find((a) => a.textContent?.trim() === 'Về Luyện tập')!;
 const reds = (root: HTMLElement) =>
 	root.querySelectorAll('a.bg-lantern-red, button.bg-lantern-red');
+
+const hsk1Open = (): State => {
+	const state = atLevel(1);
+	state.lessons.a.passed = true;
+	return state;
+};
+
+const withExam = (state: State, total: string, mode: 'exam' | 'practice' = 'exam'): State =>
+	apply(
+		state,
+		{
+			id: `m-${total}-${mode}`,
+			at: '2026-12-01T00:00:00Z',
+			questionId: 'h1-mock-1',
+			contentSha: 's',
+			correct: null,
+			ms: 0,
+			answer: total,
+			step: { kind: 'mock', level: 1, mode }
+		},
+		new Date('2026-12-01T00:00:00Z')
+	).state;
+
+const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim();
 
 describe('practice skill entry', () => {
 	it.each(SKILL_KEYS)('Given_EachK_%s_When_Render_Then_H1_ThreeLi_OneSample_BackLink', (k) => {
@@ -431,5 +455,93 @@ describe('practice skill entry', () => {
 		await settle();
 		// Assert
 		expect(notes(target)[0].textContent).toBe('Mở khi bạn tới HSK 3. Bạn đang ở HSK 1.');
+	});
+
+	it('Given_Hsk1Open_When_K2Thi_Then_TwoRowsOfficialDisabled', async () => {
+		current = hsk1Open();
+		hoisted.load.mockResolvedValue(ledger);
+		const root = await mountThi(1);
+		const rows = [
+			...root.querySelectorAll(
+				'[data-part=mock-list] > li > [data-part], [data-part=mock-list] > li[data-part]'
+			)
+		];
+		expect(rows.map((r) => r.getAttribute('data-part'))).toEqual(['mock-row', 'mock-official']);
+		expect(rows[0].getAttribute('data-id')).toBe('h1-mock-1');
+		expect(text(rows[0])).toBe('Đề 1 40 câu · 32 phút');
+		expect(text(rows[1])).toBe('Đề chính thức sắp có');
+		expect(rows[1].getAttribute('aria-disabled')).toBe('true');
+		expect(rows[1].querySelector('a, button')).toBeNull();
+		expect(notes(root)).toHaveLength(0);
+	});
+
+	it('Given_Exam135_When_K2Thi_Then_Best135Of200', async () => {
+		current = withExam(withExam(withExam(hsk1Open(), '135'), '110'), '190', 'practice');
+		hoisted.load.mockResolvedValue(ledger);
+		const root = await mountThi(1);
+		expect(text(root.querySelector('[data-part=mock-row] [data-part=best]'))).toBe(
+			'Điểm thi thật cao nhất: 135/200'
+		);
+		expect(root.querySelector('[data-part=mock-official] [data-part=best]')).toBeNull();
+	});
+
+	it('Given_NoExam_When_K2Thi_Then_NoBestLine', async () => {
+		current = withExam(hsk1Open(), '190', 'practice');
+		hoisted.load.mockResolvedValue(ledger);
+		const root = await mountThi(1);
+		expect(root.querySelector('[data-part=best]')).toBeNull();
+		expect(root.textContent).not.toContain('Điểm thi thật');
+	});
+
+	it('Given_TapLuyen_When_K2Thi_Then_PressedMoves', async () => {
+		current = hsk1Open();
+		hoisted.load.mockResolvedValue(ledger);
+		const root = await mountThi(1);
+		const group = root.querySelector('[data-part=modes]')!;
+		expect(group.getAttribute('role')).toBe('group');
+		expect(group.getAttribute('aria-label')).toBe('Chế độ làm bài');
+		const modes = () => [...group.querySelectorAll<HTMLButtonElement>('button.mode')];
+		const pressed = () => modes().map((b) => [b.dataset.m, b.getAttribute('aria-pressed')]);
+		expect(modes().map((b) => text(b))).toEqual([
+			'Thi thật Có giờ, nghe 2 lần, xem đáp án cuối bài',
+			'Luyện Không giờ, xem đáp án từng câu'
+		]);
+		expect(pressed()).toEqual([
+			['exam', 'true'],
+			['practice', 'false']
+		]);
+		modes()[1].click();
+		flushSync();
+		expect(pressed()).toEqual([
+			['exam', 'false'],
+			['practice', 'true']
+		]);
+		modes()[1].click();
+		flushSync();
+		expect(pressed()).toEqual([
+			['exam', 'false'],
+			['practice', 'true']
+		]);
+	});
+
+	it('Given_Hsk1Locked_When_K2Thi_Then_NoteOnly', async () => {
+		current = atLevel(1);
+		hoisted.load.mockResolvedValue(ledger);
+		const root = await mountThi(1);
+		expect(root.querySelector('[data-part=mock-list]')).toBeNull();
+		expect(root.querySelector('[data-part=modes]')).toBeNull();
+		expect(notes(root).map((n) => n.textContent)).toEqual([
+			'Mở khi bạn qua bài cuối của HSK 1. Chưa có đề trong bản demo.'
+		]);
+	});
+
+	it('Given_Lv2_When_K2Thi_Then_TodayNote', async () => {
+		current = atLevel(2);
+		hoisted.load.mockResolvedValue(ledger);
+		const root = await mountThi(2);
+		expect(root.querySelector('[data-part=mock-list]')).toBeNull();
+		expect(notes(root).map((n) => n.textContent)).toEqual([
+			'Mở khi bạn qua bài cuối của HSK 2. Chưa có đề trong bản demo.'
+		]);
 	});
 });
