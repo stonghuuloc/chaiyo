@@ -842,5 +842,11 @@
 	"chy58s2_points": "Ý chính",
 	"chy58s2_next": "Đề tiếp",
 	"chy58s2_again": "Nói lại",
-	"chy58s2_blocked": "Không dùng được micro. Cho phép micro trong trình duyệt rồi giữ nút lại."
+	"chy58s2_blocked": "Không dùng được micro. Cho phép micro trong trình duyệt rồi giữ nút lại.",
+	"chy56s2_play": "Nghe",
+	"chy56s2_plays_left": "Còn {left} lượt nghe",
+	"chy56s2_plays_free": "Nghe lại bao nhiêu lần cũng được",
+	"chy56s2_pic": "Tranh {letter}",
+	"chy56s2_explain_pic": "tranh {letter}. {why}",
+	"chy56s2_explain_text": "{letter}. {answer}. {why}"
 }
