@@ -3,6 +3,7 @@
 	import type { GradeInput } from '#lib/grade/handler.js';
 	import { learnerLedger } from '#lib/learner/index.js';
 	import { supabase } from '#lib/supabase.js';
+	import { publishedHsk } from '#lib/social/stats.js';
 	import { currentLevel, type State } from '#lib/study/index.js';
 	import SkillEntry from './SkillEntry.svelte';
 
@@ -32,7 +33,7 @@
 
 <SkillEntry
 	k={data.k}
-	level={study ? currentLevel(study) : undefined}
+	level={study ? (data.k === 'doan' ? publishedHsk(study) : currentLevel(study)) : undefined}
 	lv={data.lv}
 	grade={data.session
 		? (input: GradeInput) =>

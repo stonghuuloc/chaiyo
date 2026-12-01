@@ -21,12 +21,23 @@ const curriculum = {
 		{ id: 'c', level: 3, sections: [], words: [] }
 	]
 };
+const answered = (state: State, lesson: string, correct: boolean): State => ({
+	...state,
+	runs: {
+		...state.runs,
+		[`g-${lesson}`]: {
+			step: { kind: 'gate', lesson, run: `g-${lesson}`, of: 10 },
+			answers: { q1: correct }
+		}
+	}
+});
 const atLevel = (level: 1 | 2 | 3): State => {
 	const state = initialState({ curriculum });
 	if (level >= 2) state.lessons.b.unlocked = true;
 	if (level >= 3) state.lessons.c.unlocked = true;
-	return state;
+	return level >= 2 ? answered(state, 'b', true) : state;
 };
+const hsk3 = () => answered(atLevel(3), 'c', true);
 
 let current: State = atLevel(1);
 const listeners = new Set<(s: State) => void>();
@@ -186,7 +197,7 @@ describe('practice skill entry', () => {
 		const root = await mountWithSession('doan');
 		expect(notes(root)[0].textContent).toBe('Mở khi bạn tới HSK 3. Bạn đang ở HSK 2.');
 		// Act
-		publish(atLevel(3));
+		publish(hsk3());
 		await settle();
 		// Assert
 		expect(notes(root)).toHaveLength(1);
@@ -247,6 +258,20 @@ describe('practice skill entry', () => {
 		expect(notes(root)[0].textContent).toBe('Mở khi bạn tới HSK 3. Bạn đang ở HSK 2.');
 	});
 
+	it.each([
+		['NoAttempt', atLevel(3)],
+		['OnlyWrong', answered(atLevel(3), 'c', false)]
+	])('Given_DoanHsk3Unlocked%s_Then_NoButtonNoInputHsk2Note', async (_, state) => {
+		// Arrange
+		current = state;
+		hoisted.load.mockResolvedValue(ledger);
+		// Act
+		const root = await mountWithSession('doan');
+		// Assert
+		expect(root.querySelectorAll('button, input, textarea')).toHaveLength(0);
+		expect(notes(root)[0].textContent).toBe('Mở khi bạn tới HSK 3. Bạn đang ở HSK 2.');
+	});
+
 	it('Given_DoanNoSession_Then_NoTextarea', () => {
 		// Arrange
 		// Act
@@ -266,7 +291,7 @@ describe('practice skill entry', () => {
 
 	it('Given_DoanHsk3_Then_OneTextareaBackLinkOutline', async () => {
 		// Arrange
-		current = atLevel(3);
+		current = hsk3();
 		hoisted.load.mockResolvedValue(ledger);
 		// Act
 		const root = await mountWithSession('doan');
@@ -286,7 +311,7 @@ describe('practice skill entry', () => {
 		const root = await mountWithSession('doan');
 		expect(root.querySelectorAll('textarea')).toHaveLength(0);
 		// Act
-		publish(atLevel(3));
+		publish(hsk3());
 		await settle();
 		// Assert
 		expect(root.querySelectorAll('textarea')).toHaveLength(1);
@@ -294,7 +319,7 @@ describe('practice skill entry', () => {
 
 	it('Given_DoanHsk3_When_Submit_Then_InvokeGradeWithBody', async () => {
 		// Arrange
-		current = atLevel(3);
+		current = hsk3();
 		hoisted.load.mockResolvedValue(ledger);
 		hoisted.invoke.mockResolvedValue({
 			data: {
