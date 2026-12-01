@@ -1,13 +1,6 @@
 import { REMINDERS_7, USAGE_7 } from '#lib/admin/fixtures/usage.js';
 import { describe, expect, it, vi } from 'vitest';
-import {
-	DAYS_KEY,
-	gateRows,
-	readDays,
-	reminderBlocks,
-	saveDays,
-	sectionBars
-} from './usage-view';
+import { DAYS_KEY, gateRows, readDays, reminderBlocks, saveDays, sectionBars } from './usage-view';
 
 const store = (v: string | null) => ({
 	getItem: vi.fn(() => v),
@@ -154,8 +147,6 @@ describe('usage view model', () => {
 	it('Given_SentZero_Then_AllWidthsZero', () => {
 		const out = reminderBlocks([{ channel: 'email', sent: 0, opened: 0, studied: 0 }]);
 		expect(out.map((b) => b.channel)).toEqual(['email', 'telegram', 'push']);
-		expect(out.flatMap((b) => b.bars.map((x) => [x.n, x.width]))).toEqual(
-			Array(9).fill([0, 0])
-		);
+		expect(out.flatMap((b) => b.bars.map((x) => [x.n, x.width]))).toEqual(Array(9).fill([0, 0]));
 	});
 });
