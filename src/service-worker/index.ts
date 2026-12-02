@@ -4,7 +4,7 @@ import { self } from '$app/service-worker';
 import { immutable, assets, prerendered } from '$app/manifest';
 import { version } from '$app/env';
 import { networkFirst } from './network';
-import { APP_SHELL, appShell, cachedPage } from './shell';
+import { APP_SHELL, appShell, cachedPage, staleCaches } from './shell';
 import { AUDIO_CACHE, audioMessage, isAudio, serveAudio } from './audio';
 import { AUDIO_BASE, SYLLABLE_BASE } from '../lib/audio/base';
 import { clickTarget, notificationFrom } from './push';
@@ -26,9 +26,7 @@ self.addEventListener('activate', (event) => {
 		caches
 			.keys()
 			.then((keys) =>
-				Promise.all(
-					keys.filter((k) => k !== CACHE && k !== AUDIO_CACHE).map((k) => caches.delete(k))
-				)
+				Promise.all(staleCaches(keys, CACHE, [AUDIO_CACHE]).map((k) => caches.delete(k)))
 			)
 	);
 });

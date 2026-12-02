@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { APP_SHELL, appShell, cachedPage } from './shell';
+import { APP_SHELL, appShell, cachedPage, staleCaches } from './shell';
 
 describe('appShell', () => {
 	it('Given_ContentPaths_When_AppShell_Then_DroppedOrderKept', () => {
@@ -74,5 +74,29 @@ describe('cachedPage', () => {
 
 		// Assert
 		expect(res).toBeUndefined();
+	});
+});
+
+describe('staleCaches', () => {
+	it('Given_ThreeShells_When_StaleCaches_Then_OnlyOldestAndForeignDropped', () => {
+		// Arrange
+		const keys = ['shell-1', 'shell-2', 'audio', 'shell-3', 'other'];
+
+		// Act
+		const stale = staleCaches(keys, 'shell-3', ['audio']);
+
+		// Assert
+		expect(stale).toEqual(['shell-1', 'other']);
+	});
+
+	it('Given_FirstInstall_When_StaleCaches_Then_NothingDropped', () => {
+		// Arrange
+		const keys = ['shell-9'];
+
+		// Act
+		const stale = staleCaches(keys, 'shell-9', []);
+
+		// Assert
+		expect(stale).toEqual([]);
 	});
 });
