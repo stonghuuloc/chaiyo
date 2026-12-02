@@ -47,7 +47,30 @@ describe('SkillTiles', () => {
 			'Viết đoạn'
 		]);
 		expect(view.text()).toContain('6 từ cần ôn');
-		expect(view.text()).toContain('Đọc to, app chấm thanh điệu · sắp có');
+		expect(view.text()).toContain('Trả lời, kể lại, app chấm');
+	});
+
+	it('Given_Tiles_Then_NoiSubNoSapCo', () => {
+		const view = render(tiles());
+		expect(view.anchors()[3].textContent).toContain('Trả lời, kể lại, app chấm');
+		expect(view.anchors()[3].textContent).not.toContain('sắp có');
+	});
+
+	it('Given_Noi_Then_NotDashed', () => {
+		const noi = render(tiles()).anchors()[3];
+		expect(noi.classList.contains('border-dashed')).toBe(false);
+		expect(noi.querySelector('svg')!.classList.contains('text-ink')).toBe(true);
+	});
+
+	it('Given_DoanOpen_Then_NotDashed', () => {
+		const doan = render(tiles({ doan: true })).anchors()[4];
+		expect(doan.classList.contains('border-dashed')).toBe(false);
+	});
+
+	it('Given_DoanLocked_Then_Dashed', () => {
+		const doan = render(tiles({ doan: false })).anchors()[4];
+		expect(doan.classList.contains('border-dashed')).toBe(true);
+		expect(doan.querySelector('svg')!.classList.contains('text-faint-pencil')).toBe(true);
 	});
 
 	it('Given_NgheCount0_When_Mount_Then_KhongCoTuCanOn', () => {
