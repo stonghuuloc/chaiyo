@@ -206,6 +206,7 @@
 		{#key run.n}
 			<MockQuestion
 				{entry}
+				mockId={data.mock.id}
 				ask={m.chy56s2_ask({
 					section: section.title,
 					part: entry.partIndex + 1,

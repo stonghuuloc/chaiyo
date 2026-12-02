@@ -2,11 +2,14 @@
 	import { choiceCta, grade } from '#lib/lesson/choice.js';
 	import type { Step } from '#lib/lesson/steps/Choice.svelte';
 	import type { Cta, Mode } from '#lib/lesson/types.js';
+	import { mockSentenceId } from '#lib/content/derive/mock-text.js';
+	import TapText from '#lib/lookup/TapText.svelte';
 	import { letter, picUrl, type RunItem } from '#lib/mock/run.js';
 	import { m } from '#lib/paraglide/messages.js';
 
 	type Props = {
 		entry: RunItem;
+		mockId: string;
 		ask: string;
 		mode: Mode;
 		last: boolean;
@@ -19,6 +22,7 @@
 	};
 	let {
 		entry,
+		mockId,
 		ask,
 		mode,
 		last,
@@ -44,15 +48,6 @@
 	let phase = $state<'picking' | 'graded'>('picking');
 	const graded = $derived(phase === 'graded' && pick !== null ? grade(step, pick) : null);
 	const L = (o: string) => letter(entry.opts, o);
-	const explain = $derived(
-		entry.pic
-			? m.chy56s2_explain_pic({ letter: L(entry.item.ans), why: entry.item.why })
-			: m.chy56s2_explain_text({
-					letter: L(entry.item.ans),
-					answer: entry.item.ans,
-					why: entry.item.why
-				})
-	);
 
 	$effect(() => {
 		const c = choiceCta({
@@ -108,7 +103,10 @@
 {:else}
 	<div class="mt-5 border-y border-ruled-line py-5 text-center">
 		<p data-part="prompt" lang="zh" class="font-hanzi text-[34px] leading-[1.3]">
-			{entry.item.text}
+			<TapText
+				sentenceId={mockSentenceId(mockId, entry.item.text ?? '')}
+				hanzi={entry.item.text ?? ''}
+			/>
 		</p>
 		{#if entry.item.q}
 			<p
@@ -117,7 +115,10 @@
 				class="mt-2 inline-flex items-center gap-1.5 font-hanzi text-[22px]"
 			>
 				<svg class="size-5 fill-current" aria-hidden="true"><use href="#i-fill-star" /></svg>
-				{entry.item.q}
+				<TapText
+					sentenceId={mockSentenceId(mockId, entry.item.q ?? '')}
+					hanzi={entry.item.q ?? ''}
+				/>
 			</p>
 		{/if}
 	</div>
@@ -144,7 +145,7 @@
 			aria-pressed={pick === option}
 			aria-label={entry.pic ? m.chy56s2_pic({ letter: L(option) }) : undefined}
 			data-mark={mark}
-			disabled={phase === 'graded'}
+			aria-disabled={phase === 'graded' || undefined}
 			onclick={() => choose(option)}
 		>
 			{#if entry.pic}
@@ -160,7 +161,13 @@
 				>
 			{:else}
 				<span data-part="letter" class="mr-3 font-bold text-pencil">{L(option)}</span>
-				<span lang="zh" class="font-hanzi text-[20px]">{option}</span>
+				{#if phase === 'graded'}
+					<span lang="zh" class="font-hanzi text-[20px]"
+						><TapText sentenceId={mockSentenceId(mockId, option)} hanzi={option} /></span
+					>
+				{:else}
+					<span lang="zh" class="font-hanzi text-[20px]">{option}</span>
+				{/if}
 			{/if}
 			{#if mark}
 				<svg
@@ -176,7 +183,17 @@
 
 <p data-part="verdict" class="mt-4 min-h-6" aria-live="polite">
 	{#if graded}
-		<b>{graded.verdict}</b>
-		<span>{explain}</span>
+		<b>{graded.verdict} </b>
+		{#if entry.pic}
+			<span>{m.chy56s3_explain_pic({ letter: L(entry.item.ans) })} </span>
+			<TapText sentenceId={mockSentenceId(mockId, entry.item.why)} hanzi={entry.item.why} />
+		{:else}
+			<span>{m.chy56s3_explain_text({ letter: L(entry.item.ans) })} </span>
+			<TapText
+				sentenceId={mockSentenceId(mockId, entry.item.ans)}
+				hanzi={entry.item.ans}
+			/><span>. </span>
+			<TapText sentenceId={mockSentenceId(mockId, entry.item.why)} hanzi={entry.item.why} />
+		{/if}
 	{/if}
 </p>

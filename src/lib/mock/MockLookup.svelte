@@ -2,7 +2,7 @@
 	import { untrack, type Snippet } from 'svelte';
 	import type { LookupHit } from '#lib/catalog/index.js';
 	import type { Ledger } from '#lib/ledger/index.js';
-	import { setLookup } from '#lib/lookup/context';
+	import { setLookup } from '#lib/lookup/context.js';
 	import LookupSheet from '#lib/lookup/LookupSheet.svelte';
 
 	let {
