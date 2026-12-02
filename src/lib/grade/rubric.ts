@@ -47,10 +47,14 @@ const system = (level: number) =>
 		'score là điểm ước tính cả bài, số nguyên từ 0 đến 100.'
 	].join('\n');
 
-export const rubricRequest = (o: { level: number; prompt: string; sentences: string[] }) => ({
+export const modelRequest = <S>(schema: S) => ({
 	model: 'claude-haiku-5-5',
 	max_tokens: 4000,
-	output_config: { effort: 'low', format: { type: 'json_schema', schema } },
+	output_config: { effort: 'low', format: { type: 'json_schema', schema } }
+});
+
+export const rubricRequest = (o: { level: number; prompt: string; sentences: string[] }) => ({
+	...modelRequest(schema),
 	system: system(o.level),
 	messages: [
 		{
