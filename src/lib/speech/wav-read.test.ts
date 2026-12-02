@@ -24,6 +24,10 @@ describe('readWav', () => {
 		expect(readWav(wavBytes(samples, 16_000, { channels: 2 }))).toBeNull();
 	});
 
+	it('Given_Rate40_When_Read_Then_Null', () => {
+		expect(readWav(wavBytes(samples, 40))).toBeNull();
+	});
+
 	it('Given_8Bit_When_Read_Then_Null', () => {
 		expect(readWav(wavBytes(samples, 16_000, { bits: 8 }))).toBeNull();
 	});

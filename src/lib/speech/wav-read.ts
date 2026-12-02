@@ -15,7 +15,8 @@ export function readWav(buf: ArrayBuffer): Pcm | null {
 			if (size < 16) return null;
 			if (v.getUint16(body, true) !== 1 || v.getUint16(body + 2, true) !== 1) return null;
 			if (v.getUint16(body + 14, true) !== 16) return null;
-			rate = v.getUint32(body + 4, true);
+			if (v.getUint32(body + 4, true) !== 16_000) return null;
+				rate = 16_000;
 		} else if (id === 'data') {
 			if (!rate) return null;
 			const samples = new Float32Array(size >> 1);
