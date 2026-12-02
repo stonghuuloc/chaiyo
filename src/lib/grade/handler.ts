@@ -63,7 +63,8 @@ async function gradeNoi(req: Request, learnerId: string, model: Model, o: Deps) 
 			up.type,
 			AbortSignal.timeout(AZURE_TIMEOUT_MS)
 		);
-	} catch {
+	} catch (e) {
+		console.error('grade azure failed:', e instanceof Error ? e.message : String(e));
 		return reply({ error: 'grade failed' }, 502);
 	}
 	const best = az.NBest?.[0];
