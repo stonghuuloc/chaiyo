@@ -18,7 +18,7 @@
 	import { BARS, clock, held, MAX_HOLD_MS, push } from '../../speak/hold';
 	import { liveScorer } from '../../speak/live';
 	import { openMic, type Mic } from '../../speak/mic';
-	import { scorable } from '../../speak/sample';
+	import { scorable } from '../../speak/scorable';
 	import { ScoreFailed, type Score, type ScoreRef } from '../../speak/scorer';
 	import { toWav } from '../../speak/wav';
 	import type { StepProps } from '../types';
@@ -250,7 +250,7 @@
 </div>
 
 {#if free}
-	{#if phase === 'done' || phase === 'blocked'}
+	{#if phase === 'done' || phase === 'blocked' || phase === 'failed'}
 		<div class="mt-5 border-t border-ruled-line pt-4" data-reveal>
 			<h3 class="font-sans text-label font-semibold text-pencil">
 				{m.speak_reveal_title()}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { scorable } from './sample';
+import { scorable } from './scorable';
 
 describe('scorable', () => {
 	it('Given_BuKeqi_When_Scorable_Then_True', () => {

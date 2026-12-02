@@ -839,6 +839,22 @@ const duibuqi: Score = {
 	score: 68
 };
 
+describe('Speak free-answer reveal when scoring fails', () => {
+	beforeEach(() => {
+		useScorer(new ScoreFailed(502));
+		mountSpeak(f01);
+	});
+
+	it('Given_FreeAnswerScorer502_When_Released_Then_Reveal', async () => {
+		// Act
+		await recordFor(3_100);
+
+		// Assert
+		expect(reveal()!.textContent).toContain('对不起！');
+		expect(reveal()!.textContent).toContain('duìbuqǐ · Xin lỗi!');
+	});
+});
+
 describe('Speak free-answer reveal', () => {
 	beforeEach(() => {
 		useScorer(duibuqi);
