@@ -32,6 +32,8 @@ export async function retired(
 	const cache = await store.open(meta);
 	const previous = await (await cache.match(ACTIVE))?.text();
 	await cache.put(ACTIVE, new Response(current));
-	const keep = [audio, meta, previous ?? ''];
-	return (await store.keys()).filter((k) => k !== current && !keep.includes(k));
+	const keys = await store.keys();
+	// No marker: builds before this one never wrote it, so keep every shell cache left by the base handler.
+	const active = previous === undefined ? keys.filter((k) => k.startsWith('shell-')) : [previous];
+	return keys.filter((k) => k !== current && ![audio, meta, ...active].includes(k));
 }

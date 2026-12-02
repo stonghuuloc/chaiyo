@@ -22,7 +22,6 @@ self.addEventListener('install', (event) => {
 	event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll([...SHELL, APP_SHELL])));
 });
 
-// Keeps the cache of the build that was active before this one: waiting workers may never have served a window.
 self.addEventListener('activate', (event) => {
 	event.waitUntil(
 		(async () => {

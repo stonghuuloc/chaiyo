@@ -93,15 +93,15 @@ function fakeStore(initial: Record<string, Record<string, string>>) {
 }
 
 describe('retired', () => {
-	it('Given_NoMarker_When_Retired_Then_OnlyOthersDropped', async () => {
-		// Arrange
+	it('Given_NoMarkerFirstRollout_When_Retired_Then_OldShellKept', async () => {
+		// Arrange: the base handler left the build open windows still run.
 		const { store, data } = fakeStore({ 'shell-1': {}, audio: {} });
 
 		// Act
 		const drop = await retired(store, 'shell-2', 'sw-meta', 'audio');
 
 		// Assert
-		expect(drop).toEqual(['shell-1']);
+		expect(drop).toEqual([]);
 		expect(data['sw-meta'].get('active')).toBe('shell-2');
 	});
 
