@@ -1,0 +1,419 @@
+import { flushSync, mount, tick, unmount } from 'svelte';
+import { h1Mock } from '#lib/mock/fixtures/h1-mock.js';
+import { MOCK_RESULT } from '#lib/mock/handoff.js';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('$app/paths', () => ({
+	resolve: (id: string) => id.replace('/(app)', '')
+}));
+
+const hoisted = vi.hoisted(() => ({
+	player: { play: vi.fn(async () => true), pause: vi.fn() },
+	loaded: true,
+	loadError: false,
+	ledger: vi.fn()
+}));
+vi.mock('#lib/audio/index.js', () => ({
+	get player() {
+		if (hoisted.loadError) throw new Error('audio load failed');
+		return hoisted.loaded ? hoisted.player : null;
+	}
+}));
+vi.mock('#lib/learner/index.js', () => ({ learnerLedger: hoisted.ledger }));
+
+const { default: Page } = await import('./+page.svelte');
+
+const mock = h1Mock();
+let target: HTMLDivElement | undefined;
+let app: ReturnType<typeof mount> | undefined;
+
+const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim();
+
+const settle = async () => {
+	flushSync();
+	await tick();
+	await Promise.resolve();
+	await Promise.resolve();
+	flushSync();
+};
+
+const mountPage = async (mode: 'exam' | 'practice' = 'exam') => {
+	target = document.createElement('div');
+	document.body.append(target);
+	app = mount(Page, {
+		target,
+		props: { data: { level: 1, mode, contentSha: 'sha1', mock } } as never
+	});
+	await settle();
+	await vi.dynamicImportSettled();
+	const root = target;
+	const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s);
+	const cta = () =>
+		[...root.querySelectorAll<HTMLButtonElement>('button')].find(
+			(b) => !b.closest('[data-part=opts]') && !b.closest('[data-part=listen]')
+		)!;
+	const press = () => {
+		cta().click();
+		flushSync();
+	};
+	const choose = (i = 0) => {
+		root.querySelectorAll<HTMLButtonElement>('[data-part=opts] button')[i].click();
+		flushSync();
+	};
+	const answer = () => {
+		choose();
+		press();
+		if (mode === 'practice') press();
+	};
+	return { root, q, cta, press, choose, answer };
+};
+
+const seconds = (s: number) => {
+	vi.advanceTimersByTime(s * 1000);
+	flushSync();
+};
+
+const away = (s: number) => {
+	vi.setSystemTime(Date.now() + s * 1000);
+	document.dispatchEvent(new Event('visibilitychange'));
+	flushSync();
+};
+
+beforeEach(() => {
+	vi.useFakeTimers();
+	vi.spyOn(performance, 'now').mockImplementation(() => Date.now());
+	hoisted.loaded = true;
+	hoisted.loadError = false;
+	sessionStorage.clear();
+	hoisted.player.play.mockClear();
+	hoisted.player.pause.mockClear();
+	hoisted.ledger.mockClear();
+});
+
+afterEach(() => {
+	if (app) unmount(app);
+	target?.remove();
+	target = app = undefined;
+	vi.useRealTimers();
+	vi.restoreAllMocks();
+	hoisted.player.play.mockImplementation(async () => true);
+});
+
+describe('mock runner page', () => {
+	it('times out before a late answer is recorded', async () => {
+		const { q, press, choose } = await mountPage();
+		press();
+		choose();
+		vi.setSystemTime(Date.now() + 720_000);
+		press();
+		expect(text(q('[data-part=intro] h2'))).toBe('Phần đọc');
+		press();
+		vi.setSystemTime(Date.now() + 1_200_000);
+		choose();
+		expect(text(q('[data-part=done] p'))).toBe('Bạn đã làm 0/40 câu.');
+		expect(JSON.parse(sessionStorage.getItem(MOCK_RESULT)!).picks).toEqual(Array(40).fill(null));
+	});
+
+	it('times out before starting a late play', async () => {
+		const { q, press } = await mountPage();
+		press();
+		vi.setSystemTime(Date.now() + 720_000);
+		q<HTMLButtonElement>('[data-part=listen] button')!.click();
+		await settle();
+		expect(hoisted.player.play).not.toHaveBeenCalled();
+		expect(text(q('[data-part=intro] h2'))).toBe('Phần đọc');
+	});
+
+	it('recovers from a failed audio module load without spending a play', async () => {
+		hoisted.loadError = true;
+		const { q, press } = await mountPage();
+		press();
+		q<HTMLButtonElement>('[data-part=listen] button')!.click();
+		await vi.dynamicImportSettled();
+		await settle();
+		expect(q('[data-part=play-failed]')).not.toBeNull();
+		expect(text(q('[data-part=plays]'))).toBe('Còn 2 lượt nghe');
+		hoisted.loadError = false;
+		q<HTMLButtonElement>('[data-part=listen] button')!.click();
+		await vi.dynamicImportSettled();
+		await settle();
+		expect(hoisted.player.play).toHaveBeenCalledTimes(1);
+		expect(text(q('[data-part=plays]'))).toBe('Còn 1 lượt nghe');
+	});
+
+	it('Given_Exam_Then_IntroCopy_Count1200', async () => {
+		const { q, cta } = await mountPage();
+		expect(text(q('[data-part=intro] h2'))).toBe('Phần nghe');
+		expect([...q('[data-part=intro]')!.querySelectorAll('p')].map(text)).toEqual([
+			'20 câu · 12 phút · mỗi câu nghe tối đa 2 lần',
+			'Thời gian chạy ngay khi bạn bấm bắt đầu.'
+		]);
+		expect(text(q('[data-part=count]'))).toBe('12:00');
+		expect(q('[data-part=count]')!.hasAttribute('data-low')).toBe(false);
+		expect(text(cta())).toBe('Bắt đầu phần nghe');
+		expect(q('[data-seg]')!.querySelectorAll('i')).toHaveLength(40);
+	});
+
+	it('Given_ExamStart_When_1s_Then_1159', async () => {
+		const { q, press } = await mountPage();
+		seconds(3);
+		expect(text(q('[data-part=count]'))).toBe('12:00');
+		press();
+		expect(text(q('p[data-part=ask]'))).toBe('Nghe · phần 1 · câu 1/40');
+		seconds(1);
+		expect(text(q('[data-part=count]'))).toBe('11:59');
+	});
+
+	it('Given_Exam_When_720s_Then_DocIntro', async () => {
+		const { q, press, answer, root } = await mountPage();
+		press();
+		for (let i = 0; i < 7; i++) answer();
+		seconds(720);
+		expect(text(q('[data-part=intro] h2'))).toBe('Phần đọc');
+		expect(text(q('[data-part=intro] p'))).toBe('20 câu · 20 phút');
+		expect(text(q('[data-part=count]'))).toBe('20:00');
+		expect(root.querySelector('[role=dialog]')).toBeNull();
+		expect(hoisted.player.pause).toHaveBeenCalled();
+		const on = [...q('[data-seg]')!.querySelectorAll('i')].map((i) => i.dataset.on);
+		expect(on.filter((v) => v === 'true')).toHaveLength(20);
+	});
+
+	it('Given_Exam_When_Left60_Then_DataLow', async () => {
+		const { q, press } = await mountPage();
+		press();
+		seconds(659);
+		expect(q('[data-part=count]')!.hasAttribute('data-low')).toBe(false);
+		seconds(1);
+		expect(text(q('[data-part=count]'))).toBe('01:00');
+		expect(q('[data-part=count]')!.hasAttribute('data-low')).toBe(true);
+	});
+
+	it('Given_ExamNghe_When_Play2_Then_Disabled_SlowFalse', async () => {
+		const { q, press, answer } = await mountPage();
+		press();
+		for (let i = 0; i < 5; i++) answer();
+		const play = () => q<HTMLButtonElement>('[data-part=listen] button')!;
+		expect(text(q('[data-part=plays]'))).toBe('Còn 2 lượt nghe');
+		play().click();
+		flushSync();
+		expect(text(q('[data-part=plays]'))).toBe('Còn 1 lượt nghe');
+		play().click();
+		flushSync();
+		expect(text(q('[data-part=plays]'))).toBe('Còn 0 lượt nghe');
+		expect(play().disabled).toBe(true);
+		play().click();
+		expect(hoisted.player.play.mock.calls).toEqual([
+			['mock/h1-mock-1/q06', { slow: false }],
+			['mock/h1-mock-1/q06', { slow: false }]
+		]);
+	});
+
+	it('Given_Exam_When_Away300s_Then_0700_On_Return', async () => {
+		const { q, press } = await mountPage();
+		press();
+		away(300);
+		expect(text(q('[data-part=count]'))).toBe('07:00');
+		seconds(1);
+		expect(text(q('[data-part=count]'))).toBe('06:59');
+	});
+
+	it('Given_Exam_When_TimersFrozen300s_Then_NextTickCatchesUp', async () => {
+		const { q, press } = await mountPage();
+		press();
+		vi.setSystemTime(Date.now() + 300_000);
+		seconds(1);
+		expect(text(q('[data-part=count]'))).toBe('06:59');
+	});
+
+	it('Given_Exam_When_AwayPastDeadline_Then_DocIntroOnce', async () => {
+		const { q, press } = await mountPage();
+		press();
+		away(900);
+		expect(text(q('[data-part=intro] h2'))).toBe('Phần đọc');
+		expect(text(q('[data-part=count]'))).toBe('20:00');
+		away(5);
+		seconds(3);
+		expect(text(q('[data-part=intro] h2'))).toBe('Phần đọc');
+		press();
+		expect(text(q('[data-part=count]'))).toBe('20:00');
+	});
+
+	it('Given_ExamNghe_When_PlayFails_Then_NoPlayUsed_Message_CanAnswer', async () => {
+		hoisted.player.play.mockImplementation(async () => false);
+		const { q, press, answer, choose, cta } = await mountPage();
+		press();
+		for (let i = 0; i < 5; i++) answer();
+		const play = () => q<HTMLButtonElement>('[data-part=listen] button')!;
+		play().click();
+		await settle();
+		play().click();
+		await settle();
+		play().click();
+		await settle();
+		expect(hoisted.player.play).toHaveBeenCalledTimes(3);
+		expect(text(q('[data-part=plays]'))).toBe('Còn 2 lượt nghe');
+		expect(play().disabled).toBe(false);
+		expect(text(q('[data-part=play-failed]'))).toBe(
+			'Chưa phát được âm thanh. Kiểm tra mạng rồi thử lại, hoặc cứ chọn đáp án.'
+		);
+		choose();
+		expect(cta().disabled).toBe(false);
+		press();
+		expect(text(q('p[data-part=ask]'))).toBe('Nghe · phần 2 · câu 7/40');
+		expect(q('[data-part=play-failed]')).toBeNull();
+	});
+
+	it('Given_ExamNghe_When_PlayerNotLoaded_Then_NoPlayUsed_Message', async () => {
+		hoisted.loaded = false;
+		const { q, press, answer } = await mountPage();
+		press();
+		for (let i = 0; i < 5; i++) answer();
+		const play = () => q<HTMLButtonElement>('[data-part=listen] button')!;
+		play().click();
+		await vi.dynamicImportSettled();
+		await settle();
+		play().click();
+		await vi.dynamicImportSettled();
+		await settle();
+		expect(hoisted.player.play).not.toHaveBeenCalled();
+		expect(text(q('[data-part=plays]'))).toBe('Còn 2 lượt nghe');
+		expect(play().disabled).toBe(false);
+		expect(q('[data-part=play-failed]')).not.toBeNull();
+	});
+
+	it('Given_ExamNghe_When_PlayOk_Then_NoMessage', async () => {
+		const { q, press } = await mountPage();
+		press();
+		q<HTMLButtonElement>('[data-part=listen] button')!.click();
+		await settle();
+		expect(text(q('[data-part=plays]'))).toBe('Còn 1 lượt nghe');
+		expect(q('[data-part=play-failed]')).toBeNull();
+	});
+
+	it('Given_Practice_Then_NoTimer_Intro0Of40_Item1Of40', async () => {
+		const { q, press, root } = await mountPage('practice');
+		expect(text(q('[data-part=intro] p'))).toBe(
+			'20 câu · không giới hạn thời gian, xem đáp án sau mỗi câu'
+		);
+		expect(q('[data-part=intro]')!.querySelectorAll('p')).toHaveLength(1);
+		expect(text(q('[data-part=count]'))).toBe('0/40');
+		press();
+		expect(text(q('[data-part=count]'))).toBe('1/40');
+		seconds(3600);
+		expect(text(q('[data-part=count]'))).toBe('1/40');
+		expect(text(q('p[data-part=ask]'))).toBe('Nghe · phần 1 · câu 1/40');
+		const play = q<HTMLButtonElement>('[data-part=listen] button')!;
+		for (let i = 0; i < 5; i++) {
+			play.click();
+			flushSync();
+		}
+		expect(hoisted.player.play).toHaveBeenCalledTimes(5);
+		expect(play.disabled).toBe(false);
+		expect(text(root.querySelector('[data-part=plays]'))).toBe('Nghe lại bao nhiêu lần cũng được');
+	});
+
+	it('Given_PracticeDocIntro_Then_20Of40', async () => {
+		const { q, press, answer } = await mountPage('practice');
+		press();
+		for (let i = 0; i < 20; i++) answer();
+		expect(text(q('[data-part=intro] h2'))).toBe('Phần đọc');
+		expect(text(q('[data-part=count]'))).toBe('20/40');
+		press();
+		expect(text(q('[data-part=count]'))).toBe('21/40');
+		expect(text(q('p[data-part=ask]'))).toBe('Đọc · phần 1 · câu 21/40');
+	});
+
+	it('Given_ExamItem20_Then_NopBai_Then_DocIntro', async () => {
+		const { q, press, answer, choose, cta } = await mountPage();
+		press();
+		for (let i = 0; i < 19; i++) answer();
+		choose();
+		expect(text(cta())).toBe('Nộp bài');
+		press();
+		expect(text(q('[data-part=intro] h2'))).toBe('Phần đọc');
+	});
+
+	it('Given_Exam_When_40Answers_Then_Done_Handoff40_NoLedger', async () => {
+		const { q, press, answer, root } = await mountPage();
+		press();
+		for (let i = 0; i < 20; i++) answer();
+		press();
+		for (let i = 0; i < 20; i++) answer();
+		expect(text(q('[data-part=done] h2'))).toBe('Đã nộp bài');
+		expect(text(q('[data-part=done] p'))).toBe('Bạn đã làm 40/40 câu.');
+		const back = [...root.querySelectorAll('a')].find((a) => text(a) === 'Về Luyện tập');
+		expect(back?.getAttribute('href')).toBe('/practice/skill?k=thi&lv=1');
+		const stored = JSON.parse(sessionStorage.getItem(MOCK_RESULT)!);
+		expect(stored).toMatchObject({
+			mockId: 'h1-mock-1',
+			level: 1,
+			mode: 'exam',
+			contentSha: 'sha1'
+		});
+		expect(stored.picks).toHaveLength(40);
+		expect(stored.picks.every((p: string | null) => typeof p === 'string')).toBe(true);
+		expect(hoisted.ledger).not.toHaveBeenCalled();
+	});
+
+	it('Given_StorageFailure_When_Submitting_Then_RetryKeepsAnswers', async () => {
+		const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
+			throw new DOMException('Storage full', 'QuotaExceededError');
+		});
+		const { q, press, answer } = await mountPage();
+		press();
+		for (let i = 0; i < 20; i++) answer();
+		press();
+		for (let i = 0; i < 20; i++) answer();
+		expect(q('[data-part=done]')).toBeNull();
+		expect(q('[data-part=save-failed]')).not.toBeNull();
+		expect(sessionStorage.getItem(MOCK_RESULT)).toBeNull();
+		press();
+		expect(text(q('[data-part=done] h2'))).toBe('Đã nộp bài');
+		const stored = JSON.parse(sessionStorage.getItem(MOCK_RESULT)!);
+		expect(stored.picks).toHaveLength(40);
+		expect(stored.picks.every((p: string | null) => typeof p === 'string')).toBe(true);
+		expect(setItem).toHaveBeenCalledTimes(2);
+	});
+
+	it('Given_Practice_When_40Answers_Then_Done_Handoff40', async () => {
+		const { q, press, answer } = await mountPage('practice');
+		press();
+		for (let i = 0; i < 20; i++) answer();
+		press();
+		for (let i = 0; i < 20; i++) answer();
+		expect(text(q('[data-part=done] h2'))).toBe('Đã nộp bài');
+		const stored = JSON.parse(sessionStorage.getItem(MOCK_RESULT)!);
+		expect([stored.mode, stored.picks.length]).toEqual(['practice', 40]);
+		expect(hoisted.ledger).not.toHaveBeenCalled();
+	});
+
+	it('Given_DocTimeout_Then_Done', async () => {
+		const { q, press } = await mountPage();
+		press();
+		seconds(720);
+		press();
+		expect(text(q('[data-part=count]'))).toBe('20:00');
+		seconds(1200);
+		expect(text(q('[data-part=done] p'))).toBe('Bạn đã làm 0/40 câu.');
+		const stored = JSON.parse(sessionStorage.getItem(MOCK_RESULT)!);
+		expect(stored.picks).toEqual(Array(40).fill(null));
+		seconds(5);
+		expect(text(q('[data-part=done] h2'))).toBe('Đã nộp bài');
+	});
+
+	it('Given_Exit_Then_HrefK2', async () => {
+		const { q } = await mountPage();
+		const exit = q('a[data-part=exit]')!;
+		expect(exit.getAttribute('href')).toBe('/practice/skill?k=thi&lv=1');
+		expect(exit.getAttribute('aria-label')).toBe('Thoát bài thi');
+	});
+
+	it('Given_Unmount_Then_PausesClip', async () => {
+		const { press } = await mountPage();
+		press();
+		hoisted.player.pause.mockClear();
+		unmount(app!);
+		app = undefined;
+		expect(hoisted.player.pause).toHaveBeenCalled();
+	});
+});

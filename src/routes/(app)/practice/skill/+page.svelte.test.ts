@@ -5,7 +5,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SKILL_KEYS, type SkillKey } from './skills';
 
 vi.mock('$app/paths', () => ({
-	resolve: (id: string) => (id === '/(app)/(tabs)/practice' ? '/practice' : id)
+	resolve: (id: string, params?: Record<string, string>) =>
+		id === '/(app)/(tabs)/practice'
+			? '/practice'
+			: id.replace('/(app)', '').replace('[level]', params?.level ?? '[level]')
 }));
 
 const hoisted = vi.hoisted(() => ({ load: vi.fn(), invoke: vi.fn() }));
@@ -601,6 +604,46 @@ describe('practice skill entry', () => {
 		expect(root.querySelector('[data-part=mock-list]')).toBeNull();
 		expect(root.querySelector('[data-part=modes]')).toBeNull();
 		expect(notes(root).map((n) => n.textContent)).toEqual(['Mở khi bạn qua bài cuối của HSK 1.']);
+	});
+
+	it('Given_Hsk1Open_Then_StartHrefModeExam', async () => {
+		current = hsk1Open();
+		hoisted.load.mockResolvedValue(ledger);
+		const root = await mountThi(1);
+		const start = root.querySelector('a[data-part=start]');
+		expect(text(start)).toBe('Bắt đầu');
+		expect(start?.getAttribute('href')).toBe('/practice/mock/1?mode=exam');
+		expect([...root.querySelectorAll('a')].map(text)).not.toContain('Về Luyện tập');
+	});
+
+	it('Given_TapLuyen_Then_HrefModePractice', async () => {
+		current = hsk1Open();
+		hoisted.load.mockResolvedValue(ledger);
+		const root = await mountThi(1);
+		root.querySelector<HTMLButtonElement>('button.mode[data-m=practice]')!.click();
+		flushSync();
+		const href = () => root.querySelector('a[data-part=start]')?.getAttribute('href');
+		expect(href()).toBe('/practice/mock/1?mode=practice');
+		root.querySelector<HTMLButtonElement>('button.mode[data-m=exam]')!.click();
+		flushSync();
+		expect(href()).toBe('/practice/mock/1?mode=exam');
+	});
+
+	it('Given_Hsk1Locked_Then_VeLuyenTap', async () => {
+		current = atLevel(1);
+		hoisted.load.mockResolvedValue(ledger);
+		const root = await mountThi(1);
+		expect(root.querySelector('a[data-part=start]')).toBeNull();
+		const back = [...root.querySelectorAll('a')].find((a) => text(a) === 'Về Luyện tập');
+		expect(back?.getAttribute('href')).toBe('/practice');
+	});
+
+	it('Given_Lv2_Then_VeLuyenTap', async () => {
+		current = atLevel(2);
+		hoisted.load.mockResolvedValue(ledger);
+		const root = await mountThi(2);
+		expect(root.querySelector('a[data-part=start]')).toBeNull();
+		expect([...root.querySelectorAll('a')].map(text)).toContain('Về Luyện tập');
 	});
 
 	it('Given_Lv2_When_K2Thi_Then_TodayNote', async () => {
