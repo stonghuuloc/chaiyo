@@ -368,6 +368,7 @@ describe('handleGrade noi', () => {
 		['Level7', () => noiPost(noiForm({ level: '7' })), 400],
 		['LevelText', () => noiPost(noiForm({ level: 'one' })), 400],
 		['PromptUnknown', () => noiPost(noiForm({ prompt: 'weekend' })), 400],
+		['Level6PromptH1', () => noiPost(noiForm({ level: '6', prompt: 'h1-family' })), 400],
 		['NoAudio', () => noiPost(noiForm({ audio: null })), 400]
 	];
 	for (const [name, req, code] of guard) {
@@ -375,7 +376,16 @@ describe('handleGrade noi', () => {
 			const { deps, take, assess, model } = noiSetup();
 			const { status, body } = await send(await req(), deps);
 			expect(status).toBe(code);
-			if (['KindDoanMultipart', 'Level0', 'Level7', 'LevelText', 'PromptUnknown'].includes(name))
+			if (
+				[
+					'KindDoanMultipart',
+					'Level0',
+					'Level7',
+					'LevelText',
+					'PromptUnknown',
+					'Level6PromptH1'
+				].includes(name)
+			)
 				expect(body).toEqual({ error: 'input' });
 			expect(take).not.toHaveBeenCalled();
 			expect(assess).not.toHaveBeenCalled();

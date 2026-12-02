@@ -42,6 +42,7 @@ async function gradeNoi(req: Request, learnerId: string, model: Model, o: Deps) 
 	const input = NoiInput.safeParse(up.values);
 	if (!input.success) return reply({ error: 'input' }, 400);
 	const prompt = NOI_PROMPTS[input.data.prompt];
+	if (input.data.level !== prompt.level) return reply({ error: 'input' }, 400);
 	const taken = await o.take(learnerId).catch(() => undefined);
 	if (taken === undefined) return reply({ error: 'grade failed' }, 502);
 	if (!taken) return reply({ error: 'limit' }, 429);
