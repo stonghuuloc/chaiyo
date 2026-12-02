@@ -1,5 +1,14 @@
 const BUNDLE = /^\/content\/(current|[0-9a-f]{64}\/[^/]+)\.json$/;
 
+// A 404 for an old build's asset (the deploy dropped it) falls back to any cache that still holds it.
+export async function orCached(
+	res: Response,
+	request: Request,
+	match: (r: Request) => Promise<Response | undefined>
+): Promise<Response> {
+	return res.ok ? res : ((await match(request)) ?? res);
+}
+
 export async function networkFirst(
 	request: Request,
 	cache: Pick<Cache, 'put' | 'match'>,

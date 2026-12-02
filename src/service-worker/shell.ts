@@ -14,12 +14,7 @@ export async function cachedPage(
 	return (await cache.match(request)) ?? (await cache.match(shell));
 }
 
-const SHELL_PREFIX = 'shell-';
-
-// Open older windows still fetch their own build's files: keep the shell cache created just before the current one.
+// Open windows still run the build that was active before this one: keep its shell cache.
 export function staleCaches(keys: string[], current: string, keep: string[]): string[] {
-	const shells = keys.filter((k) => k.startsWith(SHELL_PREFIX));
-	const i = shells.indexOf(current);
-	const previous = i > 0 ? shells[i - 1] : undefined;
-	return keys.filter((k) => k !== current && k !== previous && !keep.includes(k));
+	return keys.filter((k) => k !== current && !keep.includes(k));
 }

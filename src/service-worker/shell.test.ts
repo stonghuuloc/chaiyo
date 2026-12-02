@@ -78,25 +78,25 @@ describe('cachedPage', () => {
 });
 
 describe('staleCaches', () => {
-	it('Given_ThreeShells_When_StaleCaches_Then_OnlyOldestAndForeignDropped', () => {
+	it('Given_ActiveAndPreviousKept_When_StaleCaches_Then_OnlyOthersDropped', () => {
 		// Arrange
-		const keys = ['shell-1', 'shell-2', 'audio', 'shell-3', 'other'];
+		const keys = ['shell-1', 'shell-2', 'audio', 'shell-3', 'sw-meta', 'other'];
 
 		// Act
-		const stale = staleCaches(keys, 'shell-3', ['audio']);
+		const stale = staleCaches(keys, 'shell-3', ['audio', 'sw-meta', 'shell-2']);
 
 		// Assert
 		expect(stale).toEqual(['shell-1', 'other']);
 	});
 
-	it('Given_FirstInstall_When_StaleCaches_Then_NothingDropped', () => {
-		// Arrange
-		const keys = ['shell-9'];
+	it('Given_WaitingWorkerNeverActive_When_StaleCaches_Then_ActiveVersionKept', () => {
+		// Arrange: shell-3 never served a window; shell-2 is the marker's active version.
+		const keys = ['shell-2', 'shell-3'];
 
 		// Act
-		const stale = staleCaches(keys, 'shell-9', []);
+		const stale = staleCaches(keys, 'shell-4', ['shell-2']);
 
 		// Assert
-		expect(stale).toEqual([]);
+		expect(stale).toEqual(['shell-3']);
 	});
 });

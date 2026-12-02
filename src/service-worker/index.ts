@@ -3,7 +3,7 @@
 import { self } from '$app/service-worker';
 import { immutable, assets, prerendered } from '$app/manifest';
 import { version } from '$app/env';
-import { networkFirst } from './network';
+import { networkFirst, orCached } from './network';
 import { APP_SHELL, appShell, cachedPage, staleCaches } from './shell';
 import { AUDIO_CACHE, audioMessage, isAudio, serveAudio } from './audio';
 import { AUDIO_BASE, SYLLABLE_BASE } from '../lib/audio/base';
@@ -11,6 +11,8 @@ import { clickTarget, notificationFrom } from './push';
 import { isSkipWaiting } from './update';
 
 const CACHE = `shell-${version}`;
+const META = 'sw-meta';
+const ACTIVE = 'active';
 const SHELL = appShell(
 	[...immutable, ...assets, ...prerendered].map(
 		(f) => new URL(f.path, self.registration.scope).pathname
@@ -21,13 +23,18 @@ self.addEventListener('install', (event) => {
 	event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll([...SHELL, APP_SHELL])));
 });
 
+// The cache of the worker that was active until now stays: waiting workers may never have served a window.
 self.addEventListener('activate', (event) => {
 	event.waitUntil(
-		caches
-			.keys()
-			.then((keys) =>
-				Promise.all(staleCaches(keys, CACHE, [AUDIO_CACHE]).map((k) => caches.delete(k)))
-			)
+		(async () => {
+			const meta = await caches.open(META);
+			const previous = await (await meta.match(ACTIVE))?.text();
+			await meta.put(ACTIVE, new Response(CACHE));
+			const keys = await caches.keys();
+			await Promise.all(
+				staleCaches(keys, CACHE, [AUDIO_CACHE, META, previous ?? '']).map((k) => caches.delete(k))
+			);
+		})()
 	);
 });
 
@@ -60,7 +67,8 @@ self.addEventListener('fetch', (event) => {
 				const hit = await cache.match(url.pathname);
 				if (hit) return hit;
 			}
-			return networkFirst(event.request, cache, fetch, (p) => event.waitUntil(p));
+			const res = await networkFirst(event.request, cache, fetch, (p) => event.waitUntil(p));
+			return orCached(res, event.request, (r) => caches.match(r));
 		})()
 	);
 });
