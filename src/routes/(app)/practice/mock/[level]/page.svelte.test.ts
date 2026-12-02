@@ -1,4 +1,7 @@
 import { flushSync, mount, tick, unmount } from 'svelte';
+import { CURRICULUM } from '#lib/curriculum/index.js';
+import type { Ledger } from '#lib/ledger/index.js';
+import { initialState } from '#lib/study/index.js';
 import { h1Mock } from '#lib/mock/fixtures/h1-mock.js';
 import { MOCK_RESULT } from '#lib/mock/handoff.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -11,7 +14,15 @@ const hoisted = vi.hoisted(() => ({
 	player: { play: vi.fn(async () => true), pause: vi.fn() },
 	loaded: true,
 	loadError: false,
-	ledger: vi.fn()
+	ledger: vi.fn(),
+	lookup: vi.fn(async (sentenceId: string, i: number) => ({
+		hanzi: '我',
+		pinyin: 'wǒ',
+		hanviet: 'ngã',
+		meaning: 'tôi',
+		sentenceId,
+		start: i
+	}))
 }));
 vi.mock('#lib/audio/index.js', () => ({
 	get player() {
@@ -20,10 +31,28 @@ vi.mock('#lib/audio/index.js', () => ({
 	}
 }));
 vi.mock('#lib/learner/index.js', () => ({ learnerLedger: hoisted.ledger }));
+vi.mock('#lib/catalog/app.js', () => ({
+	catalog: {
+		lookup: hoisted.lookup,
+		thin: async () => null,
+		find: async () => ({ word: null, char: null })
+	}
+}));
 
 const { default: Page } = await import('./+page.svelte');
 
 const mock = h1Mock();
+const session = { user: { id: 'u1' } };
+const fakeLedger = (): Ledger => {
+	const state = initialState({ curriculum: CURRICULUM, tz: 'Asia/Ho_Chi_Minh' });
+	return {
+		record: vi.fn(async () => []),
+		state: () => state,
+		subscribe: () => () => {},
+		sync: vi.fn(async () => {}),
+		pending: () => 0
+	} as unknown as Ledger;
+};
 let target: HTMLDivElement | undefined;
 let app: ReturnType<typeof mount> | undefined;
 
@@ -37,12 +66,20 @@ const settle = async () => {
 	flushSync();
 };
 
-const mountPage = async (mode: 'exam' | 'practice' = 'exam') => {
+const mountPage = async (mode: 'exam' | 'practice' = 'exam', opts: { signedIn?: boolean } = {}) => {
 	target = document.createElement('div');
 	document.body.append(target);
 	app = mount(Page, {
 		target,
-		props: { data: { level: 1, mode, contentSha: 'sha1', mock } } as never
+		props: {
+			data: {
+				level: 1,
+				mode,
+				contentSha: 'sha1',
+				mock,
+				...(opts.signedIn ? { session } : {})
+			}
+		} as never
 	});
 	await settle();
 	await vi.dynamicImportSettled();
@@ -65,7 +102,16 @@ const mountPage = async (mode: 'exam' | 'practice' = 'exam') => {
 		press();
 		if (mode === 'practice') press();
 	};
-	return { root, q, cta, press, choose, answer };
+	const tap = (el: Element) => {
+		el.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+		flushSync();
+	};
+	const tapped = async (el: Element) => {
+		tap(el);
+		await vi.dynamicImportSettled();
+		await settle();
+	};
+	return { root, q, cta, press, choose, answer, tap, tapped };
 };
 
 const seconds = (s: number) => {
@@ -87,7 +133,9 @@ beforeEach(() => {
 	sessionStorage.clear();
 	hoisted.player.play.mockClear();
 	hoisted.player.pause.mockClear();
-	hoisted.ledger.mockClear();
+	hoisted.ledger.mockReset();
+	hoisted.ledger.mockResolvedValue(fakeLedger());
+	hoisted.lookup.mockClear();
 });
 
 afterEach(() => {
@@ -415,5 +463,57 @@ describe('mock runner page', () => {
 		unmount(app!);
 		app = undefined;
 		expect(hoisted.player.pause).toHaveBeenCalled();
+	});
+
+	const docItem = async (mode: 'exam' | 'practice', opts: { signedIn?: boolean } = {}) => {
+		const view = await mountPage(mode, opts);
+		view.press();
+		for (let i = 0; i < 20; i++) view.answer();
+		view.press();
+		return view;
+	};
+
+	it('Given_ExamItem21_Then_NoDataI_When_Tap_Then_NoDialog_LookupNotCalled', async () => {
+		const { q, root, tapped } = await docItem('exam');
+		const prompt = q('[data-part=prompt]')!;
+		expect(text(prompt)).toBe('我在看书。');
+		expect(prompt.querySelectorAll('[data-i]')).toHaveLength(0);
+		await tapped(prompt);
+		expect(root.querySelector('[role=dialog]')).toBeNull();
+		expect(hoisted.lookup).not.toHaveBeenCalled();
+	});
+
+	it('Given_PracticeItem21_When_TapWo_Then_Lookup_h1mock1我在看书_0_Sheet', async () => {
+		const { q, root, tapped } = await docItem('practice', { signedIn: true });
+		const prompt = q('[data-part=prompt]')!;
+		const wo = [...prompt.querySelectorAll<HTMLElement>('[data-i]')].find(
+			(el) => el.textContent === '我'
+		);
+		expect(wo).toBeTruthy();
+		await tapped(wo!);
+		expect(hoisted.lookup).toHaveBeenCalledWith('h1-mock-1:我在看书。', 0);
+		expect(root.querySelector('[role=dialog]')).not.toBeNull();
+		expect(root.querySelector('[data-part="lookup-hanzi"]')?.textContent).toBe('我');
+	});
+
+	it('Given_PracticeNoSession_When_Tap_Then_NoDialog', async () => {
+		const { q, root, tapped } = await docItem('practice');
+		const prompt = q('[data-part=prompt]')!;
+		const wo = prompt.querySelector<HTMLElement>('[data-i]');
+		expect(wo).toBeTruthy();
+		await tapped(wo!);
+		expect(root.querySelector('[role=dialog]')).toBeNull();
+	});
+
+	it('Given_ExamAnsItem_When_TapOption_Then_Picked', async () => {
+		const { q, press, answer, root } = await mountPage();
+		press();
+		for (let i = 0; i < 5; i++) answer();
+		const opts = q('[data-part=opts]')!;
+		expect(opts.getAttribute('data-kind')).toBe('text');
+		const first = root.querySelector<HTMLButtonElement>('[data-part=opts] button')!;
+		first.click();
+		flushSync();
+		expect(first.getAttribute('aria-pressed')).toBe('true');
 	});
 });
