@@ -198,5 +198,6 @@ const emptyContent = (): ImportedContent => ({
 	questions: [],
 	syllables: [],
 	mocks: [],
+	mockText: [],
 	audio: []
 });

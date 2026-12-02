@@ -1,4 +1,4 @@
-import type { ThinEntry } from '../derive';
+import type { MockText, ThinEntry } from '../derive';
 import type { AudioEntry } from './audio';
 import type {
 	Char,
@@ -45,6 +45,7 @@ export type ImportedContent = {
 	questions: ImportedQuestion[];
 	syllables: Syllables;
 	mocks: Mock[];
+	mockText: MockText[];
 	audio: AudioEntry[];
 };
 

@@ -117,6 +117,15 @@ describe('assemble on fixtures/ok', () => {
 		]);
 	});
 
+	it('Given_Mock_When_Assemble_Then_MockTextForEachMock', () => {
+		const c = built();
+		expect(c.mockText.map((t) => t.mockId)).toEqual(['m-test']);
+		const [t] = c.mockText;
+		expect(t.sentences.every((s) => s.seg.join('') === s.hanzi)).toBe(true);
+		expect(t.sentences.map((s) => s.hanzi)).toEqual(['们', '你好', '好']);
+		expect(t.thin.map((x) => x.hanzi)).toEqual(expect.arrayContaining(['你', '好']));
+	});
+
 	it('the Primer has empty gateCoverage and thin; the lesson has both', () => {
 		const c = built();
 		const primer = c.lessons.find((l) => l.id === 'h0-00')!;

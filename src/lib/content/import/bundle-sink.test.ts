@@ -50,7 +50,12 @@ describe('createBundleSink', () => {
 	it('Given_Mock_When_Write_Then_MockFileAndManifestEntry', async () => {
 		const c = await loadOk();
 		await createBundleSink(out).write(c);
-		expect(json(c.sha, 'm-test.json')).toEqual({ sha: c.sha, mock: c.mocks[0] });
+		expect(json(c.sha, 'm-test.json')).toEqual({
+			sha: c.sha,
+			mock: c.mocks[0],
+			sentences: c.mockText[0].sentences,
+			thin: c.mockText[0].thin
+		});
 		expect(json(c.sha, 'manifest.json').mocks).toEqual([
 			{
 				id: 'm-test',
@@ -59,6 +64,16 @@ describe('createBundleSink', () => {
 				bytes: statSync(join(out, c.sha, 'm-test.json')).size
 			}
 		]);
+	});
+
+	it('Given_Mock_When_Write_Then_FileHasSentencesAndThin', async () => {
+		const c = await loadOk();
+		await createBundleSink(out).write(c);
+		const body = json(c.sha, 'm-test.json');
+		expect(body.sentences).toEqual(c.mockText[0].sentences);
+		expect(body.thin.map((t: { hanzi: string }) => t.hanzi)).toEqual(
+			expect.arrayContaining(['你', '好'])
+		);
 	});
 
 	it('the h1-01 bundle holds the lesson, its words, chars, sentences and questions', async () => {
