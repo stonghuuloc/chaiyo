@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
-import { anthropicFromEnv } from '#lib/grade/anthropic.js';
 import { handleGrade } from '#lib/grade/handler.js';
+import { opencodeFromEnv } from '#lib/grade/opencode.js';
 import { assess } from '#lib/speech/azure.js';
 
 const client = createClient(
@@ -8,7 +8,7 @@ const client = createClient(
 	Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
 );
 
-const model = anthropicFromEnv((k) => Deno.env.get(k));
+const model = opencodeFromEnv((k) => Deno.env.get(k));
 
 const key = Deno.env.get('AZURE_SPEECH_KEY');
 const region = Deno.env.get('AZURE_SPEECH_REGION');
