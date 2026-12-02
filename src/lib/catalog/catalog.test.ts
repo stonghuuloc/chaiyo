@@ -437,4 +437,26 @@ describe('mock', () => {
 		const e = await failure(createCatalog(wrong).mock('m-x'));
 		expect([e.code, e.id]).toEqual(['malformed', 'm-x']);
 	});
+
+	it('Given_MockLoaded_When_Lookup_Then_EntryStart0', async () => {
+		const catalog = createCatalog(await fixtureSource());
+		await catalog.mock('m-test');
+		const hit = await catalog.lookup('m-test:你好', 0);
+		expect(hit).toMatchObject({ hanzi: '你', sentenceId: 'm-test:你好', start: 0 });
+		expect(hit.contentSha).toMatch(/^[0-9a-f]{64}$/);
+	});
+
+	it('Given_NoMockLoaded_When_Lookup_Then_NotFound', async () => {
+		const e = await failure(createCatalog(await fixtureSource()).lookup('m-test:你好', 0));
+		expect(e.code).toBe('not-found');
+	});
+
+	it('Given_LessonSentence_When_Lookup_Then_Unchanged', async () => {
+		const catalog = createCatalog(await fixtureSource());
+		await catalog.lesson('h1-01');
+		await catalog.mock('m-test');
+		const hit = await catalog.lookup('s-h1-01-01', 0);
+		expect(hit).toMatchObject({ sentenceId: 's-h1-01-01', start: 0 });
+		expect(hit.hanzi).toBeTruthy();
+	});
 });
