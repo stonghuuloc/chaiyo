@@ -22,8 +22,10 @@ const hoisted = vi.hoisted(() => ({
 		meaning: 'tôi',
 		sentenceId,
 		start: i
-	}))
+	})),
+	beforeNavigate: vi.fn()
 }));
+vi.mock('$app/navigation', () => ({ beforeNavigate: hoisted.beforeNavigate }));
 vi.mock('#lib/audio/index.js', () => ({
 	get player() {
 		if (hoisted.loadError) throw new Error('audio load failed');
@@ -87,7 +89,10 @@ const mountPage = async (mode: 'exam' | 'practice' = 'exam', opts: { signedIn?: 
 	const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s);
 	const cta = () =>
 		[...root.querySelectorAll<HTMLButtonElement>('button')].find(
-			(b) => !b.closest('[data-part=opts]') && !b.closest('[data-part=listen]')
+			(b) =>
+				!b.closest('[data-part=opts]') &&
+				!b.closest('[data-part=listen]') &&
+				!b.closest('[data-part=exit]')
 		)!;
 	const press = () => {
 		cta().click();
@@ -136,6 +141,7 @@ beforeEach(() => {
 	hoisted.ledger.mockReset();
 	hoisted.ledger.mockResolvedValue(fakeLedger());
 	hoisted.lookup.mockClear();
+	hoisted.beforeNavigate.mockClear();
 });
 
 afterEach(() => {
@@ -449,11 +455,179 @@ describe('mock runner page', () => {
 		expect(text(q('[data-part=done] h2'))).toBe('Đã nộp bài');
 	});
 
-	it('Given_Exit_Then_HrefK2', async () => {
+	const dialog = () => document.querySelector('[role=dialog]');
+	const keep = () => [...dialog()!.querySelectorAll('button')].find((b) => text(b) === 'Làm tiếp')!;
+	const leave = () => [...dialog()!.querySelectorAll('a')].find((a) => text(a) === 'Bỏ bài thi')!;
+	const escape = () => {
+		window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+		flushSync();
+	};
+	const nav = () => hoisted.beforeNavigate.mock.calls.at(-1)?.[0];
+	const goBack = () => {
+		const cancel = vi.fn();
+		nav()({ type: 'goto', cancel });
+		flushSync();
+		return cancel;
+	};
+	const clickLink = (el: Element) => {
+		document.addEventListener('click', (e) => e.preventDefault(), { once: true });
+		el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+		flushSync();
+	};
+
+	it('Given_ExamIntro_When_X_Then_SheetCopy', async () => {
 		const { q } = await mountPage();
-		const exit = q('a[data-part=exit]')!;
-		expect(exit.getAttribute('href')).toBe('/practice/skill?k=thi&lv=1');
-		expect(exit.getAttribute('aria-label')).toBe('Thoát bài thi');
+		const button = q('[data-part=exit]')!;
+		expect(button.tagName).toBe('BUTTON');
+		expect(button.getAttribute('aria-label')).toBe('Thoát bài thi');
+		(button as HTMLButtonElement).click();
+		flushSync();
+		expect(text(dialog()!.querySelector('h2'))).toBe('Bỏ bài thi?');
+		expect(text(dialog()!.querySelector('[data-part=exit-body]'))).toBe(
+			'Bài làm sẽ không được lưu.'
+		);
+		expect(text(keep())).toBe('Làm tiếp');
+		expect(text(leave())).toBe('Bỏ bài thi');
+	});
+
+	it('Given_ExamItem8_7Picks_When_Keep_Then_Item8_7Picks_PlaysSame', async () => {
+		const { q, press, answer } = await mountPage();
+		press();
+		for (let i = 0; i < 7; i++) answer();
+		seconds(40);
+		const play = q<HTMLButtonElement>('[data-part=listen] button')!;
+		play.click();
+		flushSync();
+		play.click();
+		flushSync();
+		const plays = text(q('[data-part=plays]'));
+		q<HTMLElement>('[data-part=exit]')!.click();
+		flushSync();
+		keep().click();
+		flushSync();
+		expect(text(q('p[data-part=ask]'))).toBe('Nghe · phần 2 · câu 8/40');
+		expect(text(q('[data-part=count]'))).toBe('11:20');
+		const on = [...q('[data-seg]')!.querySelectorAll('i')].filter((i) => i.dataset.on === 'true');
+		expect(on).toHaveLength(7);
+		expect(text(q('[data-part=plays]'))).toBe(plays);
+	});
+
+	it('Given_SheetOpen5s_Then_Clock_Minus5', async () => {
+		const { q, press } = await mountPage();
+		press();
+		seconds(40);
+		q<HTMLElement>('[data-part=exit]')!.click();
+		flushSync();
+		seconds(5);
+		keep().click();
+		flushSync();
+		expect(text(q('[data-part=count]'))).toBe('11:15');
+	});
+
+	it('Given_SheetOpen_When_Escape_Then_Closed', async () => {
+		const { q } = await mountPage();
+		q<HTMLElement>('[data-part=exit]')!.click();
+		flushSync();
+		expect(dialog()).not.toBeNull();
+		escape();
+		await settle();
+		expect(dialog()).toBeNull();
+	});
+
+	it('Given_SheetOpen_Then_LeaveHrefK2', async () => {
+		const { q } = await mountPage();
+		q<HTMLElement>('[data-part=exit]')!.click();
+		flushSync();
+		expect(leave().getAttribute('href')).toBe('/practice/skill?k=thi&lv=1');
+	});
+
+	it('Given_Leave_When_Unmount_Then_NoHandoff_NoRecord_PauseCalled_NoTick', async () => {
+		const { q } = await mountPage();
+		q<HTMLElement>('[data-part=exit]')!.click();
+		flushSync();
+		clickLink(leave());
+		unmount(app!);
+		app = undefined;
+		expect(sessionStorage.getItem(MOCK_RESULT)).toBeNull();
+		expect(hoisted.ledger.mock.calls).toHaveLength(0);
+		expect(hoisted.player.pause).toHaveBeenCalled();
+		seconds(5);
+		expect(sessionStorage.getItem(MOCK_RESULT)).toBeNull();
+	});
+
+	it('Given_DocTimeoutWithSheetOpen_Then_Done_NoDialog', async () => {
+		const { q, press } = await mountPage();
+		press();
+		seconds(720);
+		press();
+		seconds(40);
+		q<HTMLElement>('[data-part=exit]')!.click();
+		flushSync();
+		expect(dialog()).not.toBeNull();
+		seconds(1200);
+		expect(text(q('[data-part=done] h2'))).toBe('Đã nộp bài');
+		await settle();
+		expect(dialog()).toBeNull();
+	});
+
+	it('Given_Practice_When_X_Then_LinkNoSheet', async () => {
+		const { q } = await mountPage('practice');
+		const link = q('[data-part=exit]')!;
+		expect(link.tagName).toBe('A');
+		expect(link.getAttribute('href')).toBe('/practice/skill?k=thi&lv=1');
+		clickLink(link);
+		expect(dialog()).toBeNull();
+	});
+
+	it('Given_Done_Then_ExitIsLink', async () => {
+		const { q, press, answer } = await mountPage();
+		press();
+		for (let i = 0; i < 20; i++) answer();
+		press();
+		for (let i = 0; i < 20; i++) answer();
+		expect(q('[data-part=exit]')!.tagName).toBe('A');
+	});
+
+	it('Given_ExamPopstate_Then_Cancelled_SheetOpen_SameItem', async () => {
+		const { q, press } = await mountPage();
+		press();
+		const cancel = goBack();
+		expect(cancel).toHaveBeenCalled();
+		expect(dialog()).not.toBeNull();
+		expect(text(q('p[data-part=ask]'))).toBe('Nghe · phần 1 · câu 1/40');
+	});
+
+	it('Given_LeaveClicked_When_Navigate_Then_NotCancelled', async () => {
+		const { q } = await mountPage();
+		q<HTMLElement>('[data-part=exit]')!.click();
+		flushSync();
+		clickLink(leave());
+		const cancel = goBack();
+		expect(cancel).not.toHaveBeenCalled();
+	});
+
+	it('Given_PracticePopstate_Then_NotCancelled', async () => {
+		const { press } = await mountPage('practice');
+		press();
+		const cancel = goBack();
+		expect(cancel).not.toHaveBeenCalled();
+	});
+
+	it('Given_ExamLeaveType_Then_NotCancelled', async () => {
+		await mountPage();
+		const cancel = vi.fn();
+		nav()({ type: 'leave', cancel });
+		expect(cancel).not.toHaveBeenCalled();
+	});
+
+	it('Given_ExamDocTimeout_Then_ResultNavigationNotCancelled', async () => {
+		const { press } = await mountPage();
+		press();
+		seconds(720);
+		press();
+		seconds(1200);
+		const cancel = goBack();
+		expect(cancel).not.toHaveBeenCalled();
 	});
 
 	it('Given_Unmount_Then_PausesClip', async () => {

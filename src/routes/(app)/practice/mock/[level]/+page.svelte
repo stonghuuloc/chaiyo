@@ -1,11 +1,13 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import { beforeNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import type { Cta } from '#lib/lesson/types.js';
 	import type { Ledger } from '#lib/ledger/index.js';
 	import { learnerLedger } from '#lib/learner/index.js';
 	import { writeMockResult } from '#lib/mock/handoff.js';
 	import MockLookup from '#lib/mock/MockLookup.svelte';
+	import Sheet from '#lib/ui/Sheet.svelte';
 	import {
 		answered,
 		canPlay,
@@ -38,6 +40,8 @@
 	let failed = $state<number | null>(null);
 	let saved = $state(false);
 	let ledger = $state<Ledger | null>(null);
+	let leaving = $state(false);
+	let discarding = false;
 
 	const total = $derived(run.items.length);
 	const exam = $derived(run.mode === 'exam');
@@ -49,6 +53,7 @@
 	const at = $derived(`${run.phase}:${run.n}`);
 	const timing = $derived(exam && run.phase === 'item' ? run.section : -1);
 	const done = $derived(run.phase === 'done');
+	const guard = $derived(run.mode === 'exam' && run.phase !== 'done');
 	const low = $derived(exam && run.phase === 'item' && run.left <= 60);
 	const count = $derived(
 		exam
@@ -83,6 +88,13 @@
 		}
 		return loading;
 	};
+
+	beforeNavigate(({ type, cancel }) => {
+		if (guard && !discarding && type !== 'leave') {
+			cancel();
+			leaving = true;
+		}
+	});
 
 	$effect(() => {
 		const session = data.mode === 'practice' ? data.session : undefined;
@@ -170,16 +182,32 @@
 	<FocusFrame step={at}>
 		{#snippet top()}
 			<div class="grid grid-cols-[44px_1fr_auto] items-center gap-3">
-				<!-- eslint-disable svelte/no-navigation-without-resolve -- resolve()d path plus a query -->
-				<a
-					href={exit}
-					data-part="exit"
-					class="grid size-11 place-items-center rounded-full"
-					aria-label={m.chy56s2_exit()}
-				>
-					<svg class="size-[22px] fill-current" aria-hidden="true"><use href="#i-regular-x" /></svg>
-				</a>
-				<!-- eslint-enable svelte/no-navigation-without-resolve -->
+				{#if guard}
+					<button
+						type="button"
+						data-part="exit"
+						class="grid size-11 place-items-center rounded-full"
+						aria-label={m.chy56s2_exit()}
+						onclick={() => (leaving = true)}
+					>
+						<svg class="size-[22px] fill-current" aria-hidden="true"
+							><use href="#i-regular-x" /></svg
+						>
+					</button>
+				{:else}
+					<!-- eslint-disable svelte/no-navigation-without-resolve -- resolve()d path plus a query -->
+					<a
+						href={exit}
+						data-part="exit"
+						class="grid size-11 place-items-center rounded-full"
+						aria-label={m.chy56s2_exit()}
+					>
+						<svg class="size-[22px] fill-current" aria-hidden="true"
+							><use href="#i-regular-x" /></svg
+						>
+					</a>
+					<!-- eslint-enable svelte/no-navigation-without-resolve -->
+				{/if}
 				<div
 					data-seg
 					aria-hidden="true"
@@ -281,4 +309,14 @@
 			{/if}
 		{/snippet}
 	</FocusFrame>
+
+	<Sheet open={leaving && guard} title={m.chy56s3_leave_title()} onclose={() => (leaving = false)}>
+		<p data-part="exit-body" class="mt-2 text-graphite">{m.chy56s3_leave_body()}</p>
+		<div class="mt-5 grid gap-3">
+			<Button onclick={() => (leaving = false)}>{m.chy56s3_leave_keep()}</Button>
+			<Button variant="outline" href={exit} onclick={() => (discarding = true)}>
+				{m.chy56s3_leave_go()}
+			</Button>
+		</div>
+	</Sheet>
 </MockLookup>
