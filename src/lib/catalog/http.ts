@@ -53,7 +53,9 @@ const isBundle = (value: unknown): value is Bundle => {
 const isMockBundle = (value: unknown): value is MockBundle =>
 	typeof field(value, 'sha') === 'string' &&
 	typeof field(field(value, 'mock'), 'id') === 'string' &&
-	Array.isArray(field(field(value, 'mock'), 'sections'));
+	Array.isArray(field(field(value, 'mock'), 'sections')) &&
+	Array.isArray(field(value, 'sentences')) &&
+	Array.isArray(field(value, 'thin'));
 
 /**
  * The CatalogSource served from `/content/<sha>/<id>.json` with `current.json`

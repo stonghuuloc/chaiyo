@@ -11,6 +11,7 @@ const make = (sha: string): ImportedContent => ({
 	questions: [],
 	syllables: [],
 	mocks: [],
+	mockText: [],
 	audio: []
 });
 

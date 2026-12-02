@@ -258,4 +258,18 @@ describe('httpSource mock', () => {
 		const e = await rejection((await load()).mock('h9-mock-1'));
 		expect([e.code, e.id]).toEqual(['not-found', 'h9-mock-1']);
 	});
+
+	it('Given_MockJsonNoThin_When_Mock_Then_Malformed', async () => {
+		const { sha } = await fakeFetch();
+		const catalog = await load({
+			[`/content/${sha}/m-test.json`]: () =>
+				Response.json({
+					sha,
+					mock: { id: 'm-test', sections: [] },
+					sentences: []
+				})
+		});
+		const e = await rejection(catalog.mock('m-test'));
+		expect([e.code, e.id]).toEqual(['malformed', 'm-test']);
+	});
 });

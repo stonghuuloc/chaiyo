@@ -40,7 +40,8 @@ const empty: Input = {
 	grammar: [],
 	questions: [],
 	syllables: [],
-	mocks: []
+	mocks: [],
+	mockText: []
 };
 
 const primer = (cards: { syllables: unknown[]; pairs?: unknown[] }[]) =>

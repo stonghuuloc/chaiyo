@@ -1,9 +1,27 @@
 import { flushSync, mount, unmount } from 'svelte';
 import type { Cta, Mode } from '#lib/lesson/types.js';
+import type { LookupHit } from '#lib/catalog/index.js';
 import { h1Mock } from '#lib/mock/fixtures/h1-mock.js';
 import { createRun, picUrl, type RunItem } from '#lib/mock/run.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import MockQuestion from './MockQuestion.svelte';
+import WithLookup from '../../../../../test/WithLookup.svelte';
+
+const hoisted = vi.hoisted(() => ({
+	lookup: vi.fn(async (sentenceId: string, i: number) => ({
+		hanzi: '我',
+		pinyin: 'wǒ',
+		hanviet: 'ngã',
+		meaning: 'tôi',
+		sentenceId,
+		start: i
+	}))
+}));
+
+vi.mock('#lib/catalog/app.js', () => ({ catalog: { lookup: hoisted.lookup } }));
+
+const open = vi.fn();
+const ctx = { open, hit: () => null as LookupHit | null };
 
 const items = createRun(h1Mock(), 'exam').items;
 
@@ -16,6 +34,7 @@ const mountQuestion = (
 		mode?: Mode;
 		last?: boolean;
 		playsLeft?: number | null;
+		lookupCtx?: typeof ctx;
 	} = {}
 ) => {
 	const picks: string[] = [];
@@ -23,37 +42,52 @@ const mountQuestion = (
 	let cta: Cta | undefined;
 	target = document.createElement('div');
 	document.body.append(target);
-	app = mount(MockQuestion, {
-		target,
-		props: {
-			entry: props.entry ?? items[0],
-			ask: 'Nghe · phần 1 · câu 1/40',
-			mode: props.mode ?? 'test',
-			last: props.last ?? false,
-			playsLeft: props.playsLeft === undefined ? 2 : props.playsLeft,
-			onplay,
-			cta: (c: Cta) => (cta = c),
-			next: (p: string) => picks.push(p)
-		}
-	});
+	const questionProps = {
+		entry: props.entry ?? items[0],
+		mockId: 'h1-mock-1',
+		ask: 'Nghe · phần 1 · câu 1/40',
+		mode: props.mode ?? 'test',
+		last: props.last ?? false,
+		playsLeft: props.playsLeft === undefined ? 2 : props.playsLeft,
+		onplay,
+		cta: (c: Cta) => (cta = c),
+		next: (p: string) => picks.push(p)
+	};
+	app = props.lookupCtx
+		? mount(WithLookup, {
+				target,
+				props: { ctx: props.lookupCtx, view: MockQuestion, props: questionProps }
+			})
+		: mount(MockQuestion, { target, props: questionProps });
 	flushSync();
 	const root = target;
+	const tap = (el: Element) =>
+		el.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+	const check = () => {
+		cta?.onclick();
+		flushSync();
+	};
 	return {
 		root,
 		options: () => [...root.querySelectorAll<HTMLButtonElement>('[data-part=opts] button')],
 		cta: () => cta!,
 		picks,
-		onplay
+		onplay,
+		tap,
+		check
 	};
 };
 
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim();
+const flush = () => new Promise((r) => setTimeout(r, 0));
 
 afterEach(() => {
 	if (app) unmount(app);
 	target?.remove();
 	target = undefined;
 	app = undefined;
+	hoisted.lookup.mockClear();
+	open.mockClear();
 });
 
 describe('MockQuestion', () => {
@@ -174,5 +208,93 @@ describe('MockQuestion', () => {
 		const { root } = mountQuestion({ entry: items[25], playsLeft: null });
 		expect(text(root.querySelector('[data-part=prompt]'))).toBe('你好吗？');
 		expect(root.querySelector('[data-part=q]')).toBeNull();
+	});
+
+	it('Given_NoContext_Then_NoDataI', () => {
+		const { root } = mountQuestion({ entry: items[25], playsLeft: null });
+		expect(root.querySelectorAll('[data-i]')).toHaveLength(0);
+		expect(root.querySelector('[data-part=prompt]')!.textContent).toBe('你好吗？');
+	});
+
+	it('Given_PracticeUngraded_When_TapOptionHanzi_Then_Picked_NoOpen', () => {
+		const { options, tap, root } = mountQuestion({
+			entry: items[25],
+			mode: 'feedback',
+			playsLeft: null,
+			lookupCtx: ctx
+		});
+		expect(root.querySelectorAll('[data-part=opts] [data-i]')).toHaveLength(0);
+		tap(options()[0]);
+		flushSync();
+		expect(options()[0].getAttribute('aria-pressed')).toBe('true');
+		expect(hoisted.lookup).not.toHaveBeenCalled();
+		expect(open).not.toHaveBeenCalled();
+	});
+
+	it('Given_PracticeGraded_When_TapOptionHanzi_Then_Open_MarksSame', async () => {
+		const { options, tap, check, root } = mountQuestion({
+			entry: items[25],
+			mode: 'feedback',
+			playsLeft: null,
+			lookupCtx: ctx
+		});
+		options()[0].click();
+		check();
+		const marks = options().map((b) => b.getAttribute('data-mark'));
+		const pressed = options().map((b) => b.getAttribute('aria-pressed'));
+		const hanzi = root.querySelector('[data-part=opts] [data-i]')!;
+		tap(hanzi);
+		await flush();
+		expect(hoisted.lookup).toHaveBeenCalledWith('h1-mock-1:我很好，谢谢。', 0);
+		expect(open).toHaveBeenCalledTimes(1);
+		expect(options().map((b) => b.getAttribute('data-mark'))).toEqual(marks);
+		expect(options().map((b) => b.getAttribute('aria-pressed'))).toEqual(pressed);
+	});
+
+	it('Given_PracticeGraded_When_TapOption_Then_PickSame', () => {
+		const { options, tap, check } = mountQuestion({
+			entry: items[25],
+			mode: 'feedback',
+			playsLeft: null,
+			lookupCtx: ctx
+		});
+		options()[1].click();
+		flushSync();
+		check();
+		const pressed = options().map((b) => b.getAttribute('aria-pressed'));
+		tap(options()[2].querySelector('[data-part=letter]')!);
+		flushSync();
+		expect(options().map((b) => b.getAttribute('aria-pressed'))).toEqual(pressed);
+		expect(open).not.toHaveBeenCalled();
+	});
+
+	it('Given_Prompt_Then_DataI_SentenceId_h1mock1', async () => {
+		const { tap, root } = mountQuestion({
+			entry: items[25],
+			playsLeft: null,
+			lookupCtx: ctx
+		});
+		const prompt = root.querySelector('[data-part=prompt]')!;
+		expect(prompt.querySelectorAll('[data-i]').length).toBeGreaterThan(0);
+		tap(prompt.querySelector('[data-i]')!);
+		await flush();
+		expect(hoisted.lookup).toHaveBeenCalledWith('h1-mock-1:你好吗？', 0);
+		expect(open).toHaveBeenCalledTimes(1);
+	});
+
+	it('Given_Why_Then_DataI', () => {
+		const { options, check, root } = mountQuestion({
+			entry: items[8],
+			mode: 'feedback',
+			playsLeft: null,
+			lookupCtx: ctx
+		});
+		options()[1].click();
+		check();
+		const why = items[8].item.why;
+		const verdict = root.querySelector('[data-part=verdict]')!;
+		expect(verdict.querySelectorAll('[data-i]').length).toBeGreaterThan(0);
+		const span = [...verdict.querySelectorAll('[data-i]')].find((el) => el.textContent === why[0]);
+		expect(span).toBeTruthy();
 	});
 });

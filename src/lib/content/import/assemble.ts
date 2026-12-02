@@ -5,6 +5,7 @@ import {
 	deriveSeg,
 	gateCoverage,
 	lessonWordEntries,
+	mockText,
 	resolveSpoken,
 	thinEntries,
 	type ThinEntry
@@ -139,7 +140,8 @@ export function assemble(
 		grammar: set.grammar.map((g) => g.value).sort(byKey((g) => g.id)),
 		questions: questions.sort(byKey((q) => q.id + '\0' + q.lessonId)),
 		syllables: [...set.syllables].sort(byKey((s) => s.syllable)),
-		mocks
+		mocks,
+		mockText: mocks.map((m) => mockText(m, dictionary)).sort(byKey((t) => t.mockId))
 	};
 	return { content: { ...content, audio: audioManifest(content) } };
 }

@@ -15,6 +15,7 @@ export async function fixtureSource(): Promise<CatalogSource> {
 	if (!content) throw new Error('fixture import wrote no content');
 	const bundles = new Map(content.lessons.map((l) => [l.id, buildBundle(content, l.id)]));
 	const mocks = new Map(content.mocks.map((m) => [m.id, m]));
+	const texts = new Map(content.mockText.map((t) => [t.mockId, t]));
 	return {
 		current: async () => content.sha,
 		bundle: async (sha, id) => {
@@ -27,7 +28,8 @@ export async function fixtureSource(): Promise<CatalogSource> {
 			if (sha !== content.sha) throw new CatalogError('malformed', id);
 			const mock = mocks.get(id);
 			if (!mock) throw new CatalogError('not-found', id);
-			return { sha, mock };
+			const text = texts.get(id);
+			return { sha, mock, sentences: text?.sentences ?? [], thin: text?.thin ?? [] };
 		}
 	};
 }

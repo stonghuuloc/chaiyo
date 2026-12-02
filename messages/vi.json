@@ -866,5 +866,11 @@
 	"chy56s2_play_failed": "Chưa phát được âm thanh. Kiểm tra mạng rồi thử lại, hoặc cứ chọn đáp án.",
 	"chy56s2_save_failed_title": "Chưa lưu được bài làm",
 	"chy56s2_save_failed_body": "Bài làm vẫn còn ở đây. Hãy kiểm tra bộ nhớ trình duyệt rồi thử lại; đừng đóng trang.",
-	"chy56s2_save_retry": "Thử lưu lại"
+	"chy56s2_save_retry": "Thử lưu lại",
+	"chy56s3_explain_pic": "tranh {letter}.",
+	"chy56s3_explain_text": "{letter}.",
+	"chy56s3_leave_title": "Bỏ bài thi?",
+	"chy56s3_leave_body": "Bài làm sẽ không được lưu.",
+	"chy56s3_leave_keep": "Làm tiếp",
+	"chy56s3_leave_go": "Bỏ bài thi"
 }

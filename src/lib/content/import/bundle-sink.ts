@@ -39,8 +39,15 @@ export function createBundleSink(outDir: string, fs: Fs = nodeFs): Sink {
 					fs.writeFileSync(join(tmp, file), body);
 					return { id: l.id, file, bytes: Buffer.byteLength(body) };
 				});
+				const texts = new Map(content.mockText.map((t) => [t.mockId, t]));
 				const mocks = content.mocks.map((mock) => {
-					const body = JSON.stringify({ sha, mock } satisfies MockBundle);
+					const text = texts.get(mock.id);
+					const body = JSON.stringify({
+						sha,
+						mock,
+						sentences: text?.sentences ?? [],
+						thin: text?.thin ?? []
+					} satisfies MockBundle);
 					const file = `${mock.id}.json`;
 					fs.writeFileSync(join(tmp, file), body);
 					return { id: mock.id, level: mock.level, file, bytes: Buffer.byteLength(body) };

@@ -1,6 +1,6 @@
 import { SYLLABLE_VERSION } from '../../audio/version';
 import type { Char, GrammarPoint, Mock, Question } from '../schemas';
-import type { ThinEntry } from '../derive';
+import type { MockSentence, ThinEntry } from '../derive';
 import { bundleSentences } from './assemble';
 import {
 	isLessonQuestion,
@@ -27,7 +27,12 @@ export type Bundle = {
 	clips?: Record<string, string>;
 };
 
-export type MockBundle = { sha: string; mock: Mock };
+export type MockBundle = {
+	sha: string;
+	mock: Mock;
+	sentences: MockSentence[];
+	thin: ThinEntry[];
+};
 
 const chipText = (c: string | { say: string }) => (typeof c === 'string' ? c : c.say);
 
