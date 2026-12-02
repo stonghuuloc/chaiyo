@@ -10,10 +10,12 @@ vi.mock('$app/paths', () => ({
 const hoisted = vi.hoisted(() => ({
 	player: { play: vi.fn(async () => true), pause: vi.fn() },
 	loaded: true,
+	loadError: false,
 	ledger: vi.fn()
 }));
 vi.mock('#lib/audio/index.js', () => ({
 	get player() {
+		if (hoisted.loadError) throw new Error('audio load failed');
 		return hoisted.loaded ? hoisted.player : null;
 	}
 }));
@@ -81,6 +83,7 @@ beforeEach(() => {
 	vi.useFakeTimers();
 	vi.spyOn(performance, 'now').mockImplementation(() => Date.now());
 	hoisted.loaded = true;
+	hoisted.loadError = false;
 	sessionStorage.clear();
 	hoisted.player.play.mockClear();
 	hoisted.player.pause.mockClear();
@@ -97,6 +100,47 @@ afterEach(() => {
 });
 
 describe('mock runner page', () => {
+	it('times out before a late answer is recorded', async () => {
+		const { q, press, choose } = await mountPage();
+		press();
+		choose();
+		vi.setSystemTime(Date.now() + 720_000);
+		press();
+		expect(text(q('[data-part=intro] h2'))).toBe('Phần đọc');
+		press();
+		vi.setSystemTime(Date.now() + 1_200_000);
+		choose();
+		expect(text(q('[data-part=done] p'))).toBe('Bạn đã làm 0/40 câu.');
+		expect(JSON.parse(sessionStorage.getItem(MOCK_RESULT)!).picks).toEqual(Array(40).fill(null));
+	});
+
+	it('times out before starting a late play', async () => {
+		const { q, press } = await mountPage();
+		press();
+		vi.setSystemTime(Date.now() + 720_000);
+		q<HTMLButtonElement>('[data-part=listen] button')!.click();
+		await settle();
+		expect(hoisted.player.play).not.toHaveBeenCalled();
+		expect(text(q('[data-part=intro] h2'))).toBe('Phần đọc');
+	});
+
+	it('recovers from a failed audio module load without spending a play', async () => {
+		hoisted.loadError = true;
+		const { q, press } = await mountPage();
+		press();
+		q<HTMLButtonElement>('[data-part=listen] button')!.click();
+		await vi.dynamicImportSettled();
+		await settle();
+		expect(q('[data-part=play-failed]')).not.toBeNull();
+		expect(text(q('[data-part=plays]'))).toBe('Còn 2 lượt nghe');
+		hoisted.loadError = false;
+		q<HTMLButtonElement>('[data-part=listen] button')!.click();
+		await vi.dynamicImportSettled();
+		await settle();
+		expect(hoisted.player.play).toHaveBeenCalledTimes(1);
+		expect(text(q('[data-part=plays]'))).toBe('Còn 1 lượt nghe');
+	});
+
 	it('Given_Exam_Then_IntroCopy_Count1200', async () => {
 		const { q, cta } = await mountPage();
 		expect(text(q('[data-part=intro] h2'))).toBe('Phần nghe');
@@ -226,8 +270,10 @@ describe('mock runner page', () => {
 		for (let i = 0; i < 5; i++) answer();
 		const play = () => q<HTMLButtonElement>('[data-part=listen] button')!;
 		play().click();
+		await vi.dynamicImportSettled();
 		await settle();
 		play().click();
+		await vi.dynamicImportSettled();
 		await settle();
 		expect(hoisted.player.play).not.toHaveBeenCalled();
 		expect(text(q('[data-part=plays]'))).toBe('Còn 2 lượt nghe');

@@ -13,10 +13,22 @@
 		playsLeft: number | null;
 		failed?: boolean;
 		onplay: () => void;
+		canAnswer?: () => boolean;
 		cta: (c: Cta) => void;
 		next: (pick: string) => void;
 	};
-	let { entry, ask, mode, last, playsLeft, failed = false, onplay, cta, next }: Props = $props();
+	let {
+		entry,
+		ask,
+		mode,
+		last,
+		playsLeft,
+		failed = false,
+		onplay,
+		canAnswer = () => true,
+		cta,
+		next
+	}: Props = $props();
 
 	const step = $derived<Step>({
 		kind: 'choice',
@@ -55,7 +67,7 @@
 			...c,
 			hint: mode === 'test' && pick === null ? m.lesson_pick_hint() : c.hint,
 			onclick: () => {
-				if (pick === null) return;
+				if (pick === null || !canAnswer()) return;
 				if (mode === 'feedback' && phase === 'picking') phase = 'graded';
 				else next(pick);
 			}
@@ -63,7 +75,7 @@
 	});
 
 	const choose = (option: string) => {
-		if (phase === 'graded') return;
+		if (phase === 'graded' || !canAnswer()) return;
 		pick = option;
 	};
 </script>

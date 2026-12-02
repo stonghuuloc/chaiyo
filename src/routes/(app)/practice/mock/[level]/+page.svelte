@@ -30,6 +30,8 @@
 	let run = $state.raw(untrack(() => createRun(data.mock, data.mode)));
 	let current = $state<Cta | null>(null);
 	let player: Player | null = null;
+	let loading: Promise<Player | null> | null = null;
+	let live = false;
 	let failed = $state<number | null>(null);
 
 	const total = $derived(run.items.length);
@@ -64,11 +66,22 @@
 				: null
 	);
 
+	const loadPlayer = () => {
+		if (!loading) {
+			loading = import('#lib/audio/index.js')
+				.then((a) => {
+					if (live) player = a.player;
+					return player;
+				})
+				.catch(() => null)
+				.finally(() => (loading = null));
+		}
+		return loading;
+	};
+
 	$effect(() => {
-		let live = true;
-		void import('#lib/audio/index.js').then((a) => {
-			if (live) player = a.player;
-		});
+		live = true;
+		void loadPlayer();
 		return () => {
 			live = false;
 		};
@@ -103,15 +116,24 @@
 		);
 	});
 
+	const canAnswer = () => {
+		run = tick(run, performance.now());
+		return run.phase === 'item';
+	};
+
 	const playClip = async () => {
+		if (!canAnswer() || !canPlay(run) || !entry.clip) return;
 		const n = run.n;
-		if (!canPlay(run) || !entry.clip) return;
-		if (!player) return void (failed = n);
+		const clip = entry.clip;
+		const activePlayer = player ?? (await loadPlayer());
+		if (!live || !canAnswer() || run.n !== n || !canPlay(run)) return;
+		if (!activePlayer) return void (failed = n);
 		failed = null;
 		run = played(run);
-		if (await player.play(entry.clip, { slow: false })) return;
+		if (await activePlayer.play(clip, { slow: false })) return;
+		if (!live) return;
 		run = refund(run, n);
-		failed = n;
+		if (run.phase === 'item' && run.n === n) failed = n;
 	};
 	const onplay = () => void playClip();
 </script>
@@ -188,6 +210,7 @@
 				playsLeft={playsLeft(run)}
 				failed={failed === run.n}
 				{onplay}
+				{canAnswer}
 				cta={(c: Cta) => (current = c)}
 				next={(p: string) => {
 					current = null;
