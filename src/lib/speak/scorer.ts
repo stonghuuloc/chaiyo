@@ -1,6 +1,7 @@
-import type { Score, ScoredSyllable } from '../speech/align';
+import type { ScoredSyllable as ServerSyllable, SyllableTone } from '../speech/align';
 
-export type { Score, ScoredSyllable };
+export type ScoredSyllable = Omit<ServerSyllable, 'tone'> & { tone?: SyllableTone };
+export type Score = { syllables: ScoredSyllable[]; score: number };
 export type ScoreRef = { hanzi: string; pinyin: string };
 export type Scorer = { score(audio: Blob, ref: ScoreRef): Promise<Score> };
 

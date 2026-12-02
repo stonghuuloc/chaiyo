@@ -819,5 +819,8 @@
 	"chy57s2_estimate": " · {score} điểm ước tính",
 	"chy57s2_uncalibrated": "Máy chấm, chưa hiệu chỉnh",
 	"chy57s2_failed": "Chưa chấm được. Giữ nút để nói lại.",
-	"chy57s2_unheard": "Chưa nghe rõ. Giữ nút và nói to hơn."
+	"chy57s2_unheard": "Chưa nghe rõ. Giữ nút và nói to hơn.",
+	"chy57s3_tone_line": "{hanzi} {syl}: cần {expected}, nghe ra {heard}.",
+	"chy57s3_tone_n": "thanh {n}",
+	"chy57s3_tone_neutral": "thanh nhẹ"
 }
