@@ -56,6 +56,8 @@ function gateStep(q: Question, c: LessonContent): LessonStep | null {
 		}
 		case 'trueFalse': {
 			const options = [m.gate_true(), m.gate_false()];
+			const audio = q.prompt.kind === 'audio' ? promptClip(c, q.prompt.ref) : undefined;
+			if (q.prompt.kind === 'audio' && !audio) return null;
 			return {
 				kind: 'choice',
 				id: q.id,
@@ -63,7 +65,8 @@ function gateStep(q: Question, c: LessonContent): LessonStep | null {
 				title: q.statement,
 				options,
 				answer: options[q.answer ? 0 : 1],
-				script: 'text'
+				script: 'text',
+				audio
 			};
 		}
 		case 'typePinyin': {

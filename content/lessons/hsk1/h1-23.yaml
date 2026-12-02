@@ -212,7 +212,7 @@ sections:
         optionKind: hanzi
         options:
           - 别在这里吃饭
-          - 在这里别吃饭
+          - 在这里不吃饭
           - 别吃饭在这里
         answer: 0
       - id: q-h1-23-g08
@@ -598,7 +598,7 @@ gate:
       optionKind: hanzi
       options:
         - 别在这里吃饭
-        - 在这里别吃饭
+        - 在这里不吃饭
         - 别吃饭在这里
       answer: 0
     - id: q-h1-23-x16

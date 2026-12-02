@@ -643,7 +643,7 @@ gate:
       options:
         - 她去年回中国了
         - 她回去年中国了
-        - 去年她回了中国
+        - 她去年了回中国
       answer: 0
     - id: q-h1-16-x20
       type: trueFalse

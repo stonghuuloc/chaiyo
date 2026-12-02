@@ -374,7 +374,7 @@ gate:
       optionKind: vi
       options:
         - cùng nhau
-        - cùng nhau, với nhau
+        - một mình
         - máy bay
         - tàu hỏa
       answer: 0
@@ -389,7 +389,7 @@ gate:
       optionKind: hanzi
       options:
         - 一块儿
-        - 一起
+        - 一个人
         - 飞机
         - 火车
       answer: 0
