@@ -355,6 +355,26 @@ describe('mock runner page', () => {
 		expect(hoisted.ledger).not.toHaveBeenCalled();
 	});
 
+	it('Given_StorageFailure_When_Submitting_Then_RetryKeepsAnswers', async () => {
+		const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
+			throw new DOMException('Storage full', 'QuotaExceededError');
+		});
+		const { q, press, answer } = await mountPage();
+		press();
+		for (let i = 0; i < 20; i++) answer();
+		press();
+		for (let i = 0; i < 20; i++) answer();
+		expect(q('[data-part=done]')).toBeNull();
+		expect(q('[data-part=save-failed]')).not.toBeNull();
+		expect(sessionStorage.getItem(MOCK_RESULT)).toBeNull();
+		press();
+		expect(text(q('[data-part=done] h2'))).toBe('Đã nộp bài');
+		const stored = JSON.parse(sessionStorage.getItem(MOCK_RESULT)!);
+		expect(stored.picks).toHaveLength(40);
+		expect(stored.picks.every((p: string | null) => typeof p === 'string')).toBe(true);
+		expect(setItem).toHaveBeenCalledTimes(2);
+	});
+
 	it('Given_Practice_When_40Answers_Then_Done_Handoff40', async () => {
 		const { q, press, answer } = await mountPage('practice');
 		press();

@@ -33,6 +33,7 @@
 	let loading: Promise<Player | null> | null = null;
 	let live = false;
 	let failed = $state<number | null>(null);
+	let saved = $state(false);
 
 	const total = $derived(run.items.length);
 	const exam = $derived(run.mode === 'exam');
@@ -103,17 +104,23 @@
 		};
 	});
 
-	$effect(() => {
-		if (!done) return;
-		untrack(() =>
+	const saveResult = () => {
+		try {
 			writeMockResult(sessionStorage, {
 				mockId: run.mock.id,
 				level: data.level,
 				mode: run.mode,
 				contentSha: data.contentSha,
 				picks: run.picks
-			})
-		);
+			});
+			saved = true;
+		} catch {
+			saved = false;
+		}
+	};
+
+	$effect(() => {
+		if (done) untrack(saveResult);
 	});
 
 	const canAnswer = () => {
@@ -218,18 +225,27 @@
 				}}
 			/>
 		{/key}
-	{:else}
+	{:else if saved}
 		<div data-part="done" class="mt-8">
 			<h2 class="font-display text-[28px] leading-[1.2] font-semibold">{m.chy56s2_done_title()}</h2>
 			<p class="mt-2 text-graphite">
 				{m.chy56s2_done_body({ n: answered(run), total })}
 			</p>
 		</div>
+	{:else}
+		<div data-part="save-failed" role="alert" class="mt-8">
+			<h2 class="font-display text-[28px] leading-[1.2] font-semibold">
+				{m.chy56s2_save_failed_title()}
+			</h2>
+			<p class="mt-2 text-graphite">{m.chy56s2_save_failed_body()}</p>
+		</div>
 	{/if}
 
 	{#snippet actions()}
-		{#if done}
+		{#if done && saved}
 			<Button href={exit}>{m.chy56s2_done_back()}</Button>
+		{:else if done}
+			<Button onclick={saveResult}>{m.chy56s2_save_retry()}</Button>
 		{:else}
 			<Button caret={action?.caret} disabled={!action || action.disabled} onclick={action?.onclick}>
 				{action?.label ?? ''}

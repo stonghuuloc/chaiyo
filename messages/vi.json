@@ -863,5 +863,8 @@
 	"chy56s2_done_body": "Bạn đã làm {n}/{total} câu.",
 	"chy56s2_done_back": "Về Luyện tập",
 	"chy56s2_start": "Bắt đầu",
-	"chy56s2_play_failed": "Chưa phát được âm thanh. Kiểm tra mạng rồi thử lại, hoặc cứ chọn đáp án."
+	"chy56s2_play_failed": "Chưa phát được âm thanh. Kiểm tra mạng rồi thử lại, hoặc cứ chọn đáp án.",
+	"chy56s2_save_failed_title": "Chưa lưu được bài làm",
+	"chy56s2_save_failed_body": "Bài làm vẫn còn ở đây. Hãy kiểm tra bộ nhớ trình duyệt rồi thử lại; đừng đóng trang.",
+	"chy56s2_save_retry": "Thử lưu lại"
 }
