@@ -21,12 +21,19 @@ async function score(az: AzureConfig, input: Upload) {
 	const audio = await input.audio.arrayBuffer();
 	let result;
 	try {
-		result = await assess(az, audio, input.type, ref.join(''), AbortSignal.timeout(AZURE_TIMEOUT_MS));
+		result = await assess(
+			az,
+			audio,
+			input.type,
+			ref.join(''),
+			AbortSignal.timeout(AZURE_TIMEOUT_MS)
+		);
 	} catch (e) {
 		return reply({ error: (e as Error).message }, 502);
 	}
 	const wav = input.audio.type.startsWith('audio/wav') ? readWav(audio) : null;
-	const scored = result.RecognitionStatus === 'Success' ? alignScore(result, hanzi, pinyin, wav) : null;
+	const scored =
+		result.RecognitionStatus === 'Success' ? alignScore(result, hanzi, pinyin, wav) : null;
 	return scored ? reply(scored, 200) : reply({ error: 'no speech' }, 422);
 }
 
