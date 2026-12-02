@@ -81,8 +81,10 @@ const picked = renderable
 
 if (flags.count) {
 	const chars = fromDir ? 0 : picked.reduce((n, e) => n + billable(requestOf(e)!.body), 0);
+	const inKinds = entries.filter((e) => !kinds || kinds.includes(e.kind));
+	const noCarrier = inKinds.length - inKinds.filter((e) => renderable.includes(e)).length;
 	console.log(
-		`${picked.length} clips, ${chars} billable characters, ${entries.length - renderable.length} without a carrier`
+		`${picked.length} clips, ${chars} billable characters, ${noCarrier} without a carrier`
 	);
 	process.exit(0);
 }
