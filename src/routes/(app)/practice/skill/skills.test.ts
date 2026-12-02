@@ -82,8 +82,8 @@ describe('noteFor', () => {
 		expect(note).toBe(ENTRIES.noi.note());
 	});
 
-	const LV1 = 'Mở khi bạn qua bài cuối của HSK 1. Chưa có đề trong bản demo.';
-	const PASSED = 'Bạn đã đỗ cấp này, làm lại để giữ phong độ. Chưa có đề trong bản demo.';
+	const LV1 = 'Mở khi bạn qua bài cuối của HSK 1.';
+	const PASSED = 'Bạn đã đỗ cấp này, làm lại để giữ phong độ.';
 
 	it('Given_ThiHsk1Lv1_Then_Ac4Lv1Literal', () => {
 		// Arrange
@@ -122,7 +122,7 @@ describe('noteFor', () => {
 		// Act
 		const note = noteFor('thi', 2, 2);
 		// Assert
-		expect(note).toBe('Mở khi bạn qua bài cuối của HSK 2. Chưa có đề trong bản demo.');
+		expect(note).toBe('Mở khi bạn qua bài cuối của HSK 2.');
 	});
 
 	it('Given_ThiHsk2Lv1_Then_PassedLine', () => {

@@ -379,9 +379,7 @@ describe('practice skill entry', () => {
 		// Assert
 		const found = notes(root);
 		expect(found).toHaveLength(1);
-		expect(found[0].textContent).toBe(
-			'Mở khi bạn qua bài cuối của HSK 1. Chưa có đề trong bản demo.'
-		);
+		expect(found[0].textContent).toBe('Mở khi bạn qua bài cuối của HSK 1.');
 		expect(found[0].classList.contains('border-dashed')).toBe(true);
 	});
 
@@ -395,7 +393,17 @@ describe('practice skill entry', () => {
 		expect(notes(root)[0].textContent).toBe('Mở khi bạn đỗ thi thử HSK 1.');
 	});
 
-	it('Given_ThiHsk1Lv2_When_PublishHsk2_Then_CurrentLineHsk2', async () => {
+	it('Given_Hsk2Unlocked_NoMockTaken_When_ThiLv2_Then_NoteAgreesWithChip', async () => {
+		// Arrange: HSK 1 lessons passed, HSK 2 open, h1-mock-1 not passed
+		current = answered(atLevel(2), 'a', true);
+		hoisted.load.mockResolvedValue(ledger);
+		// Act
+		const root = await mountThi(2);
+		// Assert: the chip and the note both read the HSK 1 mock gate
+		expect(notes(root)[0].textContent).toBe('Mở khi bạn đỗ thi thử HSK 1.');
+	});
+
+	it('Given_ThiHsk1Lv2_When_PublishHsk2_Then_NoteStaysOnHsk1Gate', async () => {
 		// Arrange
 		current = atLevel(1);
 		hoisted.load.mockResolvedValue(ledger);
@@ -404,11 +412,9 @@ describe('practice skill entry', () => {
 		// Act
 		publish(atLevel(2));
 		await settle();
-		// Assert
+		// Assert: HSK 1 mock is still not passed, so the note reads the same gate as the chip
 		expect(notes(root)).toHaveLength(1);
-		expect(notes(root)[0].textContent).toBe(
-			'Mở khi bạn qua bài cuối của HSK 2. Chưa có đề trong bản demo.'
-		);
+		expect(notes(root)[0].textContent).toBe('Mở khi bạn đỗ thi thử HSK 1.');
 	});
 
 	it('Given_ThiNoSessionLv2_Then_S1ThiNote', async () => {
@@ -530,9 +536,7 @@ describe('practice skill entry', () => {
 		const root = await mountThi(1);
 		expect(root.querySelector('[data-part=mock-list]')).toBeNull();
 		expect(root.querySelector('[data-part=modes]')).toBeNull();
-		expect(notes(root).map((n) => n.textContent)).toEqual([
-			'Mở khi bạn qua bài cuối của HSK 1. Chưa có đề trong bản demo.'
-		]);
+		expect(notes(root).map((n) => n.textContent)).toEqual(['Mở khi bạn qua bài cuối của HSK 1.']);
 	});
 
 	it('Given_Lv2_When_K2Thi_Then_TodayNote', async () => {
@@ -540,8 +544,6 @@ describe('practice skill entry', () => {
 		hoisted.load.mockResolvedValue(ledger);
 		const root = await mountThi(2);
 		expect(root.querySelector('[data-part=mock-list]')).toBeNull();
-		expect(notes(root).map((n) => n.textContent)).toEqual([
-			'Mở khi bạn qua bài cuối của HSK 2. Chưa có đề trong bản demo.'
-		]);
+		expect(notes(root).map((n) => n.textContent)).toEqual(['Mở khi bạn đỗ thi thử HSK 1.']);
 	});
 });

@@ -4,6 +4,7 @@
 	import { learnerLedger } from '#lib/learner/index.js';
 	import { supabase } from '#lib/supabase.js';
 	import { publishedHsk } from '#lib/social/stats.js';
+	import { thiLevel } from '#lib/mock/index.js';
 	import { currentLevel, type State } from '#lib/study/index.js';
 	import SkillEntry from './SkillEntry.svelte';
 	import { mockList } from './skills';
@@ -34,11 +35,17 @@
 
 <SkillEntry
 	k={data.k}
-	level={study ? (data.k === 'doan' ? publishedHsk(study) : currentLevel(study)) : undefined}
-	lv={data.lv}
+	level={study
+		? data.k === 'doan'
+			? publishedHsk(study)
+			: data.k === 'thi'
+				? thiLevel(study)
+				: currentLevel(study)
+		: undefined}
+	lv={data.lv ?? (study && data.k === 'thi' ? thiLevel(study) : undefined)}
 	grade={data.session
 		? (input: GradeInput) =>
 				gradeDoan((body) => supabase.functions.invoke('grade', { body }), input)
 		: undefined}
-	mocks={study && data.k === 'thi' ? mockList(study, data.lv ?? currentLevel(study)) : undefined}
+	mocks={study && data.k === 'thi' ? mockList(study, data.lv ?? thiLevel(study)) : undefined}
 />
