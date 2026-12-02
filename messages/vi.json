@@ -310,9 +310,6 @@
 	"pills_label": "Hiển thị",
 	"pills_pinyin": "Pinyin",
 	"pills_meaning": "Nghĩa",
-	"speak_sample_note": "Kết quả mẫu (chưa chấm thật)",
-	"speak_sample_count": "Đúng {ok}/{total} âm · đủ để qua",
-	"speak_sample_hint": "Chưa chấm điểm thật · kết quả chỉ là mẫu",
 	"speak_reveal_title": "Có thể nói",
 	"speak_reveal_pending": "Đáp án sẽ hiện sau khi bạn nói.",
 	"writing_round1": "Lần 1: viết theo nét mờ",
@@ -816,5 +813,11 @@
 	"chy56s1_mode_exam": "Thi thật",
 	"chy56s1_mode_exam_sub": "Có giờ, nghe 2 lần, xem đáp án cuối bài",
 	"chy56s1_mode_practice": "Luyện",
-	"chy56s1_mode_practice_sub": "Không giờ, xem đáp án từng câu"
+	"chy56s1_mode_practice_sub": "Không giờ, xem đáp án từng câu",
+	"chy57s2_scoring": "Đang chấm…",
+	"chy57s2_count": "Đúng {ok}/{total} âm",
+	"chy57s2_estimate": " · {score} điểm ước tính",
+	"chy57s2_uncalibrated": "Máy chấm, chưa hiệu chỉnh",
+	"chy57s2_failed": "Chưa chấm được. Giữ nút để nói lại.",
+	"chy57s2_unheard": "Chưa nghe rõ. Giữ nút và nói to hơn."
 }

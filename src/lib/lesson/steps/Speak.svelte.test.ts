@@ -2,8 +2,54 @@ import { m } from '#lib/paraglide/messages.js';
 import { flushSync, mount, unmount } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { BARS } from '../../speak/hold';
+import {
+	fakeScorer,
+	ScoreFailed,
+	type Score,
+	type Scorer,
+	type ScoreRef
+} from '../../speak/scorer';
 import type { Answer, Cta } from '../types';
 import Speak, { type Step } from './Speak.svelte';
+
+const scoring = vi.hoisted(() => ({ impl: undefined as unknown as Scorer }));
+
+vi.mock('../../speak/live', () => ({
+	liveScorer: { score: (audio: Blob, ref: ScoreRef) => scoring.impl.score(audio, ref) }
+}));
+
+vi.mock('../../speak/wav', () => ({
+	toWav: vi.fn(async () => new Blob(['w'], { type: 'audio/wav' }))
+}));
+
+const bukeqi: Score = {
+	syllables: [
+		{ hanzi: '不', syl: 'bú', ok: true },
+		{ hanzi: '客', syl: 'kè', ok: true },
+		{ hanzi: '气', syl: 'qi', ok: false }
+	],
+	score: 74
+};
+
+let scorer: ReturnType<typeof fakeScorer>;
+
+const useScorer = (outcome: Score | Error) => {
+	scorer = fakeScorer(outcome);
+	scoring.impl = scorer;
+	return scorer;
+};
+
+const pendingScorer = () => {
+	const calls: { audio: Blob; ref: ScoreRef }[] = [];
+	const { promise, resolve, reject } = Promise.withResolvers<Score>();
+	scoring.impl = {
+		score: (audio, ref) => {
+			calls.push({ audio, ref });
+			return promise;
+		}
+	};
+	return { calls, resolve, reject };
+};
 
 const step: Step = {
 	kind: 'speak',
@@ -31,6 +77,27 @@ class FakeContext {
 	}
 	createMediaStreamSource() {
 		return { connect: () => {} };
+	}
+}
+
+class FakeRecorder {
+	static made: FakeRecorder[] = [];
+	static hang = false;
+	state: 'inactive' | 'recording' = 'inactive';
+	mimeType = 'audio/webm';
+	ondataavailable: ((e: { data: Blob }) => void) | null = null;
+	onstop: (() => void) | null = null;
+	constructor() {
+		FakeRecorder.made.push(this);
+	}
+	start() {
+		this.state = 'recording';
+	}
+	stop() {
+		this.state = 'inactive';
+		if (FakeRecorder.hang) return;
+		this.ondataavailable?.({ data: new Blob(['pcm']) });
+		this.onstop?.();
 	}
 }
 
@@ -79,17 +146,28 @@ const press = async () => {
 	await settle();
 };
 
-const release = () => {
+const release = async () => {
 	cta!.hold!.onrelease();
-	flushSync();
+	await settle();
 };
 
 const text = () => target!.textContent ?? '';
 
 beforeEach(() => {
-	vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance'] });
+	vi.useFakeTimers({
+		toFake: [
+			'requestAnimationFrame',
+			'cancelAnimationFrame',
+			'performance',
+			'setTimeout',
+			'clearTimeout'
+		]
+	});
 	vi.stubGlobal('AudioContext', FakeContext as unknown as typeof globalThis.AudioContext);
-	vi.stubGlobal('MediaRecorder', vi.fn());
+	vi.stubGlobal('MediaRecorder', FakeRecorder);
+	FakeRecorder.made = [];
+	FakeRecorder.hang = false;
+	useScorer(bukeqi);
 	tracks = [];
 	contexts = [];
 	cta = undefined;
@@ -138,7 +216,7 @@ describe('Speak', () => {
 		flushSync();
 
 		// Act
-		release();
+		await release();
 		cta!.onclick();
 
 		// Assert
@@ -155,7 +233,7 @@ describe('Speak', () => {
 		flushSync();
 
 		// Act
-		release();
+		await release();
 
 		// Assert
 		expect(text()).toContain(m.lesson_speak_short());
@@ -173,36 +251,13 @@ describe('Speak', () => {
 		expect(text()).toContain(m.lesson_speak_opening());
 
 		// Act
-		release();
+		await release();
 		resolve(stream);
 		await settle();
 
 		// Assert
 		expect(text()).toContain(m.lesson_speak_short());
 		expect(tracks[0].stop).toHaveBeenCalledTimes(1);
-	});
-
-	it('Given_FullHold_When_Done_Then_NoFetchBeaconRecorderStorageIdb', async () => {
-		// Arrange
-		const fetchSpy = vi.spyOn(globalThis, 'fetch');
-		const beacon = vi.fn();
-		Object.defineProperty(navigator, 'sendBeacon', { configurable: true, value: beacon });
-		const recorder = vi.mocked(globalThis.MediaRecorder);
-		const setItem = vi.spyOn(Storage.prototype, 'setItem');
-		const open = globalThis.indexedDB ? vi.spyOn(globalThis.indexedDB, 'open') : null;
-
-		// Act
-		await press();
-		await vi.advanceTimersByTimeAsync(3_100);
-		flushSync();
-		release();
-
-		// Assert
-		expect(fetchSpy).not.toHaveBeenCalled();
-		expect(beacon).not.toHaveBeenCalled();
-		expect(recorder).not.toHaveBeenCalled();
-		expect(setItem).not.toHaveBeenCalled();
-		expect(open?.mock.calls ?? []).toHaveLength(0);
 	});
 
 	it('Given_Release_When_Done_Then_EveryTrackStoppedAndContextClosed', async () => {
@@ -212,7 +267,7 @@ describe('Speak', () => {
 		flushSync();
 
 		// Act
-		release();
+		await release();
 
 		// Assert
 		expect(tracks[0].stop).toHaveBeenCalledTimes(1);
@@ -404,13 +459,13 @@ const recordFor = async (ms: number) => {
 	await press();
 	await vi.advanceTimersByTimeAsync(ms);
 	flushSync();
-	release();
+	await release();
 };
 
 const tiles = () => [...target!.querySelectorAll<HTMLElement>('[data-tile]')];
 
-describe('Speak sample result', () => {
-	it('Given_Held3s_When_Release_Then_SampleTilesBuKeQiWeakAndCount', async () => {
+describe('Speak score result', () => {
+	it('Given_Scored2of3_When_Done_Then_TilesWeakChecksCount74Note', async () => {
 		// Act
 		await recordFor(3_100);
 
@@ -423,19 +478,45 @@ describe('Speak sample result', () => {
 		]);
 		expect(t.map((x) => x.hasAttribute('data-weak'))).toEqual([false, false, true]);
 		expect(t.map((x) => x.querySelectorAll('[data-check]').length)).toEqual([1, 1, 0]);
-		expect(target!.querySelector('[data-count]')!.textContent).toBe('Đúng 2/3 âm · đủ để qua');
-		expect(target!.querySelector('[data-note]')!.textContent).toBe('Kết quả mẫu (chưa chấm thật)');
+		expect(target!.querySelector('[data-count]')!.textContent!.trim()).toBe(
+			'Đúng 2/3 âm · 74 điểm ước tính'
+		);
+		expect(target!.querySelector('[data-count] b')!.textContent).toBe('Đúng 2/3 âm');
+		expect(target!.querySelector('[data-note]')!.textContent!.trim()).toBe(
+			'Máy chấm, chưa hiệu chỉnh'
+		);
+		expect(text()).not.toMatch(/Kết quả mẫu|chưa chấm thật|đủ để qua/);
+		expect(scorer.calls).toHaveLength(1);
+		expect(scorer.calls[0].ref).toEqual({ hanzi: '不客气。', pinyin: 'bú kèqi' });
+		expect(scorer.calls[0].audio.type).toBe('audio/wav');
 	});
 
-	it('Given_Held3s_When_Release_Then_HintIsSampleHint', async () => {
+	it('Given_ScorerPending_When_Released_Then_DangChamNoTilesCtaDisabled', async () => {
+		// Arrange
+		pendingScorer();
+
 		// Act
 		await recordFor(3_100);
 
 		// Assert
-		expect(cta!.hint).toBe('Chưa chấm điểm thật · kết quả chỉ là mẫu');
+		expect(text()).toContain('Đang chấm…');
+		expect(tiles()).toHaveLength(0);
+		expect(cta!.label).toBe(m.lesson_speak_hold());
+		expect(cta!.disabled).toBe(true);
+		expect(cta!.hold).toBeUndefined();
 	});
 
-	it('Given_StepWithoutHanzi_When_Done_Then_NoteNoTiles', async () => {
+	it('Given_Done_When_Cta_Then_HintEmpty', async () => {
+		// Act
+		await recordFor(3_100);
+
+		// Assert
+		expect(cta!.label).toBe(m.lesson_continue());
+		expect(cta!.caret).toBe(true);
+		expect(cta!.hint).toBe('');
+	});
+
+	it('Given_RubricOnly_When_Done_Then_NoScorerNoTiles', async () => {
 		// Arrange
 		mountSpeak({ kind: 'speak', id: 'q-x', ask: 'Nói', title: 'Bạn khoẻ không?' });
 
@@ -443,13 +524,15 @@ describe('Speak sample result', () => {
 		await recordFor(3_100);
 
 		// Assert
+		expect(scorer.calls).toHaveLength(0);
+		expect(FakeRecorder.made).toHaveLength(0);
 		expect(tiles()).toHaveLength(0);
 		expect(target!.querySelector('[data-count]')).toBeNull();
-		expect(target!.querySelector('[data-note]')).not.toBeNull();
-		expect(cta!.hint).toBe(m.speak_sample_hint());
+		expect(target!.querySelector('[data-note]')).toBeNull();
+		expect(cta!.hint).toBe('');
 	});
 
-	it('Given_MisalignedSentence_When_Done_Then_NoteNoTiles', async () => {
+	it('Given_Misaligned_When_Done_Then_NoScorerNoTiles', async () => {
 		// Arrange
 		mountSpeak({ ...step, hanzi: '你好', pinyin: 'nǐ' });
 
@@ -457,21 +540,22 @@ describe('Speak sample result', () => {
 		await recordFor(3_100);
 
 		// Assert
+		expect(scorer.calls).toHaveLength(0);
 		expect(tiles()).toHaveLength(0);
-		expect(target!.querySelector('[data-note]')).not.toBeNull();
+		expect(target!.querySelector('[data-note]')).toBeNull();
 	});
 
-	it('Given_Held500ms_When_Release_Then_NoTilesNoSampleHint', async () => {
+	it('Given_Held500ms_When_Release_Then_NoTilesEmptyHint', async () => {
 		// Act
 		await recordFor(500);
 
 		// Assert
 		expect(tiles()).toHaveLength(0);
 		expect(target!.querySelector('[data-note]')).toBeNull();
-		expect(cta!.hint).not.toBe(m.speak_sample_hint());
+		expect(cta!.hint).toBe('');
 	});
 
-	it('Given_Live_When_Holding_Then_NoTilesNoSampleHint', async () => {
+	it('Given_Live_When_Holding_Then_NoTilesEmptyHint', async () => {
 		// Act
 		await press();
 		await vi.advanceTimersByTimeAsync(1_000);
@@ -479,10 +563,10 @@ describe('Speak sample result', () => {
 
 		// Assert
 		expect(tiles()).toHaveLength(0);
-		expect(cta!.hint).not.toBe(m.speak_sample_hint());
+		expect(cta!.hint).toBe('');
 	});
 
-	it('Given_Blocked_When_Press_Then_NoSampleHint', async () => {
+	it('Given_Blocked_When_Press_Then_NoNote', async () => {
 		// Arrange
 		setMic(undefined);
 
@@ -491,8 +575,239 @@ describe('Speak sample result', () => {
 
 		// Assert
 		expect(target!.querySelector('[data-note]')).toBeNull();
-		expect(cta!.hint).not.toBe(m.speak_sample_hint());
+		expect(cta!.hint).toBeUndefined();
 	});
+});
+
+const skip = () => target!.querySelector<HTMLButtonElement>('[data-skip]');
+
+describe('Speak scoring failure', () => {
+	it('Given_Scorer502_When_Released_Then_FailedCopyHoldCtaSkipPill', async () => {
+		// Arrange
+		useScorer(new ScoreFailed(502));
+
+		// Act
+		await recordFor(3_100);
+
+		// Assert
+		expect(text()).toContain('Chưa chấm được. Giữ nút để nói lại.');
+		expect(cta!.label).toBe(m.lesson_speak_hold());
+		expect(cta!.disabled).toBeFalsy();
+		expect(typeof cta!.hold?.onpress).toBe('function');
+		expect(skip()!.textContent!.trim()).toBe(m.lesson_speak_skip());
+		expect(tiles()).toHaveLength(0);
+	});
+
+	it('Given_Scorer422_When_Released_Then_UnheardCopy', async () => {
+		// Arrange
+		useScorer(new ScoreFailed(422));
+
+		// Act
+		await recordFor(3_100);
+
+		// Assert
+		expect(text()).toContain('Chưa nghe rõ. Giữ nút và nói to hơn.');
+		expect(text()).not.toContain('Chưa chấm được');
+	});
+
+	it('Given_Failed_When_Skip_Then_NextOnceNoArg', async () => {
+		// Arrange
+		useScorer(new ScoreFailed(502));
+		await recordFor(3_100);
+
+		// Act
+		skip()!.click();
+
+		// Assert
+		expect(calls).toHaveLength(1);
+		expect(calls[0]).toBeUndefined();
+	});
+
+	it('Given_ScorerHangs15s_When_Waiting_Then_FailedCopyAndSkip', async () => {
+		// Arrange
+		const pending = pendingScorer();
+		await recordFor(3_100);
+
+		// Act
+		await vi.advanceTimersByTimeAsync(14_999);
+		flushSync();
+		expect(text()).toContain('Đang chấm…');
+		await vi.advanceTimersByTimeAsync(1);
+		flushSync();
+		pending.resolve(bukeqi);
+		await settle();
+
+		// Assert
+		expect(text()).toContain('Chưa chấm được. Giữ nút để nói lại.');
+		expect(skip()).not.toBeNull();
+		expect(tiles()).toHaveLength(0);
+	});
+
+	it('Given_StopHangs15s_When_Waiting_Then_FailedCopyAndSkipNoScorerCall', async () => {
+		// Arrange
+		FakeRecorder.hang = true;
+		await recordFor(3_100);
+
+		// Act
+		await vi.advanceTimersByTimeAsync(15_000);
+		flushSync();
+
+		// Assert
+		expect(text()).toContain('Chưa chấm được. Giữ nút để nói lại.');
+		expect(skip()).not.toBeNull();
+		expect(scorer.calls).toHaveLength(0);
+	});
+
+	it('Given_RecorderInactive_When_Released_Then_FailedNoScorerCall', async () => {
+		// Arrange
+		await press();
+		await vi.advanceTimersByTimeAsync(3_100);
+		flushSync();
+		FakeRecorder.made[0].state = 'inactive';
+
+		// Act
+		await release();
+
+		// Assert
+		expect(text()).toContain('Chưa chấm được. Giữ nút để nói lại.');
+		expect(scorer.calls).toHaveLength(0);
+	});
+
+	it('Given_Failed_When_HoldAgain_Then_NewBlobScoredAndTilesShown', async () => {
+		// Arrange
+		const calls: { audio: Blob; ref: ScoreRef }[] = [];
+		const outcomes: (Score | Error)[] = [new ScoreFailed(502), bukeqi];
+		scoring.impl = {
+			score: async (audio, ref) => {
+				calls.push({ audio, ref });
+				const o = outcomes.shift()!;
+				if (o instanceof Error) throw o;
+				return o;
+			}
+		};
+		await recordFor(3_100);
+		expect(skip()).not.toBeNull();
+
+		// Act
+		await recordFor(3_100);
+
+		// Assert
+		expect(calls).toHaveLength(2);
+		expect(calls[1].audio).not.toBe(calls[0].audio);
+		expect(FakeRecorder.made).toHaveLength(2);
+		expect(tiles()).toHaveLength(3);
+		expect(skip()).toBeNull();
+	});
+
+	it('Given_ScoringPending_When_UnmountThenResolve_Then_NoRenderNoNext', async () => {
+		// Arrange
+		const pending = pendingScorer();
+		await recordFor(3_100);
+		const host = target!;
+
+		// Act
+		unmount(app as never);
+		app = undefined;
+		pending.resolve(bukeqi);
+		await settle();
+
+		// Assert
+		expect(host.querySelectorAll('[data-tile]')).toHaveLength(0);
+		expect(tracks[0].stop).toHaveBeenCalledTimes(1);
+		expect(calls).toHaveLength(0);
+	});
+
+	it('Given_NotAllowed_When_Press_Then_BlockedAndNoScorerCall', async () => {
+		// Arrange
+		setMic({
+			getUserMedia: vi.fn(async () => {
+				throw new DOMException('denied', 'NotAllowedError');
+			})
+		});
+		const hold = cta!.hold!;
+
+		// Act
+		await press();
+		await vi.advanceTimersByTimeAsync(3_100);
+		hold.onrelease();
+		await settle();
+
+		// Assert
+		expect(text()).toContain(m.lesson_speak_blocked());
+		expect(cta!.label).toBe(m.lesson_speak_skip());
+		expect(scorer.calls).toHaveLength(0);
+		expect(FakeRecorder.made).toHaveLength(0);
+	});
+});
+
+const persistSpies = () => {
+	const setItem = vi.spyOn(Storage.prototype, 'setItem');
+	const idb = vi.fn();
+	vi.stubGlobal('indexedDB', { open: idb });
+	const cacheOpen = vi.fn();
+	vi.stubGlobal('caches', { open: cacheOpen });
+	const objectUrl = vi.fn(() => 'blob:x');
+	Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: objectUrl });
+	return () => [setItem, idb, cacheOpen, objectUrl].map((spy) => spy.mock.calls.length);
+};
+
+describe('Speak recording is never kept', () => {
+	it('Given_FullHold_When_Scored_Then_OneScorerCallWavBlobNoStorageIdbCacheUrl', async () => {
+		// Arrange
+		const persisted = persistSpies();
+
+		// Act
+		await recordFor(3_100);
+
+		// Assert
+		expect(scorer.calls).toHaveLength(1);
+		expect(scorer.calls[0].audio).toBeInstanceOf(Blob);
+		expect(scorer.calls[0].audio.type).toBe('audio/wav');
+		expect(persisted()).toEqual([0, 0, 0, 0]);
+		expect(tiles()).toHaveLength(3);
+	});
+
+	it('Given_ScorerError_When_Scored_Then_NoPersist', async () => {
+		// Arrange
+		useScorer(new ScoreFailed(502));
+		const persisted = persistSpies();
+
+		// Act
+		await recordFor(3_100);
+
+		// Assert
+		expect(scorer.calls).toHaveLength(1);
+		expect(persisted()).toEqual([0, 0, 0, 0]);
+		expect(skip()).not.toBeNull();
+	});
+
+	it('Given_Held500ms_When_Release_Then_NoScorerCall', async () => {
+		// Act
+		await recordFor(500);
+
+		// Assert
+		expect(scorer.calls).toHaveLength(0);
+		expect(text()).toContain(m.lesson_speak_short());
+	});
+
+	it('Given_Held31s_When_Holding_Then_AutoReleaseScoredOnce', async () => {
+		// Arrange
+		const hold = cta!.hold!;
+		await press();
+
+		// Act
+		await vi.advanceTimersByTimeAsync(31_000);
+		flushSync();
+		const before = tiles().length;
+		hold.onrelease();
+		await settle();
+
+		// Assert
+		expect(before).toBe(3);
+		expect(scorer.calls).toHaveLength(1);
+		expect(target!.querySelector('[data-timer]')!.textContent).toBe('0:30');
+		expect(tracks[0].stop).toHaveBeenCalledTimes(1);
+	}, 20_000);
 });
 
 const f01: Step = {
@@ -515,8 +830,44 @@ const rubricOnly: Step = {
 const reveal = () => target!.querySelector('[data-reveal]');
 const pending = () => target!.querySelector('[data-pending]');
 
+const duibuqi: Score = {
+	syllables: [
+		{ hanzi: '对', syl: 'duì', ok: true },
+		{ hanzi: '不', syl: 'bu', ok: true },
+		{ hanzi: '起', syl: 'qǐ', ok: false }
+	],
+	score: 68
+};
+
+describe('Speak free-answer reveal when scoring fails', () => {
+	beforeEach(() => {
+		useScorer(new ScoreFailed(502));
+		mountSpeak(f01);
+	});
+
+	it('Given_FreeAnswerScorer502_When_Released_Then_Reveal', async () => {
+		// Act
+		await recordFor(3_100);
+
+		// Assert
+		expect(reveal()!.textContent).toContain('对不起！');
+		expect(reveal()!.textContent).toContain('duìbuqǐ · Xin lỗi!');
+	});
+});
+
 describe('Speak free-answer reveal', () => {
-	beforeEach(() => mountSpeak(f01));
+	beforeEach(() => {
+		useScorer(duibuqi);
+		mountSpeak(f01);
+	});
+
+	it('Given_FreeAnswer_When_Released_Then_RefIsAnswerDuibuqi', async () => {
+		// Act
+		await recordFor(3_100);
+
+		// Assert
+		expect(scorer.calls.map((c) => c.ref)).toEqual([{ hanzi: '对不起！', pinyin: 'duìbuqǐ' }]);
+	});
 
 	it('Given_FreeAnswerIdle_When_Mounted_Then_NoRevealPendingLine', () => {
 		// Assert
@@ -576,7 +927,9 @@ describe('Speak free-answer reveal', () => {
 			'不 bu',
 			'起 qǐ'
 		]);
-		expect(target!.querySelector('[data-count]')!.textContent).toBe('Đúng 2/3 âm · đủ để qua');
+		expect(target!.querySelector('[data-count]')!.textContent!.trim()).toBe(
+			'Đúng 2/3 âm · 68 điểm ước tính'
+		);
 	});
 
 	it('Given_FreeAnswerNotAllowed_When_Press_Then_BlockedCopyAndReveal', async () => {
@@ -608,6 +961,7 @@ describe('Speak free-answer reveal', () => {
 		expect(reveal()!.textContent).toContain('Có thể nói');
 		expect(reveal()!.textContent).toContain('Nói 我叫 + tên của mình');
 		expect(tiles()).toHaveLength(0);
+		expect(scorer.calls).toHaveLength(0);
 	});
 
 	it('Given_ReadAloudStep_When_Done_Then_NoRevealBlock', async () => {
