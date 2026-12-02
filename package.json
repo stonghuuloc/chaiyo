@@ -66,6 +66,11 @@
 		"vitest": "^4.1.8",
 		"yaml": "^2.9.1"
 	},
+	"pnpm": {
+		"overrides": {
+			"minimatch@<11.0.7": ">=11.0.7"
+		}
+	},
 	"imports": {
 		"#lib": "./src/lib/index.js",
 		"#lib/*": "./src/lib/*"

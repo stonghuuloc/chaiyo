@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { CAST } from '../../audio/cast';
 import type { Question } from '../schemas';
-import type { ImportedContent } from './sink';
+import { isLessonQuestion, type ImportedContent } from './sink';
 
 export type AudioEntry = {
 	key: string;
@@ -115,7 +115,8 @@ export function audioManifest(content: Omit<ImportedContent, 'sha' | 'audio'>): 
 				for (const pair of card.pairs ?? []) for (const c of pair) syllables.add(chipText(c));
 			}
 	}
-	for (const q of content.questions) for (const t of promptTexts(q.body)) syllables.add(t);
+	for (const q of content.questions.filter(isLessonQuestion))
+		for (const t of promptTexts(q.body)) syllables.add(t);
 	for (const text of syllables) {
 		const chip = /\s/.test(text);
 		entries.push({

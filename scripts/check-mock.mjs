@@ -1,9 +1,10 @@
-// Node check for prototype/data/mock-h1.js: shape, answers, level-1 vocabulary, picture files.
+// Node check for content/mock/hsk1/h1-mock-1.yaml: shape, answers, level-1 vocabulary, picture files.
 import { readFileSync, existsSync } from 'node:fs';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
+import YAML from 'yaml';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const { MOCK } = await import(pathToFileURL(`${root}prototype/data/mock-h1.js`));
+const MOCK = YAML.parse(readFileSync(`${root}content/mock/hsk1/h1-mock-1.yaml`, 'utf8'));
 const dict = JSON.parse(readFileSync(`${root}prototype/data/dict.json`, 'utf8'));
 const lv1 = new Set(dict.filter((r) => r[5] === 1).map((r) => r[0]));
 const errs = [];

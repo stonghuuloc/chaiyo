@@ -16,6 +16,7 @@ const build = (unlockedTo?: number, passed: string[] = []): State => {
 		state.lessons[l.id].unlocked = unlockedTo !== undefined && l.level <= unlockedTo;
 		state.lessons[l.id].passed = passed.includes(l.id);
 	}
+	state.placed = Math.max(0, (unlockedTo ?? 1) - 1);
 	return state;
 };
 

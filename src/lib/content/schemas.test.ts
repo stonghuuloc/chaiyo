@@ -112,3 +112,71 @@ describe('grammar labels and done', () => {
 		expect(ok('Lesson', l)).toBe(false);
 	});
 });
+
+describe('Mock', () => {
+	const mock = () => ({
+		kind: 'mock',
+		id: 'm-test',
+		level: 1,
+		title: 'Đề thử',
+		sections: [
+			{
+				key: 'nghe',
+				title: 'Nghe',
+				minutes: 1,
+				plays: 2,
+				parts: [
+					{
+						type: 'pic3',
+						ask: 'Nghe rồi chọn tranh đúng',
+						items: [
+							{ say: '飞机', opts: ['huoche', 'feiji', 'xuexiao'], ans: 'feiji', why: 'máy bay' }
+						]
+					},
+					{
+						type: 'pic6',
+						ask: 'Nghe rồi chọn tranh đúng',
+						opts: ['a', 'b', 'c', 'd', 'e', 'f'],
+						items: [{ say: '你好', ans: 'a', why: 'a' }]
+					}
+				]
+			}
+		]
+	});
+	const errors = (value: unknown) => {
+		const r = parseContent('Mock', 'm.yaml', YAML.stringify(value));
+		return r.ok ? [] : r.errors.map((e) => e.path);
+	};
+
+	it('Given_MockYaml_When_Parse_Then_Ok', () => {
+		expect(errors(mock())).toEqual([]);
+	});
+
+	it('Given_AnsOutsideOpts_When_Parse_Then_ErrorAtItemsAns', () => {
+		const m = mock();
+		m.sections[0].parts[0].items[0].ans = 'x';
+		m.sections[0].parts[1].items[0].ans = 'x';
+		expect(errors(m)).toEqual([
+			'sections[0].parts[0].items[0].ans',
+			'sections[0].parts[1].items[0].ans'
+		]);
+	});
+
+	it('Given_NoSayNoText_When_Parse_Then_ErrorAtSay', () => {
+		const m = mock();
+		delete (m.sections[0].parts[0].items[0] as { say?: string }).say;
+		expect(errors(m)).toEqual(['sections[0].parts[0].items[0].say']);
+	});
+
+	it('Given_Pic3WithoutItemOpts_When_Parse_Then_ErrorAtItemsOpts', () => {
+		const m = mock();
+		delete (m.sections[0].parts[0].items[0] as { opts?: string[] }).opts;
+		expect(errors(m)).toEqual(['sections[0].parts[0].items[0].opts']);
+	});
+
+	it('Given_UnknownKey_When_Parse_Then_ErrorAtKey', () => {
+		const m = mock();
+		Object.assign(m.sections[0], { audio: 'x' });
+		expect(errors(m)).toEqual(['sections[0].audio']);
+	});
+});

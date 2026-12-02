@@ -4,7 +4,7 @@ type Handler = (url: string) => Response | Promise<Response>;
 
 /**
  * A fetch double over the fixture bundles: `/content/current.json`, and
- * `/content/<sha>/{h1-01,h0-00}.json`. Unknown URLs answer 404. `overrides`
+ * `/content/<sha>/{h1-01,h0-00,m-test}.json`. Unknown URLs answer 404. `overrides`
  * replaces a route by exact URL, for the error-table negatives.
  */
 export async function fakeFetch(overrides: Record<string, Handler> = {}) {
@@ -17,6 +17,8 @@ export async function fakeFetch(overrides: Record<string, Handler> = {}) {
 		const bundle = await source.bundle(sha, id);
 		routes.set(`/content/${sha}/${id}.json`, () => Response.json(bundle));
 	}
+	const mock = await source.mock!(sha, 'm-test');
+	routes.set(`/content/${sha}/m-test.json`, () => Response.json(mock));
 	for (const [url, handler] of Object.entries(overrides)) routes.set(url, handler);
 
 	const urls: string[] = [];

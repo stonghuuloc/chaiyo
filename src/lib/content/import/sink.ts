@@ -4,6 +4,7 @@ import type {
 	Char,
 	GrammarPoint,
 	Lesson,
+	Mock,
 	Primer,
 	Question,
 	Sentence,
@@ -20,12 +21,19 @@ export type ImportedWord = Word & { taughtIn?: string; listedIn: string[]; audio
 
 export type ImportedSentence = Sentence & { lessonId?: string; seg: string[]; audio?: string };
 
-export type ImportedQuestion = {
+export type ImportedLessonQuestion = {
 	id: string;
 	lessonId: string;
 	role: 'drill' | 'dialogue' | 'listen' | 'gate';
 	body: Question;
 };
+
+export type ImportedMockQuestion = { id: string; lessonId: string; role: 'mock'; body: Mock };
+
+export type ImportedQuestion = ImportedLessonQuestion | ImportedMockQuestion;
+
+export const isLessonQuestion = (q: ImportedQuestion): q is ImportedLessonQuestion =>
+	q.role !== 'mock';
 
 export type ImportedContent = {
 	sha: string;
@@ -36,6 +44,7 @@ export type ImportedContent = {
 	grammar: GrammarPoint[];
 	questions: ImportedQuestion[];
 	syllables: Syllables;
+	mocks: Mock[];
 	audio: AudioEntry[];
 };
 

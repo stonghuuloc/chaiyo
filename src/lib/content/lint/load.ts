@@ -50,7 +50,8 @@ export function loadContentDir(
 		chars: [],
 		grammar: [],
 		sentences: [],
-		syllables: []
+		syllables: [],
+		mocks: []
 	};
 	const errors: LintError[] = [];
 	const files: [string, ContentType | null][] = [
@@ -65,6 +66,7 @@ export function loadContentDir(
 			f,
 			'Sentences'
 		]),
+		...yamlFiles(dir, 'mock', true).map((f): [string, ContentType | null] => [f, 'Mock']),
 		...(selected('syllables.yaml', opts.only) && statOrNull(join(dir, 'syllables.yaml'))?.isFile()
 			? [['syllables.yaml', 'Syllables'] as [string, ContentType]]
 			: [])
@@ -84,6 +86,7 @@ export function loadContentDir(
 		else if (type === 'GrammarPoint') set.grammar.push({ file, value });
 		else if (type === 'Sentences') set.sentences.push({ file, value });
 		else if (type === 'Syllables') set.syllables = value;
+		else if (type === 'Mock') set.mocks.push({ file, value });
 		else set.lessons.push({ file, value });
 	}
 	return { set, errors };

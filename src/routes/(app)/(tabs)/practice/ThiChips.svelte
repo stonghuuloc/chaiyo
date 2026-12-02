@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { m } from '#lib/paraglide/messages.js';
 	import { resolve } from '$app/paths';
+	import { afterNote } from '../roadmap/roadmap';
 	import type { ThiChip } from './thi';
 
 	let { view }: { view: { chips: ThiChip[]; selected: number } } = $props();
@@ -12,9 +13,9 @@
 
 	const line = (c: ThiChip): string => {
 		if (c.line === 'passed') return m.chy41s3_mock_passed();
-		if (c.line === 'ready') return m.chy41s3_mock_ready();
-		if (c.line === 'next') return m.chy41s3_mock_next({ n: c.lesson ?? 0 });
-		return m.chy41s3_mock_after({ level: c.level - 1 });
+		if (c.line === 'ready') return m.chy56s1_mock_ready();
+		if (c.line === 'next') return m.chy56s1_mock_next({ n: c.lesson ?? 0, level: c.level });
+		return afterNote(c.level);
 	};
 </script>
 
@@ -60,8 +61,15 @@
 			<b class="block font-semibold">{m.chy41s3_mock_title({ level: chip.level })}</b>
 			<small class="mt-0.5 block text-[13px] text-pencil">{line(chip)}</small>
 		</span>
-		<svg class="size-4 flex-none fill-current text-faint-pencil" aria-hidden="true"
-			><use href="#i-{chip.line === 'passed' ? 'regular-caret-right' : 'fill-lock-simple'}" /></svg
+		<svg
+			data-part="thi-row-icon"
+			class="size-4 flex-none fill-current text-faint-pencil"
+			aria-hidden="true"
+			><use
+				href="#i-{chip.line === 'passed' || chip.line === 'ready'
+					? 'regular-caret-right'
+					: 'fill-lock-simple'}"
+			/></svg
 		>
 	</a>
 	<!-- eslint-enable svelte/no-navigation-without-resolve -->
