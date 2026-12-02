@@ -151,6 +151,19 @@ describe('orCached', () => {
 		expect(await out.text()).toBe('old build');
 	});
 
+	it('Given_ServerError_When_OrCached_Then_NetworkResponseKept', async () => {
+		// Arrange
+		const res = new Response('boom', { status: 500 });
+		const match = vi.fn(async () => new Response('old build'));
+
+		// Act
+		const out = await orCached(res, request, match);
+
+		// Assert
+		expect(match).not.toHaveBeenCalled();
+		expect(out.status).toBe(500);
+	});
+
 	it('Given_OkResponse_When_OrCached_Then_NetworkResponseKept', async () => {
 		// Arrange
 		const res = new Response('fresh');

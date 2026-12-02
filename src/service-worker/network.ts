@@ -6,7 +6,7 @@ export async function orCached(
 	request: Request,
 	match: (r: Request) => Promise<Response | undefined>
 ): Promise<Response> {
-	return res.ok ? res : ((await match(request)) ?? res);
+	return res.status === 404 ? ((await match(request)) ?? res) : res;
 }
 
 export async function networkFirst(
