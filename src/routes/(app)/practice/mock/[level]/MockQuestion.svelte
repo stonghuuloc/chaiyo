@@ -189,10 +189,9 @@
 			<TapText sentenceId={mockSentenceId(mockId, entry.item.why)} hanzi={entry.item.why} />
 		{:else}
 			<span>{m.chy56s3_explain_text({ letter: L(entry.item.ans) })} </span>
-			<TapText
-				sentenceId={mockSentenceId(mockId, entry.item.ans)}
-				hanzi={entry.item.ans}
-			/><span>. </span>
+			<TapText sentenceId={mockSentenceId(mockId, entry.item.ans)} hanzi={entry.item.ans} /><span
+				>.
+			</span>
 			<TapText sentenceId={mockSentenceId(mockId, entry.item.why)} hanzi={entry.item.why} />
 		{/if}
 	{/if}
