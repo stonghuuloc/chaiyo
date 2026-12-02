@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { h1Mock } from './fixtures/h1-mock';
+import { AUDIO_BASE } from '../audio/base';
 import { mediaKeys } from './media';
-import { createRun } from './run';
+import { createRun, picUrl } from './run';
 
 const mock = h1Mock();
 const keys = mediaKeys(mock);
@@ -35,5 +36,11 @@ describe('mock media keys', () => {
 	it('Given_ClipKey_Equals_RunClip', () => {
 		const runClips = createRun(mock, 'exam').items.flatMap((e) => (e.clip ? [e.clip] : []));
 		expect(clips.map((c) => c.key)).toEqual(runClips.map((c) => `${c}.mp3`));
+	});
+
+	it('Given_PicKeys_Equal_RunPicUrls', () => {
+		const items = createRun(mock, 'exam').items.filter((e) => e.pic);
+		const urls = new Set(items.flatMap((e) => e.opts.map((o) => picUrl(mock.id, o))));
+		expect([...urls].sort()).toEqual(pics.map((p) => `${AUDIO_BASE}/${p.key}`).sort());
 	});
 });

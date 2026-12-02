@@ -123,7 +123,7 @@ describe('MockQuestion', () => {
 		expect(opts.getAttribute('data-kind')).toBe('pic');
 		const imgs = [...opts.querySelectorAll('img')];
 		expect(imgs.map((i) => i.getAttribute('alt'))).toEqual(['Tranh A', 'Tranh B', 'Tranh C']);
-		expect(imgs[1].getAttribute('src')).toBe(picUrl('feiji'));
+		expect(imgs[1].getAttribute('src')).toBe(picUrl('h1-mock-1', 'feiji'));
 		expect([...opts.querySelectorAll('[data-part=letter]')].map(text)).toEqual(['A', 'B', 'C']);
 	});
 

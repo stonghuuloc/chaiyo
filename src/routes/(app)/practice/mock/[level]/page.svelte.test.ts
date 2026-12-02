@@ -9,9 +9,14 @@ vi.mock('$app/paths', () => ({
 
 const hoisted = vi.hoisted(() => ({
 	player: { play: vi.fn(async () => true), pause: vi.fn() },
+	loaded: true,
 	ledger: vi.fn()
 }));
-vi.mock('#lib/audio/index.js', () => ({ player: hoisted.player }));
+vi.mock('#lib/audio/index.js', () => ({
+	get player() {
+		return hoisted.loaded ? hoisted.player : null;
+	}
+}));
 vi.mock('#lib/learner/index.js', () => ({ learnerLedger: hoisted.ledger }));
 
 const { default: Page } = await import('./+page.svelte');
@@ -66,8 +71,16 @@ const seconds = (s: number) => {
 	flushSync();
 };
 
+const away = (s: number) => {
+	vi.setSystemTime(Date.now() + s * 1000);
+	document.dispatchEvent(new Event('visibilitychange'));
+	flushSync();
+};
+
 beforeEach(() => {
 	vi.useFakeTimers();
+	vi.spyOn(performance, 'now').mockImplementation(() => Date.now());
+	hoisted.loaded = true;
 	sessionStorage.clear();
 	hoisted.player.play.mockClear();
 	hoisted.player.pause.mockClear();
@@ -79,6 +92,8 @@ afterEach(() => {
 	target?.remove();
 	target = app = undefined;
 	vi.useRealTimers();
+	vi.restoreAllMocks();
+	hoisted.player.play.mockImplementation(async () => true);
 });
 
 describe('mock runner page', () => {
@@ -147,6 +162,86 @@ describe('mock runner page', () => {
 			['mock/h1-mock-1/q06', { slow: false }],
 			['mock/h1-mock-1/q06', { slow: false }]
 		]);
+	});
+
+	it('Given_Exam_When_Away300s_Then_0700_On_Return', async () => {
+		const { q, press } = await mountPage();
+		press();
+		away(300);
+		expect(text(q('[data-part=count]'))).toBe('07:00');
+		seconds(1);
+		expect(text(q('[data-part=count]'))).toBe('06:59');
+	});
+
+	it('Given_Exam_When_TimersFrozen300s_Then_NextTickCatchesUp', async () => {
+		const { q, press } = await mountPage();
+		press();
+		vi.setSystemTime(Date.now() + 300_000);
+		seconds(1);
+		expect(text(q('[data-part=count]'))).toBe('06:59');
+	});
+
+	it('Given_Exam_When_AwayPastDeadline_Then_DocIntroOnce', async () => {
+		const { q, press } = await mountPage();
+		press();
+		away(900);
+		expect(text(q('[data-part=intro] h2'))).toBe('Phần đọc');
+		expect(text(q('[data-part=count]'))).toBe('20:00');
+		away(5);
+		seconds(3);
+		expect(text(q('[data-part=intro] h2'))).toBe('Phần đọc');
+		press();
+		expect(text(q('[data-part=count]'))).toBe('20:00');
+	});
+
+	it('Given_ExamNghe_When_PlayFails_Then_NoPlayUsed_Message_CanAnswer', async () => {
+		hoisted.player.play.mockImplementation(async () => false);
+		const { q, press, answer, choose, cta } = await mountPage();
+		press();
+		for (let i = 0; i < 5; i++) answer();
+		const play = () => q<HTMLButtonElement>('[data-part=listen] button')!;
+		play().click();
+		await settle();
+		play().click();
+		await settle();
+		play().click();
+		await settle();
+		expect(hoisted.player.play).toHaveBeenCalledTimes(3);
+		expect(text(q('[data-part=plays]'))).toBe('Còn 2 lượt nghe');
+		expect(play().disabled).toBe(false);
+		expect(text(q('[data-part=play-failed]'))).toBe(
+			'Chưa phát được âm thanh. Kiểm tra mạng rồi thử lại, hoặc cứ chọn đáp án.'
+		);
+		choose();
+		expect(cta().disabled).toBe(false);
+		press();
+		expect(text(q('p[data-part=ask]'))).toBe('Nghe · phần 2 · câu 7/40');
+		expect(q('[data-part=play-failed]')).toBeNull();
+	});
+
+	it('Given_ExamNghe_When_PlayerNotLoaded_Then_NoPlayUsed_Message', async () => {
+		hoisted.loaded = false;
+		const { q, press, answer } = await mountPage();
+		press();
+		for (let i = 0; i < 5; i++) answer();
+		const play = () => q<HTMLButtonElement>('[data-part=listen] button')!;
+		play().click();
+		await settle();
+		play().click();
+		await settle();
+		expect(hoisted.player.play).not.toHaveBeenCalled();
+		expect(text(q('[data-part=plays]'))).toBe('Còn 2 lượt nghe');
+		expect(play().disabled).toBe(false);
+		expect(q('[data-part=play-failed]')).not.toBeNull();
+	});
+
+	it('Given_ExamNghe_When_PlayOk_Then_NoMessage', async () => {
+		const { q, press } = await mountPage();
+		press();
+		q<HTMLButtonElement>('[data-part=listen] button')!.click();
+		await settle();
+		expect(text(q('[data-part=plays]'))).toBe('Còn 1 lượt nghe');
+		expect(q('[data-part=play-failed]')).toBeNull();
 	});
 
 	it('Given_Practice_Then_NoTimer_Intro0Of40_Item1Of40', async () => {

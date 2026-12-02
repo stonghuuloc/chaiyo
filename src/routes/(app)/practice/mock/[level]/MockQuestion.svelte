@@ -11,11 +11,12 @@
 		mode: Mode;
 		last: boolean;
 		playsLeft: number | null;
+		failed?: boolean;
 		onplay: () => void;
 		cta: (c: Cta) => void;
 		next: (pick: string) => void;
 	};
-	let { entry, ask, mode, last, playsLeft, onplay, cta, next }: Props = $props();
+	let { entry, ask, mode, last, playsLeft, failed = false, onplay, cta, next }: Props = $props();
 
 	const step = $derived<Step>({
 		kind: 'choice',
@@ -87,6 +88,11 @@
 				: m.chy56s2_plays_left({ left: playsLeft })}</small
 		>
 	</div>
+	{#if failed}
+		<p data-part="play-failed" role="status" class="mt-2 text-label text-graphite">
+			{m.chy56s2_play_failed()}
+		</p>
+	{/if}
 {:else}
 	<div class="mt-5 border-y border-ruled-line py-5 text-center">
 		<p data-part="prompt" lang="zh" class="font-hanzi text-[34px] leading-[1.3]">
@@ -131,7 +137,7 @@
 		>
 			{#if entry.pic}
 				<img
-					src={picUrl(option)}
+					src={picUrl(entry.mockId, option)}
 					alt={m.chy56s2_pic({ letter: L(option) })}
 					class="block aspect-[3/2] w-full rounded-[10px] bg-shaded-paper object-cover"
 				/>

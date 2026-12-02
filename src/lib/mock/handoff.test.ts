@@ -68,4 +68,28 @@ describe('mock result hand-off', () => {
 		clearMockResult(s);
 		expect(readMockResult(s, 'h1-mock-1')).toBeNull();
 	});
+
+	it('Given_ShortPicks_Then_Null', () => {
+		const s = memory();
+		writeMockResult(s, { ...handoff, picks: handoff.picks.slice(1) });
+		expect(readMockResult(s, 'h1-mock-1')).toBeNull();
+	});
+
+	it('Given_LongPicks_Then_Null', () => {
+		const s = memory();
+		writeMockResult(s, { ...handoff, picks: [...handoff.picks, null] });
+		expect(readMockResult(s, 'h1-mock-1')).toBeNull();
+	});
+
+	it('Given_UnknownMockId_Then_Null', () => {
+		const s = memory();
+		writeMockResult(s, { ...handoff, mockId: 'h9-mock-1' });
+		expect(readMockResult(s, 'h9-mock-1')).toBeNull();
+	});
+
+	it('Given_LevelNotMockLevel_Then_Null', () => {
+		const s = memory();
+		writeMockResult(s, { ...handoff, level: 2 });
+		expect(readMockResult(s, 'h1-mock-1')).toBeNull();
+	});
 });

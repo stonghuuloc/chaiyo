@@ -1,3 +1,4 @@
+import { MOCKS } from './index';
 import type { MockMode } from './run';
 
 export const MOCK_RESULT = 'chaiyo.mock-result';
@@ -20,9 +21,12 @@ export function readMockResult(
 ): MockHandoff | null {
 	try {
 		const h = JSON.parse(storage.getItem(MOCK_RESULT) ?? 'null');
-		return h?.mockId === mockId &&
+		const known = MOCKS.find((m) => m.id === mockId && m.level === h?.level);
+		return known &&
+			h.mockId === mockId &&
 			(h.mode === 'exam' || h.mode === 'practice') &&
-			Array.isArray(h.picks)
+			Array.isArray(h.picks) &&
+			h.picks.length === known.items
 			? h
 			: null;
 	} catch {

@@ -1,11 +1,13 @@
 import { AUDIO_BASE } from '../audio/base';
 import type { Mock, MockSection } from '../content/schemas';
+import { PIC, clipKey, picKey } from './media';
 
 export type MockMode = 'exam' | 'practice';
 type MockPart = MockSection['parts'][number];
 type MockItem = MockPart['items'][number];
 
 export type RunItem = {
+	mockId: string;
 	section: number;
 	part: MockPart;
 	partIndex: number;
@@ -27,9 +29,9 @@ export type Run = {
 	picks: (string | null)[];
 	plays: number[];
 	left: number;
+	deadline: number;
 };
 
-const PIC: readonly string[] = ['pic3', 'pic6', 'rpic6'];
 const LETTERS = 'ABCDEF';
 
 function flatten(mock: Mock): RunItem[] {
@@ -37,6 +39,7 @@ function flatten(mock: Mock): RunItem[] {
 	const items = mock.sections.flatMap((s, section) =>
 		s.parts.flatMap((part, partIndex) =>
 			part.items.map((item, index) => ({
+				mockId: mock.id,
 				section,
 				part,
 				partIndex,
@@ -45,7 +48,7 @@ function flatten(mock: Mock): RunItem[] {
 				opts: part.opts ?? item.opts ?? [],
 				pic: PIC.includes(part.type),
 				last: false,
-				...(item.say ? { clip: `mock/${mock.id}/q${String(++clips).padStart(2, '0')}` } : {})
+				...(item.say ? { clip: clipKey(mock.id, ++clips) } : {})
 			}))
 		)
 	);
@@ -63,18 +66,16 @@ export function createRun(mock: Mock, mode: MockMode): Run {
 		n: 0,
 		picks: items.map(() => null),
 		plays: items.map(() => 0),
-		left: 0
+		left: 0,
+		deadline: 0
 	};
 }
 
-export const start = (run: Run): Run =>
-	run.phase !== 'intro'
-		? run
-		: {
-				...run,
-				phase: 'item',
-				left: run.mode === 'exam' ? run.mock.sections[run.section].minutes * 60 : 0
-			};
+export function start(run: Run, now: number): Run {
+	if (run.phase !== 'intro') return run;
+	const left = run.mode === 'exam' ? run.mock.sections[run.section].minutes * 60 : 0;
+	return { ...run, phase: 'item', left, deadline: now + left * 1000 };
+}
 
 export function timeUp(run: Run): Run {
 	const section = run.section + 1;
@@ -94,12 +95,12 @@ export function pick(run: Run, choice: string): Run {
 	return run.items[run.n].last ? timeUp({ ...run, picks }) : { ...run, picks, n: run.n + 1 };
 }
 
-export const tick = (run: Run): Run =>
-	run.mode !== 'exam' || run.phase !== 'item'
-		? run
-		: run.left <= 1
-			? timeUp(run)
-			: { ...run, left: run.left - 1 };
+export function tick(run: Run, now: number): Run {
+	if (run.mode !== 'exam' || run.phase !== 'item') return run;
+	const left = Math.max(0, Math.ceil((run.deadline - now) / 1000));
+	if (left === 0) return timeUp(run);
+	return left === run.left ? run : { ...run, left };
+}
 
 export function playsLeft(run: Run): number | null {
 	const cap = run.mock.sections[run.section].plays;
@@ -111,6 +112,9 @@ export const canPlay = (run: Run) => playsLeft(run) !== 0;
 export const played = (run: Run): Run =>
 	canPlay(run) ? { ...run, plays: run.plays.with(run.n, run.plays[run.n] + 1) } : run;
 
+export const refund = (run: Run, n: number): Run =>
+	run.plays[n] > 0 ? { ...run, plays: run.plays.with(n, run.plays[n] - 1) } : run;
+
 export const answered = (run: Run) => run.picks.filter((p) => p !== null).length;
 
 const pad = (v: number) => String(v).padStart(2, '0');
@@ -118,4 +122,4 @@ export const clock = (s: number) => `${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
 
 export const letter = (opts: string[], o: string) => LETTERS[opts.indexOf(o)];
 
-export const picUrl = (key: string) => `${AUDIO_BASE}/words/mock-h1/${key}.png`;
+export const picUrl = (mockId: string, word: string) => `${AUDIO_BASE}/${picKey(mockId, word)}.png`;

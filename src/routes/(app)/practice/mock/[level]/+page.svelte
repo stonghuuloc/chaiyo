@@ -11,6 +11,7 @@
 		pick,
 		played,
 		playsLeft,
+		refund,
 		start,
 		tick
 	} from '#lib/mock/run.js';
@@ -29,6 +30,7 @@
 	let run = $state.raw(untrack(() => createRun(data.mock, data.mode)));
 	let current = $state<Cta | null>(null);
 	let player: Player | null = null;
+	let failed = $state<number | null>(null);
 
 	const total = $derived(run.items.length);
 	const exam = $derived(run.mode === 'exam');
@@ -55,7 +57,7 @@
 			? {
 					label: m.chy56s2_start_section({ name }),
 					caret: true,
-					onclick: () => (run = start(run))
+					onclick: () => (run = start(run, performance.now()))
 				}
 			: run.phase === 'item'
 				? current
@@ -79,8 +81,13 @@
 
 	$effect(() => {
 		if (timing < 0) return;
-		const id = setInterval(() => (run = tick(run)), 1000);
-		return () => clearInterval(id);
+		const step = () => (run = tick(run, performance.now()));
+		const id = setInterval(step, 1000);
+		document.addEventListener('visibilitychange', step);
+		return () => {
+			clearInterval(id);
+			document.removeEventListener('visibilitychange', step);
+		};
 	});
 
 	$effect(() => {
@@ -96,11 +103,17 @@
 		);
 	});
 
-	const onplay = () => {
+	const playClip = async () => {
+		const n = run.n;
 		if (!canPlay(run) || !entry.clip) return;
+		if (!player) return void (failed = n);
+		failed = null;
 		run = played(run);
-		void player?.play(entry.clip, { slow: false });
+		if (await player.play(entry.clip, { slow: false })) return;
+		run = refund(run, n);
+		failed = n;
 	};
+	const onplay = () => void playClip();
 </script>
 
 <svelte:head><title>{m.chy56s2_title({ level: data.level })}</title></svelte:head>
@@ -173,6 +186,7 @@
 				mode={exam ? 'test' : 'feedback'}
 				last={entry.last}
 				playsLeft={playsLeft(run)}
+				failed={failed === run.n}
 				{onplay}
 				cta={(c: Cta) => (current = c)}
 				next={(p: string) => {

@@ -11,6 +11,7 @@ import {
 	picUrl,
 	played,
 	playsLeft,
+	refund,
 	start,
 	tick,
 	timeUp,
@@ -25,10 +26,18 @@ const times = (run: Run, n: number, f: (r: Run) => Run) => {
 	return r;
 };
 
+const T0 = 50_000;
+
+const ticks = (run: Run, t0: number, n: number) => {
+	let r = run;
+	for (let s = 1; s <= n; s++) r = tick(r, t0 + s * 1000);
+	return r;
+};
+
 const answerAll = (run: Run) => {
 	let r = run;
 	while (r.phase !== 'done') {
-		if (r.phase === 'intro') r = start(r);
+		if (r.phase === 'intro') r = start(r, T0);
 		else r = pick(r, r.items[r.n].item.ans);
 	}
 	return r;
@@ -44,47 +53,73 @@ describe('mock run', () => {
 	});
 
 	it('Given_Exam_When_Start_Then_Left720', () => {
-		const r = start(createRun(mock, 'exam'));
+		const r = start(createRun(mock, 'exam'), T0);
 		expect([r.phase, r.left]).toEqual(['item', 720]);
+		expect(r.deadline).toBe(T0 + 720_000);
 	});
 
 	it('Given_Practice_When_Start_Then_Left0', () => {
-		const r = start(createRun(mock, 'practice'));
+		const r = start(createRun(mock, 'practice'), T0);
 		expect([r.phase, r.left]).toEqual(['item', 0]);
 	});
 
 	it('Given_Nghe7Answered_When_720Ticks_Then_DocIntro_Items8To20Null', () => {
-		let r = start(createRun(mock, 'exam'));
+		let r = start(createRun(mock, 'exam'), T0);
 		r = times(r, 7, (x) => pick(x, x.items[x.n].item.ans));
-		r = times(r, 719, tick);
+		r = ticks(r, T0, 719);
 		expect([r.phase, r.section, r.left]).toEqual(['item', 0, 1]);
-		r = tick(r);
+		r = tick(r, T0 + 720_000);
 		expect([r.phase, r.section, r.n, r.left]).toEqual(['intro', 1, 20, 0]);
 		expect(answered(r)).toBe(7);
 		expect(r.picks.slice(7, 20)).toEqual(Array(13).fill(null));
 	});
 
 	it('Given_Doc_When_1200Ticks_Then_Done', () => {
-		let r = start(timeUp(start(createRun(mock, 'exam'))));
+		let r = start(timeUp(start(createRun(mock, 'exam'), 0)), T0);
 		expect(r.left).toBe(1200);
-		r = times(r, 1199, tick);
+		r = ticks(r, T0, 1199);
 		expect(r.phase).toBe('item');
-		r = tick(r);
+		r = tick(r, T0 + 1_200_000);
 		expect(r.phase).toBe('done');
 	});
 
+	it('Given_Exam_When_ClockJumps300sWithoutTicks_Then_Left420', () => {
+		const r = tick(start(createRun(mock, 'exam'), T0), T0 + 300_000);
+		expect([r.phase, r.section, r.left]).toEqual(['item', 0, 420]);
+	});
+
+	it('Given_Exam_When_SubSecond_Then_SameRun_LeftRoundsUp', () => {
+		const r = start(createRun(mock, 'exam'), T0);
+		expect(tick(r, T0 + 999)).toBe(r);
+		expect(tick(r, T0 + 1_001).left).toBe(719);
+	});
+
+	it('Given_Exam_When_ReturnPastDeadline_Then_TimeUpOnce', () => {
+		let r = start(createRun(mock, 'exam'), T0);
+		r = tick(r, T0 + 900_000);
+		expect([r.phase, r.section, r.n, r.left]).toEqual(['intro', 1, 20, 0]);
+		expect(tick(r, T0 + 901_000)).toBe(r);
+		expect(tick(r, T0 + 5_000_000)).toBe(r);
+	});
+
+	it('Given_DocStartedLater_Then_DeadlineFromDocStart', () => {
+		let r = tick(start(createRun(mock, 'exam'), T0), T0 + 720_000);
+		r = start(r, T0 + 3_600_000);
+		expect(tick(r, T0 + 3_660_000).left).toBe(1140);
+	});
+
 	it('Given_Practice_When_Tick_Then_Same', () => {
-		const r = start(createRun(mock, 'practice'));
-		expect(tick(r)).toBe(r);
+		const r = start(createRun(mock, 'practice'), T0);
+		expect(tick(r, T0 + 9_000_000)).toBe(r);
 	});
 
 	it('Given_TickAtIntro_Then_Same', () => {
 		const r = createRun(mock, 'exam');
-		expect(tick(r)).toBe(r);
+		expect(tick(r, T0)).toBe(r);
 	});
 
 	it('Given_ExamNghe_When_2Plays_Then_CanPlayFalse', () => {
-		let r = start(createRun(mock, 'exam'));
+		let r = start(createRun(mock, 'exam'), T0);
 		expect([canPlay(r), playsLeft(r)]).toEqual([true, 2]);
 		r = played(r);
 		expect([canPlay(r), playsLeft(r)]).toEqual([true, 1]);
@@ -95,13 +130,29 @@ describe('mock run', () => {
 		expect([canPlay(next), playsLeft(next)]).toEqual([true, 2]);
 	});
 
+	it('Given_Refund_Then_PlayBack_NeverBelow0', () => {
+		let r = played(played(start(createRun(mock, 'exam'), T0)));
+		expect(canPlay(r)).toBe(false);
+		r = refund(r, 0);
+		expect([canPlay(r), playsLeft(r)]).toEqual([true, 1]);
+		r = refund(refund(r, 0), 0);
+		expect(r.plays[0]).toBe(0);
+	});
+
+	it('Given_RefundEarlierItem_Then_OnlyThatItem', () => {
+		let r = played(start(createRun(mock, 'exam'), T0));
+		r = played(pick(r, 'feiji'));
+		r = refund(r, 0);
+		expect(r.plays.slice(0, 2)).toEqual([0, 1]);
+	});
+
 	it('Given_ExamDoc_Then_CanPlayTrue', () => {
-		const r = start(timeUp(start(createRun(mock, 'exam'))));
+		const r = start(timeUp(start(createRun(mock, 'exam'), T0)), T0);
 		expect([canPlay(r), playsLeft(r)]).toEqual([true, null]);
 	});
 
 	it('Given_Practice_When_5Plays_Then_CanPlayTrue', () => {
-		const r = times(start(createRun(mock, 'practice')), 5, played);
+		const r = times(start(createRun(mock, 'practice'), T0), 5, played);
 		expect(r.plays[0]).toBe(5);
 		expect([canPlay(r), playsLeft(r)]).toEqual([true, null]);
 	});
@@ -120,7 +171,7 @@ describe('mock run', () => {
 	});
 
 	it('Given_PickItem20_Then_DocIntro', () => {
-		let r = start(createRun(mock, 'exam'));
+		let r = start(createRun(mock, 'exam'), T0);
 		r = times(r, 19, (x) => pick(x, x.items[x.n].item.ans));
 		expect([r.phase, r.n]).toEqual(['item', 19]);
 		r = pick(r, r.items[19].item.ans);
@@ -179,6 +230,6 @@ describe('mock run', () => {
 	});
 
 	it('Given_Feiji_Then_PicUrl', () => {
-		expect(picUrl('feiji')).toBe(`${AUDIO_BASE}/words/mock-h1/feiji.png`);
+		expect(picUrl(mock.id, 'feiji')).toBe(`${AUDIO_BASE}/words/mock-h1/feiji.png`);
 	});
 });

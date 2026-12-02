@@ -862,5 +862,6 @@
 	"chy56s2_done_title": "Đã nộp bài",
 	"chy56s2_done_body": "Bạn đã làm {n}/{total} câu.",
 	"chy56s2_done_back": "Về Luyện tập",
-	"chy56s2_start": "Bắt đầu"
+	"chy56s2_start": "Bắt đầu",
+	"chy56s2_play_failed": "Chưa phát được âm thanh. Kiểm tra mạng rồi thử lại, hoặc cứ chọn đáp án."
 }
