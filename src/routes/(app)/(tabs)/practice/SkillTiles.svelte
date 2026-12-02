@@ -22,12 +22,12 @@
 	};
 
 	const sub = (t: Tile): string => {
-		if (t.key === 'noi') return m.chy41s2_tile_noi_sub();
+		if (t.key === 'noi') return m.chy58s2_tile_noi_sub();
 		if (t.key === 'doan') return t.open ? m.chy41s2_tile_doan_open() : m.chy41s2_tile_doan_locked();
 		return t.count ? m.chy41s2_due_count({ n: t.count }) : m.chy41s2_none_due();
 	};
 
-	const soon = (t: Tile): boolean => t.key === 'noi' || t.key === 'doan';
+	const soon = (t: Tile): boolean => t.key === 'doan' && !t.open;
 </script>
 
 <section data-part="skill-tiles" class="mt-6 border-t border-ruled-line pt-5">

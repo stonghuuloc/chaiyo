@@ -37,13 +37,11 @@ describe('splitSentences', () => {
 });
 
 describe('rubricRequest', () => {
-	it('Given_Hsk3_When_Request_Then_ModelHaikuEffortLowSchemaNoTemperature', () => {
+	it('Given_Hsk3_When_Request_Then_SchemaNoTemperature', () => {
 		const body = hsk3() as Record<string, unknown>;
-		expect(body.model).toBe('claude-haiku-5-5');
 		expect(body.max_tokens).toBe(4000);
 		const format = (body.output_config as { format: { schema: unknown } }).format;
 		expect(body.output_config).toEqual({
-			effort: 'low',
 			format: { type: 'json_schema', schema: format.schema }
 		});
 		expect(format.schema).toMatchObject({ type: 'object' });

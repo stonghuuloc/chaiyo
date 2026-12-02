@@ -46,7 +46,7 @@ describe('dev skill harness', () => {
 		expect(notes).toEqual([
 			'Mở khi bạn tới HSK 3. Bạn đang ở HSK 1.',
 			'Mở khi bạn tới HSK 3. Bạn đang ở HSK 2.',
-			'Chưa có trong bản demo: cần AI chấm bài viết.'
+			'Đăng nhập và có mạng để app chấm bài.'
 		]);
 		expect(target.querySelectorAll('[data-part="demo-note"]')).toHaveLength(10);
 	});

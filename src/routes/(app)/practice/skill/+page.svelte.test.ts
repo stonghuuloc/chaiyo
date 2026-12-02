@@ -51,7 +51,7 @@ const publish = (s: State) => {
 };
 
 const session = { user: { id: 'u1' } };
-const DEMO_DOAN = 'Chưa có trong bản demo: cần AI chấm bài viết.';
+const SIGNIN = 'Đăng nhập và có mạng để app chấm bài.';
 
 let target: HTMLDivElement | undefined;
 let app: Record<string, unknown> | undefined;
@@ -175,11 +175,8 @@ describe('practice skill entry', () => {
 	});
 
 	it.each([
-		[
-			'noi',
-			'Chưa có trong bản demo: cần máy chấm phát âm (xem kế hoạch chấm điểm Nói trong NOTES).'
-		],
-		['doan', 'Chưa có trong bản demo: cần AI chấm bài viết.'],
+		['noi', SIGNIN],
+		['doan', SIGNIN],
 		['thi', 'Chưa có đề trong bản demo.']
 	] as const)('Given_EachK_%s_Then_OneDashedNoteWithLiteral', (k, note) => {
 		// Arrange
@@ -214,7 +211,7 @@ describe('practice skill entry', () => {
 		expect(found[0].classList.contains('border-dashed')).toBe(true);
 	});
 
-	it('Given_DoanHsk2_When_PublishHsk3_Then_DemoNote', async () => {
+	it('Given_DoanHsk2_When_PublishHsk3_Then_NoNote', async () => {
 		// Arrange
 		current = atLevel(2);
 		hoisted.load.mockResolvedValue(ledger);
@@ -224,39 +221,106 @@ describe('practice skill entry', () => {
 		publish(hsk3());
 		await settle();
 		// Assert
-		expect(notes(root)).toHaveLength(1);
-		expect(notes(root)[0].textContent).toBe(DEMO_DOAN);
+		expect(notes(root)).toHaveLength(0);
 	});
 
-	it('Given_DoanNoSession_Then_DemoNote', () => {
+	it('Given_DoanNoSession_Then_SigninNote', () => {
 		// Arrange
 		// Act
 		const root = mountPage('doan');
 		// Assert
-		expect(notes(root)[0].textContent).toBe(DEMO_DOAN);
+		expect(notes(root)[0].textContent).toBe(SIGNIN);
 		expect(hoisted.load).not.toHaveBeenCalled();
 	});
 
-	it('Given_DoanLedgerRejects_Then_DemoNote', async () => {
+	it('Given_DoanLedgerRejects_Then_SigninNote', async () => {
 		// Arrange
 		hoisted.load.mockRejectedValue(new Error('ledger down'));
 		// Act
 		const root = await mountWithSession('doan');
 		// Assert
 		expect(notes(root)).toHaveLength(1);
-		expect(notes(root)[0].textContent).toBe(DEMO_DOAN);
+		expect(notes(root)[0].textContent).toBe(SIGNIN);
 	});
 
-	it('Given_NoiSessionHsk1_Then_NoiNote', async () => {
+	it('Given_NoiSessionHsk1_Then_NoNoteOneRedHoldPrompt', async () => {
 		// Arrange
 		current = atLevel(1);
 		hoisted.load.mockResolvedValue(ledger);
 		// Act
 		const root = await mountWithSession('noi');
 		// Assert
-		expect(notes(root)[0].textContent).toBe(
-			'Chưa có trong bản demo: cần máy chấm phát âm (xem kế hoạch chấm điểm Nói trong NOTES).'
+		expect(notes(root)).toHaveLength(0);
+		expect(root.querySelector('[data-part="prompt"] [lang="zh"]')?.textContent).toBe(
+			'你家有几口人？'
 		);
+		expect(root.querySelectorAll('[data-rec]')).toHaveLength(1);
+		expect(reds(root)).toHaveLength(1);
+		expect(reds(root)[0].textContent?.trim()).toBe('Giữ để nói');
+		const back = backLink(root);
+		expect(back.classList.contains('bg-lantern-red')).toBe(false);
+		expect(back.classList.contains('border-ruled-line')).toBe(true);
+	});
+
+	it('Given_NoiNoSession_Then_SigninNoFlow', () => {
+		// Arrange
+		// Act
+		const root = mountPage('noi');
+		// Assert
+		expect(notes(root)[0].textContent).toBe(SIGNIN);
+		expect(root.querySelectorAll('[data-part="prompt"], [data-rec]')).toHaveLength(0);
+		expect(backLink(root).classList.contains('bg-lantern-red')).toBe(true);
+	});
+
+	it('Given_NoiSessionHsk3_When_LedgerPending_Then_NoPromptUntilLoaded', async () => {
+		// Arrange
+		current = hsk3();
+		let loaded: (l: Ledger) => void = () => {};
+		hoisted.load.mockReturnValue(new Promise<Ledger>((r) => (loaded = r)));
+		const root = await mountWithSession('noi');
+		expect(root.querySelectorAll('[data-part="prompt"], [data-rec]')).toHaveLength(0);
+		// Act
+		loaded(ledger);
+		await settle();
+		// Assert
+		expect(root.querySelector('[data-part="prompt"] [lang="zh"]')?.textContent).toBe(
+			'你有什么爱好？为什么喜欢？'
+		);
+	});
+
+	it('Given_NoiSessionHsk3_Then_Hsk3Prompt', async () => {
+		// Arrange
+		current = hsk3();
+		hoisted.load.mockResolvedValue(ledger);
+		// Act
+		const root = await mountWithSession('noi');
+		// Assert
+		expect(notes(root)).toHaveLength(0);
+		expect(root.querySelector('[data-part="prompt"] [lang="zh"]')?.textContent).toBe(
+			'你有什么爱好？为什么喜欢？'
+		);
+	});
+
+	it('Given_DoanSessionHsk3_Then_NoDemoNote', async () => {
+		// Arrange
+		current = hsk3();
+		hoisted.load.mockResolvedValue(ledger);
+		// Act
+		const root = await mountWithSession('doan');
+		// Assert
+		expect(notes(root)).toHaveLength(0);
+		expect(reds(root)).toHaveLength(1);
+	});
+
+	it.each(SKILL_KEYS)('Given_AnyK_%s_Then_NoChuaCoTrongBanDemo', async (k) => {
+		// Arrange
+		current = hsk3();
+		hoisted.load.mockResolvedValue(ledger);
+		// Act
+		const root = await mountWithSession(k);
+		// Assert
+		if (k !== 'thi') expect(root.textContent).not.toContain('Chưa có trong bản demo');
+		expect(mountPage(k).textContent).not.toContain('Chưa có trong bản demo');
 	});
 
 	it('Given_DoanHsk1_Then_NoButtonNoInputOneNote', async () => {

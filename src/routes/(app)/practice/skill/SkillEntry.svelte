@@ -1,10 +1,11 @@
 <script lang="ts">
 	import { m } from '#lib/paraglide/messages.js';
 	import { resolve } from '$app/paths';
-	import type { GradeOutcome } from '#lib/grade/client.js';
+	import type { GradeOutcome, NoiInput, NoiOutcome } from '#lib/grade/client.js';
 	import type { GradeInput } from '#lib/grade/handler.js';
 	import Button from '#lib/ui/Button.svelte';
 	import DoanFlow from './DoanFlow.svelte';
+	import NoiFlow from './NoiFlow.svelte';
 	import { ENTRIES, noteFor, type MockRow, type SkillKey } from './skills';
 
 	let {
@@ -12,13 +13,15 @@
 		level,
 		lv,
 		grade,
-		mocks
+		mocks,
+		gradeNoi
 	}: {
 		k: SkillKey;
 		level?: number;
 		lv?: number;
 		grade?: (input: GradeInput) => Promise<GradeOutcome>;
 		mocks?: { open: boolean; rows: MockRow[] };
+		gradeNoi?: (input: NoiInput) => Promise<NoiOutcome>;
 	} = $props();
 
 	const entry = $derived(ENTRIES[k]);
@@ -32,6 +35,8 @@
 		{ key: 'practice', label: m.chy56s1_mode_practice, sub: m.chy56s1_mode_practice_sub }
 	] as const;
 	let mode = $state<'exam' | 'practice'>('exam');
+	const speaking = $derived(k === 'noi' && gradeNoi !== undefined);
+	const note = $derived(noteFor(k, level, lv, grade !== undefined || gradeNoi !== undefined));
 </script>
 
 <article data-k={k} class="flex flex-col gap-4 pb-8">
@@ -126,17 +131,20 @@
 				</button>
 			{/each}
 		</div>
-	{:else}
+	{:else if note !== null}
 		<p
 			data-part="demo-note"
 			class="rounded-cell border border-dashed border-ruled-line p-4 text-graphite"
 		>
-			{noteFor(k, level, lv)}
+			{note}
 		</p>
 	{/if}
 
 	{#if writing && level !== undefined && grade}
 		<DoanFlow {level} {grade} />
+		<Button variant="outline" href={resolve('/(app)/(tabs)/practice')}>{m.skill_back()}</Button>
+	{:else if speaking && level !== undefined && gradeNoi}
+		<NoiFlow {level} grade={gradeNoi} />
 		<Button variant="outline" href={resolve('/(app)/(tabs)/practice')}>{m.skill_back()}</Button>
 	{:else}
 		<Button href={resolve('/(app)/(tabs)/practice')} caret>{m.skill_back()}</Button>

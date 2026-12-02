@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { gradeDoan } from '#lib/grade/client.js';
+	import { gradeDoan, gradeNoi, type NoiInput } from '#lib/grade/client.js';
 	import type { GradeInput } from '#lib/grade/handler.js';
 	import { learnerLedger } from '#lib/learner/index.js';
 	import { supabase } from '#lib/supabase.js';
@@ -48,4 +48,7 @@
 				gradeDoan((body) => supabase.functions.invoke('grade', { body }), input)
 		: undefined}
 	mocks={study && data.k === 'thi' ? mockList(study, data.lv ?? thiLevel(study)) : undefined}
+	gradeNoi={data.session
+		? (input: NoiInput) => gradeNoi((body) => supabase.functions.invoke('grade', { body }), input)
+		: undefined}
 />

@@ -58,28 +58,40 @@ describe('noteFor', () => {
 		expect(note).toBe('Mở khi bạn tới HSK 3. Bạn đang ở HSK 2.');
 	});
 
-	it.each([3, 6])('Given_DoanLevelAtLeast3_%s_Then_DemoNote', (level) => {
-		// Arrange
-		// Act
-		const note = noteFor('doan', level);
-		// Assert
-		expect(note).toBe('Chưa có trong bản demo: cần AI chấm bài viết.');
+	it.each([3, 6])('Given_DoanLevel%s_Then_Null', (level) => {
+		expect(noteFor('doan', level)).toBeNull();
 	});
 
-	it('Given_DoanNoLevel_Then_DemoNote', () => {
-		// Arrange
-		// Act
-		const note = noteFor('doan');
-		// Assert
-		expect(note).toBe('Chưa có trong bản demo: cần AI chấm bài viết.');
+	it('Given_DoanNoLevel_Then_Signin', () => {
+		expect(noteFor('doan')).toBe('Đăng nhập và có mạng để app chấm bài.');
 	});
 
-	it('Given_NoiLevel1_Then_S1Note', () => {
-		// Arrange
-		// Act
-		const note = noteFor('noi', 1);
-		// Assert
-		expect(note).toBe(ENTRIES.noi.note());
+	it.each(['noi', 'doan'] as const)('Given_Offline_%s_Then_Signin', (k) => {
+		expect(noteFor(k, 3, undefined, false)).toBe('Đăng nhập và có mạng để app chấm bài.');
+		expect(noteFor(k, undefined, undefined, false)).toBe('Đăng nhập và có mạng để app chấm bài.');
+	});
+
+	it('Given_DoanLevel1Offline_Then_Gate', () => {
+		expect(noteFor('doan', 1, undefined, false)).toBe('Mở khi bạn tới HSK 3. Bạn đang ở HSK 1.');
+	});
+
+	it.each([1, undefined])('Given_NoiLevel%s_Then_Null', (level) => {
+		expect(noteFor('noi', level)).toBeNull();
+	});
+
+	it('Given_NoiAndDoan_Then_NoDemoCopy', () => {
+		expect(ENTRIES.noi.note).toBeUndefined();
+		expect(ENTRIES.doan.note).toBeUndefined();
+	});
+
+	it('Given_NoiEntry_Then_Chy58s2Copy', () => {
+		expect(ENTRIES.noi.lead()).toContain('trả lời câu hỏi hoặc kể lại');
+		expect(ENTRIES.noi.steps.map((s) => s())).toEqual([
+			'Đọc đề',
+			'Giữ nút đỏ, nói, thả khi xong',
+			'Xem điểm và nhận xét, rồi nói lại'
+		]);
+		expect(ENTRIES.noi.sample.hanzi()).toBe('你家有几口人？');
 	});
 
 	const LV1 = 'Mở khi bạn qua bài cuối của HSK 1.';
@@ -149,12 +161,8 @@ describe('noteFor', () => {
 		expect(note).toBe('Mở khi bạn tới HSK 3. Bạn đang ở HSK 1.');
 	});
 
-	it('Given_NoiHsk1Lv2_Then_S1NoiNote', () => {
-		// Arrange
-		// Act
-		const note = noteFor('noi', 1, 2);
-		// Assert
-		expect(note).toBe(ENTRIES.noi.note());
+	it('Given_NoiHsk1Lv2_Then_Null', () => {
+		expect(noteFor('noi', 1, 2)).toBeNull();
 	});
 });
 
