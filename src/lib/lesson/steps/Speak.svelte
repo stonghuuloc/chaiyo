@@ -34,6 +34,7 @@
 			: null
 	);
 	const free = $derived(step.answer !== undefined || step.rubric !== undefined);
+	const toneName = (n: number) => (n === 5 ? m.chy57s3_tone_neutral() : m.chy57s3_tone_n({ n }));
 
 	let phase = $state<
 		'idle' | 'opening' | 'live' | 'short' | 'blocked' | 'scoring' | 'failed' | 'done'
@@ -214,6 +215,16 @@
 					</div>
 				{/each}
 			</div>
+			{#each result.syllables.filter((s) => s.tone?.match === false) as s, i (i)}
+				<p class="mt-2 text-label text-graphite" data-tone>
+					{m.chy57s3_tone_line({
+						hanzi: s.hanzi,
+						syl: s.syl,
+						expected: toneName(s.tone!.expected),
+						heard: toneName(s.tone!.heard!)
+					})}
+				</p>
+			{/each}
 			<p class="mt-3 text-center text-[15px] text-graphite" data-count>
 				<b class="font-semibold text-ink"
 					>{m.chy57s2_count({

@@ -976,3 +976,117 @@ describe('Speak free-answer reveal', () => {
 		expect(pending()).toBeNull();
 	});
 });
+
+const toned = (
+	tones: ([number, number | null, boolean | null] | undefined)[],
+	base: Score = bukeqi
+): Score => ({
+	...base,
+	syllables: base.syllables.map((s, i) => {
+		const t = tones[i];
+		return t ? { ...s, tone: { expected: t[0], heard: t[1], match: t[2] } as never } : s;
+	})
+});
+const toneLines = () =>
+	[...target!.querySelectorAll('[data-tone]')].map((p) => p.textContent!.trim());
+
+describe('Speak tone lines', () => {
+	const doneWith = async (outcome: Score, s: Step = step) => {
+		useScorer(outcome);
+		mountSpeak(s);
+		await recordFor(3_100);
+	};
+
+	it('Given_XiMismatch_When_Done_Then_OneToneLineNamesBothTones', async () => {
+		// Arrange
+		const meiguanxi: Score = {
+			syllables: [
+				{ hanzi: '没', syl: 'méi', ok: true, tone: { expected: 2, heard: 2, match: true } },
+				{ hanzi: '关', syl: 'guān', ok: true, tone: { expected: 1, heard: 1, match: true } },
+				{ hanzi: '系', syl: 'xi', ok: true, tone: { expected: 5, heard: 4, match: false } }
+			],
+			score: 100
+		};
+
+		// Act
+		await doneWith(meiguanxi, { ...step, hanzi: '没关系。', pinyin: 'méi guānxi' });
+
+		// Assert
+		expect(toneLines()).toEqual(['系 xi: cần thanh nhẹ, nghe ra thanh 4.']);
+	});
+
+	it('Given_AllMatch_When_Done_Then_NoToneLine', async () => {
+		// Act
+		await doneWith(
+			toned([
+				[2, 2, true],
+				[4, 4, true],
+				[5, 5, true]
+			])
+		);
+
+		// Assert
+		expect(tiles()).toHaveLength(3);
+		expect(toneLines()).toEqual([]);
+	});
+
+	it('Given_NoToneField_When_Done_Then_NoToneLine', async () => {
+		// Act
+		await doneWith(bukeqi);
+
+		// Assert
+		expect(tiles()).toHaveLength(3);
+		expect(toneLines()).toEqual([]);
+	});
+
+	it('Given_HeardNull_When_Done_Then_NoToneLine', async () => {
+		// Act
+		await doneWith(
+			toned([
+				[2, null, null],
+				[4, null, null],
+				[5, null, null]
+			])
+		);
+
+		// Assert
+		expect(tiles()).toHaveLength(3);
+		expect(toneLines()).toEqual([]);
+	});
+
+	it('Given_RepeatedSyllableBothWrong_When_Done_Then_TwoToneLines', async () => {
+		// Arrange
+		const nihao: Score = {
+			syllables: [
+				{ hanzi: '你', syl: 'nǐ', ok: true, tone: { expected: 3, heard: 2, match: true } },
+				{ hanzi: '好', syl: 'hǎo', ok: true, tone: { expected: 3, heard: 4, match: false } },
+				{ hanzi: '你', syl: 'nǐ', ok: true, tone: { expected: 3, heard: 2, match: true } },
+				{ hanzi: '好', syl: 'hǎo', ok: true, tone: { expected: 3, heard: 4, match: false } }
+			],
+			score: 90
+		};
+
+		// Act
+		await doneWith(nihao, { ...step, hanzi: '你好，你好。', pinyin: 'nǐ hǎo, nǐ hǎo' });
+
+		// Assert
+		expect(tiles()).toHaveLength(4);
+		expect(toneLines()).toEqual([
+			'好 hǎo: cần thanh 3, nghe ra thanh 4.',
+			'好 hǎo: cần thanh 3, nghe ra thanh 4.'
+		]);
+	});
+
+	it('Given_ToneLine_When_Done_Then_AfterTilesBeforeCount', async () => {
+		// Act
+		await doneWith(toned([[2, 2, true], [4, 2, false], undefined]));
+
+		// Assert
+		const order = [...target!.querySelectorAll('[data-tile], [data-tone], [data-count]')].map(
+			(el) =>
+				el.hasAttribute('data-tile') ? 'tile' : el.hasAttribute('data-tone') ? 'tone' : 'count'
+		);
+		expect(order).toEqual(['tile', 'tile', 'tile', 'tone', 'count']);
+		expect(toneLines()).toEqual(['客 kè: cần thanh 4, nghe ra thanh 2.']);
+	});
+});
