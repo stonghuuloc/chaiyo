@@ -1,21 +1,10 @@
 import { z } from 'zod';
 import type { AudioType, Az } from '../speech/azure';
-import { readAudio } from '../speech/upload';
+import { CORS, readAudio, reply } from '../speech/upload';
 import type { Model } from './anthropic';
 import { noiRequest, parseNoi } from './noi';
 import { NOI_PROMPTS, PROMPTS } from './prompts';
 import { LABEL, parseRubric, rubricRequest, splitSentences } from './rubric';
-
-const CORS = {
-	'access-control-allow-origin': '*',
-	'access-control-allow-headers': 'authorization, x-client-info, apikey, content-type'
-};
-
-const reply = (body: unknown, status: number) =>
-	new Response(JSON.stringify(body), {
-		status,
-		headers: { ...CORS, 'content-type': 'application/json' }
-	});
 
 const MAX_SENTENCES = 12;
 
