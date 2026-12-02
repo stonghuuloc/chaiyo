@@ -379,4 +379,24 @@ describe('gateSteps', () => {
 			}
 		]);
 	});
+
+	it('Given_TrueFalseWithMissingAudioClip_When_Built_Then_StepIsDropped', () => {
+		// Arrange
+		const pool = [
+			{
+				id: 'x-tf-missing',
+				type: 'trueFalse',
+				tests: {},
+				prompt: { kind: 'audio', ref: 'nope' },
+				statement: 'Câu này đúng không?',
+				answer: true
+			}
+		];
+
+		// Act
+		const steps = gateSteps(content(1, pool), () => 0);
+
+		// Assert
+		expect(steps).toEqual([]);
+	});
 });
