@@ -19,7 +19,7 @@ export function mediaKeys(mock: Mock): MediaKey[] {
 		.map((_, i): MediaKey => {
 			const key = clipKey(mock.id, i + 1);
 			return {
-				src: `prototype/audio/${dir(mock.id)}/${key.slice(key.lastIndexOf('/') + 1)}.mp3`,
+				src: `prototype/audio/${key}.mp3`,
 				key: `${key}.mp3`,
 				type: 'audio/mpeg'
 			};

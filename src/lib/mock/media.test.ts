@@ -10,10 +10,16 @@ const clips = keys.filter((k) => k.type === 'audio/mpeg');
 const pics = keys.filter((k) => k.type === 'image/png');
 
 describe('mock media keys', () => {
+	it('Given_GeneratedClips_Then_UploadReadsGeneratorPaths', () => {
+		expect(clips.map((clip) => clip.src)).toEqual(
+			clips.map((clip) => `prototype/audio/${clip.key}`)
+		);
+	});
+
 	it('Given_H1Mock_Then_20Clips_Q01ToQ20', () => {
 		expect(clips).toHaveLength(20);
 		expect(clips[0]).toEqual({
-			src: 'prototype/audio/mock-h1/q01.mp3',
+			src: `prototype/audio/${clips[0].key}`,
 			key: 'mock/h1-mock-1/q01.mp3',
 			type: 'audio/mpeg'
 		});
