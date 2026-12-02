@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { handleSpeech } from './handler';
 import meiguanxi from './fixtures/azure-meiguanxi.json';
+import { concatAt, flat, glide, RATE, tone, wavBytes } from './fixtures/synth';
 
 const KEY = 'secret-azure-key-123';
 const cors = (r: Response) => r.headers.get('access-control-allow-origin');
@@ -221,9 +222,9 @@ describe('handleSpeech score azure', () => {
 		expect(res.status).toBe(200);
 		expect(await res.json()).toEqual({
 			syllables: [
-				{ hanzi: '没', syl: 'méi', ok: true },
-				{ hanzi: '关', syl: 'guān', ok: true },
-				{ hanzi: '系', syl: 'xi', ok: true }
+				{ hanzi: '没', syl: 'méi', ok: true, tone: { expected: 2, heard: null, match: null } },
+				{ hanzi: '关', syl: 'guān', ok: true, tone: { expected: 1, heard: null, match: null } },
+				{ hanzi: '系', syl: 'xi', ok: true, tone: { expected: 5, heard: null, match: null } }
 			],
 			score: 100
 		});
@@ -337,5 +338,52 @@ describe('handleSpeech score azure', () => {
 		const fetch = azureOk({ RecognitionStatus: 'Success' });
 		const res = await handleSpeech(await scoreReq(valid()), deps({ fetch }));
 		expect(res.status).toBe(422);
+	});
+});
+
+const synthMeiGuanxi = () => {
+	const at = (t: number) => Math.round(t * RATE);
+	return wavBytes(
+		concatAt(
+			[
+				{ at: at(0.05), samples: tone(glide(180, 260), 0.31) },
+				{ at: at(0.37), samples: tone(flat(220), 0.27) },
+				{ at: at(0.65), samples: tone(glide(260, 160), 0.4) }
+			],
+			at(1.2)
+		)
+	);
+};
+const scoreTones = async (type: string) => {
+	const fetch = azureOk(meiguanxi);
+	const fd = form({ audio: wav(synthMeiGuanxi(), type), hanzi: '没关系。', pinyin: 'méi guānxi' });
+	const res = await handleSpeech(await scoreReq(fd), deps({ fetch }));
+	return {
+		fetch,
+		status: res.status,
+		body: (await res.json()) as { syllables: { tone: unknown }[] }
+	};
+};
+
+describe('handleSpeech score tone', () => {
+	it('Given_SynthWav_When_Score_Then_SyllablesCarryToneOneFetch', async () => {
+		const r = await scoreTones('audio/wav');
+		expect(r.status).toBe(200);
+		expect(r.fetch).toHaveBeenCalledTimes(1);
+		expect(r.body.syllables.map((s) => s.tone)).toEqual([
+			{ expected: 2, heard: 2, match: true },
+			{ expected: 1, heard: 1, match: true },
+			{ expected: 5, heard: 4, match: false }
+		]);
+	});
+
+	it('Given_Ogg_When_Score_Then_200ToneHeardNull', async () => {
+		const r = await scoreTones('audio/ogg');
+		expect(r.status).toBe(200);
+		expect(r.body.syllables.map((s) => s.tone)).toEqual([
+			{ expected: 2, heard: null, match: null },
+			{ expected: 1, heard: null, match: null },
+			{ expected: 5, heard: null, match: null }
+		]);
 	});
 });
