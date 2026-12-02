@@ -73,7 +73,7 @@ let n = 0, timer = null, left = 0;
 // listening clips: scripts/build-mock-audio.py (lesson word voice)
 const clip = new Audio();
 function say(i, btn) {
-  clip.pause(); clip.src = `audio/mock-h1/q${String(i + 1).padStart(2, '0')}.mp3`;
+  clip.pause(); clip.src = `audio/mock/h1-mock-1/q${String(i + 1).padStart(2, '0')}.mp3`;
   btn?.classList.add('on'); clip.onended = clip.onerror = () => btn?.classList.remove('on');
   clip.play().catch(() => btn?.classList.remove('on'));
 }

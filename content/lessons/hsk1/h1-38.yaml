@@ -143,6 +143,7 @@ sections:
           grammar:
             - h1-g81
         tiles:
+          - 有
           - 歌
           - 很
           - 好听
@@ -521,6 +522,7 @@ gate:
         grammar:
           - h1-g81
       tiles:
+        - 有
         - 歌
         - 很
         - 好听

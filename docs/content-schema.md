@@ -345,7 +345,7 @@ interface PrimerSection {
 | `grammar_points` | `id` | |
 | `lessons` | `id` | `(level, order)` unique; JSONB `sections` (ids only) |
 | `lesson_words` / `lesson_grammar` | pair | backlinks, Roadmap counts |
-| `questions` | `id` | JSONB body; `lesson_id`, `role` = drill / dialogue / listen / gate / mock |
+| `questions` | `id` | JSONB body; `lesson_id`, `role` = drill / dialogue / listen / gate / mock; one `mock` row per Mock (`id` = `lesson_id` = mock id, body = the Mock) |
 | `dictionary` | `id` | 122k thin rows; `word_id` nullable |
 | `content_versions` | `sha` | one row per import; questions are never deleted, so old Attempts still resolve |
 
@@ -370,4 +370,4 @@ Content tables: `select` for authenticated Learners, no writes (RLS). Attempts r
 1. ~~Single chars inside compounds~~ **Decided 2026-11-02:** a single char that also appears inside a compound is listed in `sections.words` next to the compound (你 next to 你好) only when the lesson teaches it on its own: it is a whole token of one of the lesson's grammar `pattern`s (split on whitespace, `/`, `+`, brackets and full-width punctuation), or a drill, dialogue or listenSpeak question names it in `tests.words` (the gate pool does not count). Bài 1: 你 sits inside 你好 and 你们, 好 sits inside 你好, and both are tokens of h1-g01's `你 / 您 / 你们 + 好` (好 is also tested by listenSpeak `q-h1-01-l01`), so it keeps 10 ids. Lint 8 checks it.
 2. ~~Grammar point ids~~ **Decided 2026-10-26:** ids stay our own `h<L>-gNN`; each point carries `std` = the GF 0025-2021 item numbers it teaches. Lint: no item above the lesson level; when any point in the lesson has a non-empty `std`, at least one item at exactly the lesson level (`std: []` = vocabulary pattern, exempt). **Revised 2026-11-11:** the exemption is gone: every lesson needs at least one item at exactly its level, so no lesson teaches only vocabulary patterns.
 3. ~~Cast voice per member (and gender) waits on the VoiceStudio spike.~~ **Decided 2026-11-08:** [ADR 0003](adr/0003-tts-engine.md): redpanda redpanda-1, takin takin-3, narrator narrator-1.
-4. Mock Test sections need a `MockSection` type (timing, play limits, HSKK parts); deferred to P2.
+4. ~~Mock Test sections need a `MockSection` type (timing, play limits, HSKK parts); deferred to P2.~~ **Decided 2026-12-01:** one YAML per mock under `content/mock/hsk<L>/<id>.yaml`, zod `Mock` = `{kind: mock, id, level, title, sections}`; `MockSection` = `{key: nghe | doc, title, minutes, plays?, parts}`; a part = `{type, ask, opts?, items}` with `type` pic3 / ans3 / pic6 / qa3 / rpic6 / reply6 / gap6 / star3; an item = `{say | text, q?, opts?, ans, why}`. Shared-bank parts (pic6, rpic6, reply6, gap6) keep the options on the part, the others on each item; `ans` must be one of them. The bundle sink writes `<sha>/<id>.json` = `{sha, mock}` and lists it under `manifest.mocks`. HSKK parts wait for the speaking mock.

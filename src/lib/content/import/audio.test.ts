@@ -39,7 +39,9 @@ const empty: Input = {
 	chars: [],
 	grammar: [],
 	questions: [],
-	syllables: []
+	syllables: [],
+	mocks: [],
+	mockText: []
 };
 
 const primer = (cards: { syllables: unknown[]; pairs?: unknown[] }[]) =>

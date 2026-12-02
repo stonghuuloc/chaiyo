@@ -15,6 +15,7 @@
 		"test:unit": "vitest",
 		"test": "vitest --run --passWithNoTests",
 		"test:coverage": "vitest --run --coverage",
+		"test:design": "vitest --run --project server src/lib/styles src/lib/shell/layout.test.ts",
 		"lint:content": "tsx scripts/lint-content.ts",
 		"import:content": "tsx scripts/import-content.ts",
 		"render:audio": "tsx scripts/render-audio.ts",
@@ -65,6 +66,11 @@
 		"vitest": "^4.1.8",
 		"yaml": "^2.9.1"
 	},
+	"pnpm": {
+		"overrides": {
+			"minimatch@<11.0.7": ">=11.0.7"
+		}
+	},
 	"imports": {
 		"#lib": "./src/lib/index.js",
 		"#lib/*": "./src/lib/*"
@@ -76,10 +82,5 @@
 		"hanzi-writer": "^3.7.3",
 		"ts-fsrs": "^6.0.0",
 		"zod": "^4.6.7"
-	},
-	"pnpm": {
-		"overrides": {
-			"minimatch@>=11.0.0 <11.0.7": "^11.0.7"
-		}
 	}
 }

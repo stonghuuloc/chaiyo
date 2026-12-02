@@ -222,6 +222,8 @@ describe('render', () => {
 			grammar: [],
 			questions: [],
 			syllables: [],
+			mocks: [],
+			mockText: [],
 			words: [{ id: '好', hanzi: '好' } as Parameters<typeof audioManifest>[0]['words'][number]]
 		});
 		const bucket = fakeBucket();

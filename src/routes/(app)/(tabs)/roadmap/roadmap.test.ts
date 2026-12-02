@@ -1,7 +1,7 @@
 import { CURRICULUM, LESSONS } from '#lib/curriculum/index.js';
 import { initialState, type State } from '#lib/study/index.js';
 import { describe, expect, it } from 'vitest';
-import { examToast, jumpTarget, lockToast, roadmapLevel } from './roadmap';
+import { examTap, examToast, jumpTarget, lockToast, roadmapLevel } from './roadmap';
 
 const lastWritten = Math.max(...LESSONS.filter((l) => l.level === 1).map((l) => l.n));
 
@@ -216,8 +216,8 @@ describe('roadmapLevel', () => {
 		expect(view.exams).toEqual({
 			note: true,
 			rows: [
-				{ part: 'viet', level: 3, last: 68, status: 'locked' },
-				{ part: 'noi', level: 3, last: 68, status: 'locked' }
+				{ part: 'viet', level: 3, last: 68, status: 'after' },
+				{ part: 'noi', level: 3, last: 68, status: 'after' }
 			]
 		});
 	});
@@ -227,7 +227,7 @@ describe('roadmapLevel', () => {
 		const view = roadmapLevel(reference(), 2);
 
 		// Assert
-		expect(view.exams).toEqual({ note: false, rows: [{ level: 2, last: 41, status: 'locked' }] });
+		expect(view.exams).toEqual({ note: false, rows: [{ level: 2, last: 41, status: 'after' }] });
 	});
 
 	it('Given_AllHsk1OutlinePassed_When_Level1_Then_ExamOpen', () => {
@@ -247,7 +247,7 @@ describe('roadmapLevel', () => {
 		expect(view.exams?.rows).toEqual([{ level: 1, last: lastWritten, status: 'open' }]);
 	});
 
-	it('Given_Hsk1LastPassedButLevelAbove_When_Level2_Then_ExamLocked', () => {
+	it('Given_Hsk1LastPassedButLevelAbove_When_Level2_Then_ExamAfter', () => {
 		// Arrange
 		const state = reference();
 		state.lessons['h2-27'] = { unlocked: false, passed: true, done: [] };
@@ -256,7 +256,44 @@ describe('roadmapLevel', () => {
 		const view = roadmapLevel(state, 2);
 
 		// Assert
-		expect(view.exams?.rows[0].status).toBe('locked');
+		expect(view.exams?.rows[0].status).toBe('after');
+	});
+
+	it('Given_Hsk1Learner_When_Level2_Then_MockRowAfter', () => {
+		expect(roadmapLevel(placed(), 2).exams?.rows).toEqual([
+			{ level: 2, last: 41, status: 'after' }
+		]);
+	});
+
+	it('Given_PlacedIntoHsk2_When_Level2_Then_MockRowLocked', () => {
+		const state = placed();
+		state.placed = 1;
+		expect(roadmapLevel(state, 2).exams?.rows[0].status).toBe('locked');
+	});
+
+	it('Given_OpenMockRow_When_Tap_Then_GoKThi', () => {
+		expect(examTap({ level: 1, last: 5, status: 'open' })).toEqual({ thi: 1 });
+	});
+
+	it('Given_LockedRow_When_Tap_Then_Toast', () => {
+		expect(examTap({ level: 1, last: 5, status: 'locked' })).toEqual({
+			toast: 'Qua Bài 5 để mở thi thử HSK 1'
+		});
+	});
+
+	it('Given_AfterMockRow_When_Tap_Then_ToastMatchesSub', () => {
+		expect(examTap({ level: 2, last: 41, status: 'after' })).toEqual({
+			toast: 'mở khi đỗ thi thử HSK 1'
+		});
+		expect(examTap({ part: 'viet', level: 3, last: 68, status: 'after' })).toEqual({
+			toast: 'Qua Bài 68 để mở thi thử HSK 3'
+		});
+	});
+
+	it('Given_OpenPartRow_When_Tap_Then_Toast', () => {
+		expect(examTap({ part: 'noi', level: 3, last: 68, status: 'open' })).toEqual({
+			toast: 'Thi thử HSK 3 sắp ra mắt.'
+		});
 	});
 
 	it('Given_LockReasons_When_LockToast_Then_ThreeCopies', () => {

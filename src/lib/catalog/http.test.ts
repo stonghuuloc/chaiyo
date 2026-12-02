@@ -234,3 +234,42 @@ describe('httpSource', () => {
 		expect(e.id).toBe('current');
 	});
 });
+
+describe('httpSource mock', () => {
+	it('Given_MockJson_When_Mock_Then_Bundle', async () => {
+		const f = await fakeFetch();
+		const m = await createCatalog(httpSource(f.fetch)).mock('m-test');
+		expect(m.contentSha).toBe(f.sha);
+		expect(m.mock.id).toBe('m-test');
+		expect(m.mock.sections).toHaveLength(1);
+		expect(f.urls).toEqual(['/content/current.json', `/content/${f.sha}/m-test.json`]);
+	});
+
+	it('Given_NoSections_When_Mock_Then_Malformed', async () => {
+		const { sha } = await fakeFetch();
+		const catalog = await load({
+			[`/content/${sha}/m-test.json`]: () => Response.json({ sha, mock: { id: 'm-test' } })
+		});
+		const e = await rejection(catalog.mock('m-test'));
+		expect([e.code, e.id]).toEqual(['malformed', 'm-test']);
+	});
+
+	it('Given_404_When_Mock_Then_NotFound', async () => {
+		const e = await rejection((await load()).mock('h9-mock-1'));
+		expect([e.code, e.id]).toEqual(['not-found', 'h9-mock-1']);
+	});
+
+	it('Given_MockJsonNoThin_When_Mock_Then_Malformed', async () => {
+		const { sha } = await fakeFetch();
+		const catalog = await load({
+			[`/content/${sha}/m-test.json`]: () =>
+				Response.json({
+					sha,
+					mock: { id: 'm-test', sections: [] },
+					sentences: []
+				})
+		});
+		const e = await rejection(catalog.mock('m-test'));
+		expect([e.code, e.id]).toEqual(['malformed', 'm-test']);
+	});
+});

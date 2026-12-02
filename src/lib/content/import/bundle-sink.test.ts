@@ -34,7 +34,7 @@ describe('createBundleSink', () => {
 		expect(json('current.json')).toEqual({ sha: c.sha });
 		expect(readdirSync(out).sort()).toEqual(['current.json', c.sha].sort());
 		expect(readdirSync(join(out, c.sha)).sort()).toEqual(
-			['audio-manifest.json', 'h0-00.json', 'h1-01.json', 'manifest.json'].sort()
+			['audio-manifest.json', 'h0-00.json', 'h1-01.json', 'm-test.json', 'manifest.json'].sort()
 		);
 		expect(json(c.sha, 'h1-01.json')).toEqual(buildBundle(c, 'h1-01'));
 		expect(json(c.sha, 'audio-manifest.json')).toEqual({ sha: c.sha, entries: c.audio });
@@ -45,6 +45,35 @@ describe('createBundleSink', () => {
 			expect(l.file).toBe(`${l.id}.json`);
 			expect(l.bytes).toBe(statSync(join(out, c.sha, l.file)).size);
 		}
+	});
+
+	it('Given_Mock_When_Write_Then_MockFileAndManifestEntry', async () => {
+		const c = await loadOk();
+		await createBundleSink(out).write(c);
+		expect(json(c.sha, 'm-test.json')).toEqual({
+			sha: c.sha,
+			mock: c.mocks[0],
+			sentences: c.mockText[0].sentences,
+			thin: c.mockText[0].thin
+		});
+		expect(json(c.sha, 'manifest.json').mocks).toEqual([
+			{
+				id: 'm-test',
+				level: 1,
+				file: 'm-test.json',
+				bytes: statSync(join(out, c.sha, 'm-test.json')).size
+			}
+		]);
+	});
+
+	it('Given_Mock_When_Write_Then_FileHasSentencesAndThin', async () => {
+		const c = await loadOk();
+		await createBundleSink(out).write(c);
+		const body = json(c.sha, 'm-test.json');
+		expect(body.sentences).toEqual(c.mockText[0].sentences);
+		expect(body.thin.map((t: { hanzi: string }) => t.hanzi)).toEqual(
+			expect.arrayContaining(['你', '好'])
+		);
 	});
 
 	it('the h1-01 bundle holds the lesson, its words, chars, sentences and questions', async () => {

@@ -1,11 +1,12 @@
 import type { ThinEntry } from '../content/derive/dictionary';
-import type { Bundle } from '../content/import/bundle';
+import type { Bundle, MockBundle } from '../content/import/bundle';
 import type { ImportedSentence, ImportedWord } from '../content/import/sink';
-import type { Char, GrammarPoint, Lesson, Primer, Question } from '../content/schemas';
+import type { Char, GrammarPoint, Lesson, Mock, Primer, Question } from '../content/schemas';
 
 export type CatalogSource = {
 	current(): Promise<string>;
 	bundle(sha: string, lessonId: string): Promise<Bundle>;
+	mock?(sha: string, mockId: string): Promise<MockBundle>;
 };
 
 export type CatalogErrorCode = 'not-found' | 'offline' | 'malformed';
@@ -43,6 +44,7 @@ export type Catalog = {
 	lookup(sentenceId: string, tapIndex: number): Promise<LookupHit>;
 	find(hanzi: string): Promise<{ word: CatalogWord | null; char: CatalogChar | null }>;
 	thin(hanzi: string): Promise<ThinEntry | null>;
+	mock(id: string): Promise<{ contentSha: string; mock: Mock }>;
 };
 
 const toLessonContent = (b: Bundle): LessonContent => {
@@ -81,6 +83,7 @@ export function createCatalog(
 	teaches: (hanzi: string) => string | undefined = () => undefined
 ): Catalog {
 	const loaded = new Map<string, Bundle>();
+	const mocks = new Map<string, MockBundle>();
 	// The sha read by the most recently started lesson() call. current() answers can arrive out of
 	// order, so a call sets it only if no later-started call has already set it.
 	let started = 0;
@@ -93,6 +96,24 @@ export function createCatalog(
 			if (hit !== undefined) return { hit, sha: b.sha };
 		}
 		return undefined;
+	};
+
+	const hitIn = (
+		src: { sha: string; thin: ThinEntry[] },
+		sentence: { id: string; hanzi: string; seg: string[] },
+		sentenceId: string,
+		tapIndex: number
+	): LookupHit => {
+		if (sentence.seg.join('') !== sentence.hanzi) throw new CatalogError('malformed', sentenceId);
+		const miss = new CatalogError('not-found', `${sentenceId}:${tapIndex}`);
+		const tok = tokenAt(sentence.seg, tapIndex);
+		if (!tok) throw miss;
+		const whole = src.thin.find((t) => t.hanzi === tok.token);
+		if (whole) return { ...whole, contentSha: src.sha, sentenceId, start: tok.start };
+		const ch = [...sentence.hanzi][tapIndex];
+		const part = src.thin.find((t) => t.hanzi === ch);
+		if (!part) throw miss;
+		return { ...part, contentSha: src.sha, sentenceId, start: tapIndex };
 	};
 
 	const catalog: Catalog = {
@@ -128,18 +149,20 @@ export function createCatalog(
 				const s = b.sentences.find((x) => x.id === sentenceId);
 				return s && { bundle: b, sentence: s };
 			});
-			if (!f) throw new CatalogError('not-found', sentenceId);
-			const { bundle, sentence } = f.hit;
-			if (sentence.seg.join('') !== sentence.hanzi) throw new CatalogError('malformed', sentenceId);
-			const miss = new CatalogError('not-found', `${sentenceId}:${tapIndex}`);
-			const tok = tokenAt(sentence.seg, tapIndex);
-			if (!tok) throw miss;
-			const whole = bundle.thin.find((t) => t.hanzi === tok.token);
-			if (whole) return { ...whole, contentSha: bundle.sha, sentenceId, start: tok.start };
-			const ch = [...sentence.hanzi][tapIndex];
-			const part = bundle.thin.find((t) => t.hanzi === ch);
-			if (!part) throw miss;
-			return { ...part, contentSha: bundle.sha, sentenceId, start: tapIndex };
+			if (f) return hitIn(f.hit.bundle, f.hit.sentence, sentenceId, tapIndex);
+			for (const bundle of mocks.values()) {
+				const sentence = bundle.sentences.find((x) => x.id === sentenceId);
+				if (sentence) return hitIn(bundle, sentence, sentenceId, tapIndex);
+			}
+			throw new CatalogError('not-found', sentenceId);
+		},
+		async mock(id) {
+			if (!source.mock) throw new CatalogError('not-found', id);
+			const sha = await source.current();
+			const body = await source.mock(sha, id);
+			if (body.sha !== sha || body.mock.id !== id) throw new CatalogError('malformed', id);
+			mocks.set(id, body);
+			return { contentSha: sha, mock: body.mock };
 		},
 		async thin(hanzi) {
 			return find((b) => b.thin.find((t) => t.hanzi === hanzi))?.hit ?? null;

@@ -1,4 +1,4 @@
-import type { Bundle } from '../content/import/bundle';
+import type { Bundle, MockBundle } from '../content/import/bundle';
 import { CatalogError, type CatalogSource } from './index';
 
 type Fetch = (url: string) => Promise<Response>;
@@ -50,6 +50,13 @@ const isBundle = (value: unknown): value is Bundle => {
 	);
 };
 
+const isMockBundle = (value: unknown): value is MockBundle =>
+	typeof field(value, 'sha') === 'string' &&
+	typeof field(field(value, 'mock'), 'id') === 'string' &&
+	Array.isArray(field(field(value, 'mock'), 'sections')) &&
+	Array.isArray(field(value, 'sentences')) &&
+	Array.isArray(field(value, 'thin'));
+
 /**
  * The CatalogSource served from `/content/<sha>/<id>.json` with `current.json`
  * naming the sha. Errors come from here, not from the catalog (S1 decision).
@@ -81,6 +88,11 @@ export function httpSource(fetchFn?: Fetch, base = '/content'): CatalogSource {
 		bundle: async (sha, id) => {
 			const body = await read(`${base}/${sha}/${encodeURIComponent(id)}.json`, id);
 			if (!isBundle(body)) throw new CatalogError('malformed', id);
+			return body;
+		},
+		mock: async (sha, id) => {
+			const body = await read(`${base}/${sha}/${encodeURIComponent(id)}.json`, id);
+			if (!isMockBundle(body)) throw new CatalogError('malformed', id);
 			return body;
 		}
 	};

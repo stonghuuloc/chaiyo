@@ -60,6 +60,13 @@ const placed = (): State => {
 	return state;
 };
 
+const hsk1AllPassed = (): State => {
+	const state = placed();
+	for (const l of LESSONS.filter((x) => x.level === 1))
+		state.lessons[l.id] = { unlocked: true, passed: true, done: [] };
+	return state;
+};
+
 const originalMatchMedia = window.matchMedia;
 const originalInto = Element.prototype.scrollIntoView;
 
@@ -313,6 +320,43 @@ describe('/roadmap', () => {
 		);
 		expect(exams.querySelector('[data-part=exam-end]')).toBeNull();
 		expect(page.toast()).toBe(`Qua Bài ${lastWritten} để mở thi thử HSK 1`);
+	});
+
+	it('Given_LockedHsk1_When_OpenCuoiCap_Then_SubMoKhiQuaBai', async () => {
+		hoisted.load.mockResolvedValue(ledger);
+		const page = await mountPage();
+		const row = page.one('[data-part=exams] [data-part=exam-row]')!;
+		expect(row.getAttribute('data-status')).toBe('locked');
+		expect(text(row.querySelector('[data-part=exam-note]'))).toBe(
+			`nghe · đọc · viết · mở khi qua Bài ${lastWritten}`
+		);
+	});
+
+	it('Given_Level2_When_OpenCuoiCap_Then_SubMoKhiDoHsk1', async () => {
+		at('#lv2');
+		hoisted.load.mockResolvedValue(ledger);
+		const page = await mountPage();
+		const row = page.one('[data-part=exams] [data-part=exam-row]')!;
+		row.querySelector<HTMLButtonElement>('button')!.click();
+		flushSync();
+		expect(row.getAttribute('data-status')).toBe('after');
+		expect(text(row.querySelector('[data-part=exam-note]'))).toBe('mở khi đỗ thi thử HSK 1');
+		expect(page.toast()).toBe('mở khi đỗ thi thử HSK 1');
+		expect(row.querySelector('a')).toBeNull();
+	});
+
+	it('Given_OpenHsk1Mock_When_Render_Then_LinkToKThi', async () => {
+		current = hsk1AllPassed();
+		at('#lv1');
+		hoisted.load.mockResolvedValue(ledger);
+		const page = await mountPage();
+		const row = page.one('[data-part=exams] [data-part=exam-row]')!;
+		expect(row.getAttribute('data-status')).toBe('open');
+		expect(row.querySelector('button')).toBeNull();
+		expect(row.querySelector('[data-part=exam-link]')?.getAttribute('href')).toBe(
+			'/practice/skill?k=thi&lv=1'
+		);
+		expect(text(row.querySelector('[data-part=exam-note]'))).toBe('nghe · đọc · viết');
 	});
 
 	it('Given_NextStatePublished_When_Render_Then_TextsUpdate', async () => {

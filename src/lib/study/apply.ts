@@ -23,7 +23,8 @@ export const initialState = (
 		tz: o.tz ?? 'Asia/Ho_Chi_Minh',
 		streak: { count: 0, freezes: 0 },
 		runs: {},
-		tones: { 1: zero(), 2: zero(), 3: zero(), 4: zero() }
+		tones: { 1: zero(), 2: zero(), 3: zero(), 4: zero() },
+		mocks: {}
 	};
 };
 
@@ -67,6 +68,15 @@ const tally = (s: State, a: Attempt): State =>
 				}
 			};
 
+const scored = (s: State, a: Attempt): State => {
+	const n = a.answer === undefined || a.answer.trim() === '' ? NaN : Number(a.answer);
+	if (!Number.isFinite(n)) return s;
+	const best = Math.max(s.mocks[a.questionId]?.best ?? -Infinity, n);
+	return { ...s, mocks: { ...s.mocks, [a.questionId]: { best } } };
+};
+
+export const bestMock = (s: State, id: string): number | undefined => s.mocks[id]?.best;
+
 function step(
 	state: State,
 	input: Attempt | WordSaved,
@@ -80,7 +90,11 @@ function step(
 		};
 	}
 	const scheduled = schedule(state, input, now);
-	if (!input.step || input.step.kind === 'mock') return scheduled;
+	if (input.step?.kind === 'mock')
+		return input.step.mode === 'exam'
+			? { ...scheduled, state: scored(scheduled.state, input) }
+			: scheduled;
+	if (!input.step) return scheduled;
 	const stepped = progress(scheduled.state, input.step, input);
 	const accepted = stepped.state.runs !== scheduled.state.runs;
 	const toned = accepted ? tally(stepped.state, input) : stepped.state;

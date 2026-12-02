@@ -10,6 +10,8 @@ const make = (sha: string): ImportedContent => ({
 	grammar: [],
 	questions: [],
 	syllables: [],
+	mocks: [],
+	mockText: [],
 	audio: []
 });
 

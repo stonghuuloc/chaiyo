@@ -1,6 +1,7 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { m } from '#lib/paraglide/messages.js';
-	import type { ExamRow } from './roadmap';
+	import { afterNote, examTap, type ExamRow } from './roadmap';
 
 	let {
 		exams,
@@ -17,9 +18,28 @@
 
 	const sub = (row: ExamRow) => {
 		const base = row.part === 'noi' ? m.chy49s2_sub_noi() : m.chy49s2_sub_viet();
-		return row.status === 'open' ? base : m.chy49s2_mock_after({ sub: base, last: row.last });
+		if (row.status === 'open') return base;
+		if (row.status === 'after' && !row.part) return afterNote(row.level);
+		return m.chy49s2_mock_after({ sub: base, last: row.last });
 	};
 </script>
+
+{#snippet body(row: ExamRow)}
+	<span
+		class="relative z-1 grid size-9 place-items-center rounded-[10px] bg-shaded-paper text-muted"
+	>
+		<svg class="size-[19px] fill-current" aria-hidden="true"
+			><use href="#i-regular-{row.part === 'noi' ? 'microphone' : 'diploma'}" /></svg
+		>
+	</span>
+	<span>
+		<b data-part="exam-title" class="block font-serif text-title text-graphite">{title(row)}</b>
+		<small data-part="exam-note" class="mt-0.5 block text-label text-muted">{sub(row)}</small>
+	</span>
+	<svg class="size-4 fill-current text-faint-pencil" aria-hidden="true"
+		><use href="#i-regular-caret-right" /></svg
+	>
+{/snippet}
 
 <details data-part="exams" class="group border-b border-ruled-line">
 	<summary
@@ -41,30 +61,25 @@
 				data-status={row.status}
 				class="relative before:absolute before:inset-y-0 before:left-[17px] before:w-0.5 before:bg-ruled-line first:before:top-1/2 last:before:bottom-1/2"
 			>
-				<button
-					type="button"
-					class="grid min-h-[60px] w-full cursor-pointer grid-cols-[36px_1fr_16px] items-center gap-3 py-2 text-left"
-					onclick={() => ontap(row)}
-				>
-					<span
-						class="relative z-1 grid size-9 place-items-center rounded-[10px] bg-shaded-paper text-muted"
+				{#if 'thi' in examTap(row)}
+					<!-- eslint-disable svelte/no-navigation-without-resolve -- resolve()d path plus a query -->
+					<a
+						data-part="exam-link"
+						href={resolve('/(app)/practice/skill') + '?k=thi&lv=' + row.level}
+						class="grid min-h-[60px] w-full cursor-pointer grid-cols-[36px_1fr_16px] items-center gap-3 py-2 text-left"
 					>
-						<svg class="size-[19px] fill-current" aria-hidden="true"
-							><use href="#i-regular-{row.part === 'noi' ? 'microphone' : 'diploma'}" /></svg
-						>
-					</span>
-					<span>
-						<b data-part="exam-title" class="block font-serif text-title text-graphite"
-							>{title(row)}</b
-						>
-						<small data-part="exam-note" class="mt-0.5 block text-label text-muted"
-							>{sub(row)}</small
-						>
-					</span>
-					<svg class="size-4 fill-current text-faint-pencil" aria-hidden="true"
-						><use href="#i-regular-caret-right" /></svg
+						{@render body(row)}
+					</a>
+					<!-- eslint-enable svelte/no-navigation-without-resolve -->
+				{:else}
+					<button
+						type="button"
+						class="grid min-h-[60px] w-full cursor-pointer grid-cols-[36px_1fr_16px] items-center gap-3 py-2 text-left"
+						onclick={() => ontap(row)}
 					>
-				</button>
+						{@render body(row)}
+					</button>
+				{/if}
 			</li>
 		{/each}
 		{#if exams.note}

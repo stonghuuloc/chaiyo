@@ -15,18 +15,32 @@
 
 <script lang="ts">
 	import { m } from '#lib/paraglide/messages.js';
-	import { BARS, clock, held, push } from '../../speak/hold';
+	import { BARS, clock, held, MAX_HOLD_MS, push } from '../../speak/hold';
+	import { liveScorer } from '../../speak/live';
 	import { openMic, type Mic } from '../../speak/mic';
-	import { sampleTiles } from '../../speak/sample';
+	import { scorable } from '../../speak/scorable';
+	import { ScoreFailed, type Score, type ScoreRef } from '../../speak/scorer';
+	import { toWav } from '../../speak/wav';
 	import type { StepProps } from '../types';
 
 	let { step, cta, next }: StepProps<Step> = $props();
 
-	const src = $derived(step.answer ?? step);
-	const sample = $derived(src.hanzi && src.pinyin ? sampleTiles(src.hanzi, src.pinyin) : null);
-	const free = $derived(step.answer !== undefined || step.rubric !== undefined);
+	const SCORE_TIMEOUT_MS = 15_000;
 
-	let phase = $state<'idle' | 'opening' | 'live' | 'short' | 'blocked' | 'done'>('idle');
+	const src = $derived(step.answer ?? step);
+	const ref = $derived(
+		src.hanzi && src.pinyin && scorable(src.hanzi, src.pinyin)
+			? { hanzi: src.hanzi, pinyin: src.pinyin }
+			: null
+	);
+	const free = $derived(step.answer !== undefined || step.rubric !== undefined);
+	const toneName = (n: number) => (n === 5 ? m.chy57s3_tone_neutral() : m.chy57s3_tone_n({ n }));
+
+	let phase = $state<
+		'idle' | 'opening' | 'live' | 'short' | 'blocked' | 'scoring' | 'failed' | 'done'
+	>('idle');
+	let result = $state<Score | null>(null);
+	let failure = $state<'failed' | 'unheard'>('failed');
 	let levels = $state<number[]>(Array(BARS).fill(0));
 	let elapsed = $state(0);
 
@@ -39,16 +53,17 @@
 		if (!mic || micOnAt === null) return;
 		levels = push(levels, mic.level());
 		elapsed = performance.now() - micOnAt;
-		raf = requestAnimationFrame(tick);
+		if (elapsed >= MAX_HOLD_MS) release();
+		else raf = requestAnimationFrame(tick);
 	}
 
 	async function press() {
-		if (phase !== 'idle' && phase !== 'short') return;
+		if (phase !== 'idle' && phase !== 'short' && phase !== 'failed') return;
 		const me = ++session;
 		phase = 'opening';
 		let opened: Mic;
 		try {
-			opened = await openMic();
+			opened = await openMic({ record: ref !== null });
 		} catch {
 			if (me === session) phase = 'blocked';
 			return;
@@ -69,10 +84,40 @@
 		if (phase !== 'opening' && phase !== 'live') return;
 		cancelAnimationFrame(raf);
 		session += 1;
-		phase = held(micOnAt, performance.now());
+		const state = held(micOnAt, performance.now());
+		const taken = state === 'done' && ref ? mic?.stop() : undefined;
 		mic?.close();
 		mic = undefined;
 		micOnAt = null;
+		if (taken && ref) void finish(taken, ref);
+		else phase = state;
+	}
+
+	async function finish(taken: Promise<Blob | null>, target: ScoreRef) {
+		const me = session;
+		phase = 'scoring';
+		result = null;
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		const late = new Promise<never>((_, reject) => {
+			timer = setTimeout(() => reject(new Error('timeout')), SCORE_TIMEOUT_MS);
+		});
+		const run = async () => {
+			const audio = await taken;
+			if (!audio) throw new Error('no audio');
+			return liveScorer.score(await toWav(audio), target);
+		};
+		try {
+			const scored = await Promise.race([run(), late]);
+			if (me !== session) return;
+			result = scored;
+			phase = 'done';
+		} catch (e) {
+			if (me !== session) return;
+			failure = e instanceof ScoreFailed && e.status === 422 ? 'unheard' : 'failed';
+			phase = 'failed';
+		} finally {
+			clearTimeout(timer);
+		}
 	}
 
 	$effect(() => {
@@ -80,13 +125,17 @@
 			cta({
 				label: m.lesson_continue(),
 				caret: true,
-				hint: m.speak_sample_hint(),
+				hint: '',
 				onclick: () => next()
 			});
 			return;
 		}
 		if (phase === 'blocked') {
 			cta({ label: m.lesson_speak_skip(), onclick: () => next() });
+			return;
+		}
+		if (phase === 'scoring') {
+			cta({ label: m.lesson_speak_hold(), hint: '', disabled: true, onclick: () => {} });
 			return;
 		}
 		cta({
@@ -137,41 +186,71 @@
 			{#if phase === 'live'}
 				· {m.lesson_speak_listening()}{/if}
 		</p>
-		{#if phase === 'done'}
-			{#if sample}
-				<div class="mt-4 flex gap-2">
-					{#each sample.tiles as t, i (i)}
-						<div
-							class={[
-								'relative min-w-0 flex-1 rounded-action px-1 pt-2.5 pb-2 text-center',
-								t.weak
-									? 'border-[1.5px] border-dashed border-pencil bg-shaded-paper'
-									: 'border border-ruled-line bg-white/40'
-							]}
-							data-tile
-							data-weak={t.weak || undefined}
+		{#if phase === 'done' && result}
+			<div class="mt-4 flex gap-2">
+				{#each result.syllables as t, i (i)}
+					<div
+						class={[
+							'relative min-w-0 flex-1 rounded-action px-1 pt-2.5 pb-2 text-center',
+							t.ok
+								? 'border border-ruled-line bg-white/40'
+								: 'border-[1.5px] border-dashed border-pencil bg-shaded-paper'
+						]}
+						data-tile
+						data-weak={!t.ok || undefined}
+					>
+						<span data-syl
+							><span class="block font-hanzi text-[38px] leading-tight">{t.hanzi}</span>
+							<b class="mt-0.5 block text-[15px] font-medium">{t.syl}</b></span
 						>
-							<span data-syl
-								><span class="block font-hanzi text-[38px] leading-tight">{t.hanzi}</span>
-								<b class="mt-0.5 block text-[15px] font-medium">{t.syl}</b></span
+						{#if t.ok}
+							<span
+								class="absolute top-1.5 right-1.5 grid size-[18px] place-items-center rounded-full bg-lantern-red text-white"
+								data-check
+								><svg class="size-3 fill-current" aria-hidden="true"
+									><use href="#i-bold-check" /></svg
+								></span
 							>
-							{#if !t.weak}
-								<span
-									class="absolute top-1.5 right-1.5 grid size-[18px] place-items-center rounded-full bg-lantern-red text-[10px] text-white"
-									data-check>✓</span
-								>
-							{/if}
-						</div>
-					{/each}
-				</div>
-				<p class="mt-3 text-center text-label font-semibold" data-count>
-					{m.speak_sample_count({ ok: sample.ok, total: sample.total })}
+						{/if}
+					</div>
+				{/each}
+			</div>
+			{#each result.syllables.filter((s) => s.tone?.match === false) as s, i (i)}
+				<p class="mt-2 text-label text-graphite" data-tone>
+					{m.chy57s3_tone_line({
+						hanzi: s.hanzi,
+						syl: s.syl,
+						expected: toneName(s.tone!.expected),
+						heard: toneName(s.tone!.heard!)
+					})}
 				</p>
-			{/if}
+			{/each}
+			<p class="mt-3 text-center text-[15px] text-graphite" data-count>
+				<b class="font-semibold text-ink"
+					>{m.chy57s2_count({
+						ok: result.syllables.filter((s) => s.ok).length,
+						total: result.syllables.length
+					})}</b
+				>{m.chy57s2_estimate({ score: result.score })}
+			</p>
 			<p class="mt-1 text-center text-[12.5px] text-faint-pencil" data-note>
-				{m.speak_sample_note()}
+				{m.chy57s2_uncalibrated()}
 			</p>
 		{/if}
+	{:else if phase === 'scoring'}
+		<p class="text-center text-label text-graphite">{m.chy57s2_scoring()}</p>
+	{:else if phase === 'failed'}
+		<div class="text-center">
+			<p class="text-label text-graphite">
+				{failure === 'unheard' ? m.chy57s2_unheard() : m.chy57s2_failed()}
+			</p>
+			<button
+				type="button"
+				class="mt-3 inline-flex min-h-11 items-center rounded-pill border border-ruled-line bg-white/50 px-4 text-[15px] font-medium"
+				data-skip
+				onclick={() => next()}>{m.lesson_speak_skip()}</button
+			>
+		</div>
 	{:else if phase === 'short'}
 		<p class="text-center text-label text-graphite">{m.lesson_speak_short()}</p>
 	{:else if phase === 'blocked'}
@@ -182,7 +261,7 @@
 </div>
 
 {#if free}
-	{#if phase === 'done' || phase === 'blocked'}
+	{#if phase === 'done' || phase === 'blocked' || phase === 'failed'}
 		<div class="mt-5 border-t border-ruled-line pt-4" data-reveal>
 			<h3 class="font-sans text-label font-semibold text-pencil">
 				{m.speak_reveal_title()}

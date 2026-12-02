@@ -1,0 +1,78 @@
+{
+	"RecognitionStatus": "Success",
+	"Offset": 700000,
+	"Duration": 33500000,
+	"DisplayText": "我周末去公园然后和朋友一起吃饭。",
+	"SNR": 37.947453,
+	"NBest": [
+		{
+			"Confidence": 0.90673536,
+			"Lexical": "我 周末 去 公园 然后 和朋友 一起吃饭",
+			"ITN": "我 周末 去 公园 然后 和朋友 一起吃饭",
+			"MaskedITN": "我周末去公园然后和朋友一起吃饭",
+			"Display": "我周末去公园然后和朋友一起吃饭。",
+			"AccuracyScore": 99.0,
+			"FluencyScore": 99.0,
+			"CompletenessScore": 100.0,
+			"PronScore": 99.0,
+			"Words": [
+				{
+					"Word": "我",
+					"Offset": 700000,
+					"Duration": 2300000,
+					"Confidence": 0.0,
+					"AccuracyScore": 100.0,
+					"ErrorType": "None"
+				},
+				{
+					"Word": "周末",
+					"Offset": 3100000,
+					"Duration": 3700000,
+					"Confidence": 0.0,
+					"AccuracyScore": 100.0,
+					"ErrorType": "None"
+				},
+				{
+					"Word": "去",
+					"Offset": 6900000,
+					"Duration": 1500000,
+					"Confidence": 0.0,
+					"AccuracyScore": 100.0,
+					"ErrorType": "None"
+				},
+				{
+					"Word": "公园",
+					"Offset": 8500000,
+					"Duration": 6400000,
+					"Confidence": 0.0,
+					"AccuracyScore": 100.0,
+					"ErrorType": "None"
+				},
+				{
+					"Word": "然后",
+					"Offset": 15200000,
+					"Duration": 4400000,
+					"Confidence": 0.0,
+					"AccuracyScore": 97.0,
+					"ErrorType": "None"
+				},
+				{
+					"Word": "和朋友",
+					"Offset": 19700000,
+					"Duration": 5300000,
+					"Confidence": 0.0,
+					"AccuracyScore": 97.0,
+					"ErrorType": "None"
+				},
+				{
+					"Word": "一起吃饭",
+					"Offset": 25100000,
+					"Duration": 9100000,
+					"Confidence": 0.0,
+					"AccuracyScore": 100.0,
+					"ErrorType": "None"
+				}
+			]
+		}
+	]
+}

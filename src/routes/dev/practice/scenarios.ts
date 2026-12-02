@@ -1,3 +1,4 @@
+import { MOCK_PASS, MOCKS } from '#lib/mock/index.js';
 import { initialState, type Skill, type State } from '#lib/study/index.js';
 
 const due = (state: State, skill: Skill, n: number, now: Date) => {
@@ -41,6 +42,7 @@ export const withLevel = (state: State, level: 1 | 3 | 5, ready = false): State 
 			passed: ready && l.level === level,
 			done: []
 		};
+	for (const m of MOCKS) if (m.level < level) state.mocks[m.id] = { best: MOCK_PASS };
 	return state;
 };
 

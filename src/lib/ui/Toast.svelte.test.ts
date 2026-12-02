@@ -35,4 +35,22 @@ describe('Toast timer', () => {
 		expect(early).toBe(0);
 		expect(onclose).toHaveBeenCalledTimes(1);
 	});
+
+	it('Given_ActionLabel_Then_ButtonDoesNotWrap', () => {
+		// Arrange
+		target = document.createElement('div');
+		document.body.append(target);
+
+		// Act
+		app = mount(Toast, {
+			target,
+			props: { open: true, message: 'Cài Chaiyo', actionLabel: 'Cài đặt', onaction: vi.fn() }
+		}) as Record<string, unknown>;
+		flushSync();
+
+		// Assert
+		const button = target.querySelector('button');
+		expect(button?.classList.contains('whitespace-nowrap')).toBe(true);
+		expect(button?.classList.contains('flex-none')).toBe(true);
+	});
 });

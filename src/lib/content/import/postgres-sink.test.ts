@@ -8,7 +8,12 @@ import { fixtureRefs } from '../lint/fixtures/refs';
 import { audioKey, sentenceVoice } from './audio';
 import { importContent } from './import';
 import { createPostgresSink, type SqlClient } from './postgres-sink';
-import { createMemorySink, type ImportedContent, type ImportedLesson } from './sink';
+import {
+	createMemorySink,
+	isLessonQuestion,
+	type ImportedContent,
+	type ImportedLesson
+} from './sink';
 
 const OK = join(__dirname, 'fixtures/ok');
 const MIGRATION = join(
@@ -226,7 +231,10 @@ describe('createPostgresSink', () => {
 		const bad = {
 			...a,
 			sha: 'b'.repeat(64),
-			questions: [...a.questions, { ...a.questions[0], role: 'nope' as 'drill' }]
+			questions: [
+				...a.questions,
+				{ ...a.questions.filter(isLessonQuestion)[0], role: 'nope' as 'drill' }
+			]
 		};
 		await expect(sink.write(bad)).rejects.toThrow();
 		expect(await ids('content_versions', 'sha')).toEqual([]);

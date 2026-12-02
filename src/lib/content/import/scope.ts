@@ -35,6 +35,7 @@ export function scopeFor(dir: string, roots: string[]): string[] {
 		'chars',
 		'sentences',
 		'syllables.yaml',
+		'mock',
 		...sorted(words).map((id) => `words/${id}.yaml`),
 		...sorted(grammar).map((id) => `grammar/${id}.yaml`)
 	];

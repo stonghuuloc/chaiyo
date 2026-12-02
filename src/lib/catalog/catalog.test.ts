@@ -403,3 +403,60 @@ describe('no network', () => {
 		expect(spy).not.toHaveBeenCalled();
 	});
 });
+
+describe('mock', () => {
+	it('Given_Source_When_Mock_Then_ContentShaAndMock', async () => {
+		const source = await fixtureSource();
+		const m = await createCatalog(source).mock('m-test');
+		expect(m.contentSha).toBe(await source.current());
+		expect(m.mock.id).toBe('m-test');
+	});
+
+	it('Given_404_When_Mock_Then_NotFound', async () => {
+		const e = await failure(createCatalog(await fixtureSource()).mock('nope'));
+		expect([e.code, e.id]).toEqual(['not-found', 'nope']);
+	});
+
+	it('Given_SourceWithoutMock_When_Mock_Then_NotFound', async () => {
+		const { current, bundle } = await fixtureSource();
+		const e = await failure(createCatalog({ current, bundle }).mock('m-test'));
+		expect([e.code, e.id]).toEqual(['not-found', 'm-test']);
+	});
+
+	it('Given_OtherShaOrId_When_Mock_Then_Malformed', async () => {
+		const inner = await fixtureSource();
+		const other = {
+			...inner,
+			mock: async () => ({
+				...(await inner.mock!(await inner.current(), 'm-test')),
+				sha: 'f'.repeat(64)
+			})
+		};
+		expect((await failure(createCatalog(other).mock('m-test'))).code).toBe('malformed');
+		const wrong = { ...inner, mock: async (sha: string) => inner.mock!(sha, 'm-test') };
+		const e = await failure(createCatalog(wrong).mock('m-x'));
+		expect([e.code, e.id]).toEqual(['malformed', 'm-x']);
+	});
+
+	it('Given_MockLoaded_When_Lookup_Then_EntryStart0', async () => {
+		const catalog = createCatalog(await fixtureSource());
+		await catalog.mock('m-test');
+		const hit = await catalog.lookup('m-test:你好', 0);
+		expect(hit).toMatchObject({ hanzi: '你', sentenceId: 'm-test:你好', start: 0 });
+		expect(hit.contentSha).toMatch(/^[0-9a-f]{64}$/);
+	});
+
+	it('Given_NoMockLoaded_When_Lookup_Then_NotFound', async () => {
+		const e = await failure(createCatalog(await fixtureSource()).lookup('m-test:你好', 0));
+		expect(e.code).toBe('not-found');
+	});
+
+	it('Given_LessonSentence_When_Lookup_Then_Unchanged', async () => {
+		const catalog = createCatalog(await fixtureSource());
+		await catalog.lesson('h1-01');
+		await catalog.mock('m-test');
+		const hit = await catalog.lookup('s-h1-01-01', 0);
+		expect(hit).toMatchObject({ sentenceId: 's-h1-01-01', start: 0 });
+		expect(hit.hanzi).toBeTruthy();
+	});
+});

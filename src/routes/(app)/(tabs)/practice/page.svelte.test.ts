@@ -15,6 +15,7 @@ const curriculum = {
 const build = (due: Partial<Record<Skill, number>>, unlockedTo = 1): State => {
 	const state = initialState({ curriculum });
 	for (const l of curriculum.lessons) state.lessons[l.id].unlocked = l.level <= unlockedTo;
+	state.placed = unlockedTo - 1;
 	for (const skill of ['the', 'nghe', 'viet'] as Skill[]) {
 		for (let i = 0; i < (due[skill] ?? 0); i++) {
 			const word = `${skill}${i}`;
