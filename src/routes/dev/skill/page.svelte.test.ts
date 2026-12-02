@@ -65,10 +65,10 @@ describe('dev skill harness', () => {
 			(n) => n.textContent
 		);
 		expect(notes).toEqual([
-			'Mở khi bạn qua bài cuối của HSK 1. Chưa có đề trong bản demo.',
+			'Mở khi bạn qua bài cuối của HSK 1.',
 			'Mở khi bạn đỗ thi thử HSK 1.',
 			'Mở khi bạn đỗ thi thử HSK 2.',
-			'Bạn đã đỗ cấp này, làm lại để giữ phong độ. Chưa có đề trong bản demo.'
+			'Bạn đã đỗ cấp này, làm lại để giữ phong độ.'
 		]);
 	});
 });

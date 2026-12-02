@@ -42,7 +42,7 @@
 				? thiLevel(study)
 				: currentLevel(study)
 		: undefined}
-	lv={data.lv ?? (study && data.k === 'thi' ? thiLevel(study) : undefined)}
+	lv={data.lv}
 	grade={data.session
 		? (input: GradeInput) =>
 				gradeDoan((body) => supabase.functions.invoke('grade', { body }), input)
