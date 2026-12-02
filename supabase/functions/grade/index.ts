@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { anthropicFromEnv } from '#lib/grade/anthropic.js';
 import { handleGrade } from '#lib/grade/handler.js';
+import { assess } from '#lib/speech/azure.js';
 
 const client = createClient(
 	Deno.env.get('SUPABASE_URL')!,
@@ -8,6 +9,10 @@ const client = createClient(
 );
 
 const model = anthropicFromEnv((k) => Deno.env.get(k));
+
+const key = Deno.env.get('AZURE_SPEECH_KEY');
+const region = Deno.env.get('AZURE_SPEECH_REGION');
+const cfg = key && region ? { key, region, fetch } : null;
 
 Deno.serve((req) =>
 	handleGrade(req, {
@@ -31,6 +36,7 @@ Deno.serve((req) =>
 			if (error) throw new Error(error.message);
 			return data === true;
 		},
-		model
+		model,
+		assess: cfg ? (audio, type, signal) => assess(cfg, audio, type, '', signal) : null
 	})
 );
