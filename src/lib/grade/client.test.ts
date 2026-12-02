@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { gradeDoan, gradeNoi } from './client';
+import { gradeDoan, gradeNoi, type InvokeForm } from './client';
 
 const INPUT = { kind: 'doan', level: 3, prompt: 'weekend', text: '我周末去公园。' } as const;
 const RESULT = {
@@ -67,7 +67,7 @@ const NOI_INPUT = { audio: WAV, level: 1, prompt: 'h1-family' };
 
 describe('gradeNoi', () => {
 	it('Given_Noi_Then_FormDataFourFields', async () => {
-		const invoke = vi.fn(async (_body: FormData) => ({ data: NOI, error: null }));
+		const invoke = vi.fn<InvokeForm>(async () => ({ data: NOI, error: null }));
 		expect(await gradeNoi(invoke, NOI_INPUT)).toEqual({ ok: true, result: NOI });
 		const body = invoke.mock.calls[0][0];
 		expect(body).toBeInstanceOf(FormData);

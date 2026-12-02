@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { handleGrade } from './handler';
+import { handleGrade, type Assess } from './handler';
 import weekend from './fixtures/azure-unscripted-weekend.json';
 
 const LINH = '11111111-1111-1111-1111-111111111111';
@@ -47,7 +47,7 @@ const setup = (
 	const assess =
 		o.assess === null
 			? null
-			: vi.fn(async (_audio: ArrayBuffer, _type: string, _signal: AbortSignal) => {
+			: vi.fn<Assess>(async () => {
 					if (o.assess instanceof Error) throw o.assess;
 					return (o.assess ?? weekend) as never;
 				});
