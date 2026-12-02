@@ -143,8 +143,8 @@
 	{#if writing && level !== undefined && grade}
 		<DoanFlow {level} {grade} />
 		<Button variant="outline" href={resolve('/(app)/(tabs)/practice')}>{m.skill_back()}</Button>
-	{:else if speaking && gradeNoi}
-		<NoiFlow level={level ?? 1} grade={gradeNoi} />
+	{:else if speaking && level !== undefined && gradeNoi}
+		<NoiFlow {level} grade={gradeNoi} />
 		<Button variant="outline" href={resolve('/(app)/(tabs)/practice')}>{m.skill_back()}</Button>
 	{:else}
 		<Button href={resolve('/(app)/(tabs)/practice')} caret>{m.skill_back()}</Button>

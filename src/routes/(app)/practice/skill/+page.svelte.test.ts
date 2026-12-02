@@ -272,6 +272,22 @@ describe('practice skill entry', () => {
 		expect(backLink(root).classList.contains('bg-lantern-red')).toBe(true);
 	});
 
+	it('Given_NoiSessionHsk3_When_LedgerPending_Then_NoPromptUntilLoaded', async () => {
+		// Arrange
+		current = hsk3();
+		let loaded: (l: Ledger) => void = () => {};
+		hoisted.load.mockReturnValue(new Promise<Ledger>((r) => (loaded = r)));
+		const root = await mountWithSession('noi');
+		expect(root.querySelectorAll('[data-part="prompt"], [data-rec]')).toHaveLength(0);
+		// Act
+		loaded(ledger);
+		await settle();
+		// Assert
+		expect(root.querySelector('[data-part="prompt"] [lang="zh"]')?.textContent).toBe(
+			'你有什么爱好？为什么喜欢？'
+		);
+	});
+
 	it('Given_NoiSessionHsk3_Then_Hsk3Prompt', async () => {
 		// Arrange
 		current = hsk3();
