@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { AudioType, Az } from '../speech/azure';
 import { CORS, readAudio, reply } from '../speech/upload';
-import type { Model } from './anthropic';
+import type { Model } from './opencode';
 import { noiRequest, parseNoi } from './noi';
 import { NOI_PROMPTS, PROMPTS } from './prompts';
 import { LABEL, parseRubric, rubricRequest, splitSentences } from './rubric';

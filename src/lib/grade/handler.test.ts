@@ -196,8 +196,7 @@ describe('handleGrade', () => {
 		});
 		expect(take).toHaveBeenCalledTimes(1);
 		expect(model).toHaveBeenCalledTimes(1);
-		const sent = model!.mock.calls[0] as unknown as [{ model: string; messages: unknown }];
-		expect(sent[0].model).toBe('claude-haiku-5-5');
+		const sent = model!.mock.calls[0] as unknown as [{ messages: unknown }];
 		expect(sent[0].messages).toEqual([
 			{ role: 'user', content: 'Đề: 介绍一下你的周末。\n1. 我周末去公园。\n2. 我们吃了很多饭。' }
 		]);
@@ -205,14 +204,14 @@ describe('handleGrade', () => {
 
 	it('Given_ModelThrows_Then_502TakeCalledOnceErrorLoggedWithoutText', async () => {
 		const log = vi.spyOn(console, 'error').mockImplementation(() => {});
-		const { deps, take } = setup({ model: new Error('anthropic: 500') });
+		const { deps, take } = setup({ model: new Error('opencode: 500') });
 		const { status, body } = await send(post(INPUT), deps);
 		expect(status).toBe(502);
 		expect(body).toEqual({ error: 'grade failed' });
 		expect(take).toHaveBeenCalledTimes(1);
 		expect(log).toHaveBeenCalledTimes(1);
 		const logged = log.mock.calls.flat().map(String).join(' ');
-		expect(logged).toContain('anthropic: 500');
+		expect(logged).toContain('opencode: 500');
 		expect(logged).not.toContain('公园');
 		log.mockRestore();
 	});
@@ -458,7 +457,7 @@ describe('handleGrade noi', () => {
 
 	it('Given_ModelThrows_Then_502', async () => {
 		const log = vi.spyOn(console, 'error').mockImplementation(() => {});
-		const { deps } = noiSetup({ model: new Error('anthropic: 500') });
+		const { deps } = noiSetup({ model: new Error('opencode: 500') });
 		expect((await send(await noiPost(noiForm()), deps)).status).toBe(502);
 		log.mockRestore();
 	});

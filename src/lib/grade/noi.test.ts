@@ -22,11 +22,9 @@ const hits = [
 ];
 
 describe('noiRequest', () => {
-	it('Given_H1Family_When_Request_Then_ModelEffortSchemaNoTemperature', () => {
+	it('Given_H1Family_When_Request_Then_SchemaNoTemperature', () => {
 		const r = noiRequest({ prompt: FAMILY, transcript: '我家有三口人' });
-		expect(r.model).toBe('claude-haiku-5-5');
 		expect(r.max_tokens).toBe(4000);
-		expect(r.output_config.effort).toBe('low');
 		expect(r.output_config.format.type).toBe('json_schema');
 		expect(r).not.toHaveProperty('temperature');
 	});

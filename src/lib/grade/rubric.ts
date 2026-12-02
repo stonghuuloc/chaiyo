@@ -48,9 +48,8 @@ const system = (level: number) =>
 	].join('\n');
 
 export const modelRequest = <S>(schema: S) => ({
-	model: 'claude-haiku-5-5',
 	max_tokens: 4000,
-	output_config: { effort: 'low', format: { type: 'json_schema', schema } }
+	output_config: { format: { type: 'json_schema', schema } }
 });
 
 export const rubricRequest = (o: { level: number; prompt: string; sentences: string[] }) => ({

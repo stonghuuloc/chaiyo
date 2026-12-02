@@ -4,10 +4,9 @@ import { opencodeFromEnv, opencodeModel, OPENCODE_MODEL } from './opencode';
 const KEY = 'oc-test-123';
 const SCHEMA = { type: 'object', additionalProperties: false, required: ['score'], properties: {} };
 const BODY = {
-	model: 'claude-haiku-5-5',
 	max_tokens: 4000,
 	system: 'Chấm bài.',
-	output_config: { effort: 'low', format: { type: 'json_schema', schema: SCHEMA } },
+	output_config: { format: { type: 'json_schema', schema: SCHEMA } },
 	messages: [{ role: 'user', content: 'Đề: 你好' }]
 };
 
@@ -73,9 +72,9 @@ describe('opencodeModel', () => {
 		expect(await failure(fetch)).toBe('opencode: network');
 	});
 
-	it('Given_BodyNotJson_Then_ThrowsNetwork', async () => {
+	it('Given_BodyNotJson_Then_ThrowsBadBody', async () => {
 		const fetch = vi.fn(async () => new Response('<html>', { status: 200 }));
-		expect(await failure(fetch)).toBe('opencode: network');
+		expect(await failure(fetch)).toBe('opencode: bad body');
 	});
 });
 
