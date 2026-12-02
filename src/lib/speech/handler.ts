@@ -1,5 +1,6 @@
 import { splitSyllables } from '../content/derive/pinyin';
 import { alignScore, referenceHanzi, type Azure as AzureResult } from './align';
+import { readWav } from './wav-read';
 
 const CORS = {
 	'access-control-allow-origin': '*',
@@ -81,6 +82,7 @@ async function score(az: Azure, input: Input) {
 	const ref = referenceHanzi(input.hanzi);
 	if (!ref.length || !splitSyllables(input.pinyin, ref.length).aligned)
 		return reply({ error: 'unaligned' }, 400);
+	const audio = await input.audio.arrayBuffer();
 	const r = await callAzure(
 		az.fetch,
 		`https://${az.region}.stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1?language=zh-CN&format=detailed`,
@@ -97,13 +99,20 @@ async function score(az: Azure, input: Input) {
 					EnableMiscue: true
 				})
 			},
-			body: await input.audio.arrayBuffer()
+			body: audio
 		}
 	);
 	if (r.fail) return r.fail;
 	const result = r.body as AzureResult;
 	const scored =
-		result.RecognitionStatus === 'Success' ? alignScore(result, input.hanzi, input.pinyin) : null;
+		result.RecognitionStatus === 'Success'
+			? alignScore(
+					result,
+					input.hanzi,
+					input.pinyin,
+					input.audio.type.startsWith('audio/wav') ? readWav(audio) : null
+				)
+			: null;
 	return scored ? reply(scored, 200) : reply({ error: 'no speech' }, 422);
 }
 
