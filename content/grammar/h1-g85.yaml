@@ -1,0 +1,28 @@
+id: h1-g85
+level: 1
+std:
+  - 42
+  - 11
+  - 22
+title: "Đang làm gì: 在 / 正在 / 正 + động từ, và 呢"
+pattern: chủ ngữ + 在 / 正在 / 正 + động từ (+ 呢)
+explain: |-
+  在 (tại, zài), 正在 (chính tại, zhèngzài) và 正 (chính, zhèng) đứng trước động từ để nói việc đang diễn ra. 我正在上课 = tớ đang học; 老师在开会 = thầy đang họp.
+
+  Cuối câu có thể thêm 呢 (ne) cho giọng tự nhiên hơn: 我在打球呢; 他正看书呢. Hỏi: 你在干什么呢？ = cậu đang làm gì thế?
+
+  呢 còn đứng một mình sau danh từ hay đại từ để hỏi lại: 你呢？ = còn cậu thì sao? 明天呢？ = còn ngày mai thì sao?
+examples:
+  - s-h1-40-02
+  - s-h1-40-07
+  - s-h1-40-05
+  - s-h1-40-16
+  - s-h1-40-01
+  - s-h1-40-08
+pitfalls:
+  - wrong: 我上课正在
+    right: 我正在上课
+    why: 在, 正在, 正 đứng trước động từ, không đứng sau.
+  - wrong: 我在不上课
+    right: 我不上课
+    why: Muốn phủ định thì bỏ 在 và dùng 不 (hoặc 没 cho việc đã qua), không đặt 不 sau 在.

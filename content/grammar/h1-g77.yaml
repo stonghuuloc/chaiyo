@@ -1,0 +1,22 @@
+id: h1-g77
+level: 1
+std:
+  - 12
+title: "Làm lại lần nữa: 再 + động từ"
+pattern: chủ ngữ + 再 + động từ (+ số lần)
+explain: |-
+  再 (tái, zài) đứng ngay trước động từ nghĩa là “làm thêm lần nữa”: 我再打一次电话 = tớ gọi thêm một lần nữa. 请再说一次 = làm ơn nói lại một lần nữa.
+
+  Khác h1-g58: ở đó 先…再… nói thứ tự hai việc (làm cái này trước, rồi cái kia). Ở đây 再 đứng một mình, không có 先, chỉ nói việc được lặp lại.
+examples:
+  - s-h1-36-03
+  - s-h1-36-08
+  - s-h1-36-13
+  - s-h1-36-14
+pitfalls:
+  - wrong: 我问再一次
+    right: 我再问一次
+    why: 再 đứng trước động từ, không đứng sau.
+  - wrong: 请说再一次
+    right: 请再说一次
+    why: 再 nằm giữa 请 và động từ.

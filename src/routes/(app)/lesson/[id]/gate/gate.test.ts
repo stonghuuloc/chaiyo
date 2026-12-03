@@ -348,4 +348,55 @@ describe('gateSteps', () => {
 		expect(s['t-sentence']).toMatchObject({ audio: 'dialogue/s-a', syllable: 's-a', hanzi: 's-a' });
 		expect(s['t-range']).toMatchObject({ syllable: 'méi guānxi', hanzi: '没关系', target: 9 });
 	});
+
+	it('Given_TrueFalseWithAudioPrompt_When_Built_Then_StepPlaysTheClip', () => {
+		// Arrange
+		const pool = [
+			{
+				id: 'x-tf-audio',
+				type: 'trueFalse',
+				tests: {},
+				prompt: { kind: 'audio', ref: '谢谢' },
+				statement: 'Câu này nghĩa là “cảm ơn”.',
+				answer: true
+			}
+		];
+
+		// Act
+		const steps = gateSteps(content(1, pool), () => 0);
+
+		// Assert
+		expect(steps).toEqual([
+			{
+				kind: 'choice',
+				id: 'x-tf-audio',
+				ask: m.gate_true_false_ask(),
+				title: 'Câu này nghĩa là “cảm ơn”.',
+				options: [m.gate_true(), m.gate_false()],
+				answer: m.gate_true(),
+				script: 'text',
+				audio: 'words/xiexie'
+			}
+		]);
+	});
+
+	it('Given_TrueFalseWithMissingAudioClip_When_Built_Then_StepIsDropped', () => {
+		// Arrange
+		const pool = [
+			{
+				id: 'x-tf-missing',
+				type: 'trueFalse',
+				tests: {},
+				prompt: { kind: 'audio', ref: 'nope' },
+				statement: 'Câu này đúng không?',
+				answer: true
+			}
+		];
+
+		// Act
+		const steps = gateSteps(content(1, pool), () => 0);
+
+		// Assert
+		expect(steps).toEqual([]);
+	});
 });

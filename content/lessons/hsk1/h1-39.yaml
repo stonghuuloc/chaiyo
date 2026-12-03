@@ -1,0 +1,674 @@
+id: h1-39
+level: 1
+topic: Sinh hoạt
+order: 39
+title: Buổi tối
+titleHanzi: 睡
+goal: Nói sắp làm gì với 要…了; nói làm ngay với 马上; nói chuyện ăn tối, đi ngủ, dậy và ở đâu
+scene:
+  file: lessons/h1-39.png
+  cast:
+    - redpanda
+    - takin
+  prompt: Only the red panda and the takin. Evening in a cozy bedroom, the takin yawns beside a bed with a pillow, while the red panda stands at the door holding a bowl of dinner.
+sentences:
+  - id: s-h1-39-01
+    hanzi: 你吃晚饭了吗？
+    pinyin: nǐ chī wǎnfàn le ma?
+    vi: Cậu ăn cơm tối chưa?
+    speaker: takin
+  - id: s-h1-39-02
+    hanzi: 还没吃，我马上做晚饭。
+    pinyin: hái méi chī, wǒ mǎshàng zuò wǎnfàn.
+    vi: Chưa ăn, tớ nấu cơm tối ngay đây.
+    speaker: redpanda
+  - id: s-h1-39-03
+    hanzi: 好，我去洗手间，马上回来。
+    pinyin: hǎo, wǒ qù xǐshǒujiān, mǎshàng huílai.
+    vi: Ừ, tớ đi nhà vệ sinh, quay lại ngay.
+    speaker: takin
+  - id: s-h1-39-04
+    hanzi: 晚饭要做好了。
+    pinyin: wǎnfàn yào zuò hǎo le.
+    vi: Cơm tối sắp nấu xong rồi.
+    speaker: redpanda
+  - id: s-h1-39-05
+    hanzi: 我今天没吃午饭，很饿。
+    pinyin: wǒ jīntiān méi chī wǔfàn, hěn è.
+    vi: Hôm nay tớ chưa ăn cơm trưa, đói lắm.
+    speaker: takin
+  - id: s-h1-39-06
+    hanzi: 那我们马上吃饭吧。
+    pinyin: nà wǒmen mǎshàng chī fàn ba.
+    vi: Vậy tụi mình ăn ngay đi.
+    speaker: redpanda
+  - id: s-h1-39-07
+    hanzi: 现在八点了，我要睡觉了。
+    pinyin: xiànzài bā diǎn le, wǒ yào shuìjiào le.
+    vi: Bây giờ tám giờ rồi, tớ sắp đi ngủ.
+    speaker: takin
+  - id: s-h1-39-08
+    hanzi: 你要睡了吗？
+    pinyin: nǐ yào shuì le ma?
+    vi: Cậu sắp ngủ à?
+    speaker: redpanda
+  - id: s-h1-39-09
+    hanzi: 你住在哪个房间？
+    pinyin: nǐ zhù zài nǎge fángjiān?
+    vi: Cậu ở phòng nào?
+    speaker: redpanda
+  - id: s-h1-39-10
+    hanzi: 我住在这个房间，床在这儿。
+    pinyin: wǒ zhù zài zhège fángjiān, chuáng zài zhèr.
+    vi: Tớ ở phòng này, giường ở đây.
+    speaker: takin
+  - id: s-h1-39-11
+    hanzi: 六点了，你起来吧。
+    pinyin: liù diǎn le, nǐ qǐlai ba.
+    vi: Sáu giờ rồi, cậu dậy đi.
+    speaker: redpanda
+  - id: s-h1-39-12
+    hanzi: 好，我马上起来。
+    pinyin: hǎo, wǒ mǎshàng qǐlai.
+    vi: Ừ, tớ dậy ngay.
+    speaker: takin
+  - id: s-h1-39-13
+    hanzi: 你还不起来，我要生气了。
+    pinyin: nǐ hái bù qǐlai, wǒ yào shēngqì le.
+    vi: Cậu còn chưa chịu dậy, tớ sắp giận rồi đó.
+    speaker: redpanda
+  - id: s-h1-39-14
+    hanzi: 别生气，我起来了。
+    pinyin: bié shēngqì, wǒ qǐlai le.
+    vi: Đừng giận, tớ dậy rồi.
+    speaker: takin
+  - id: s-h1-39-15
+    hanzi: 我要去洗手间了。
+    pinyin: wǒ yào qù xǐshǒujiān le.
+    vi: Tớ sắp đi nhà vệ sinh.
+  - id: s-h1-39-16
+    hanzi: 我们马上吃午饭。
+    pinyin: wǒmen mǎshàng chī wǔfàn.
+    vi: Tụi mình ăn trưa ngay.
+sections:
+  warmup: {}
+  words:
+    ids:
+      - 睡
+      - 床
+      - 起来
+      - 生气
+      - 晚饭
+      - 午饭
+      - 洗手间
+      - 住
+  grammar:
+    ids:
+      - h1-g83
+      - h1-g78
+    drills:
+      - id: q-h1-39-g01
+        type: choice
+        tests:
+          grammar:
+            - h1-g83
+        prompt:
+          kind: vi
+          text: Tớ sắp đi ngủ rồi.
+        optionKind: hanzi
+        options:
+          - 我要睡觉了
+          - 我睡觉要了
+          - 要我睡觉了
+        answer: 0
+      - id: q-h1-39-g02
+        type: trueFalse
+        tests:
+          grammar:
+            - h1-g83
+        prompt:
+          kind: vi
+          text: Câu này đúng không?
+        statement: 我睡觉要了。
+        answer: false
+      - id: q-h1-39-g03
+        type: order
+        tests:
+          words:
+            - 洗手间
+          grammar:
+            - h1-g83
+        tiles:
+          - 我
+          - 要
+          - 去
+          - 洗手间
+          - 了
+        answer: s-h1-39-15
+      - id: q-h1-39-g04
+        type: choice
+        tests:
+          words:
+            - 晚饭
+          grammar:
+            - h1-g78
+        prompt:
+          kind: vi
+          text: Tớ nấu cơm tối ngay.
+        optionKind: hanzi
+        options:
+          - 我马上做晚饭
+          - 我做马上晚饭
+          - 我做晚饭马上
+        answer: 0
+      - id: q-h1-39-g05
+        type: trueFalse
+        tests:
+          words:
+            - 洗手间
+          grammar:
+            - h1-g78
+        prompt:
+          kind: vi
+          text: Câu này đúng không?
+        statement: 我去马上洗手间。
+        answer: false
+      - id: q-h1-39-g06
+        type: order
+        tests:
+          words:
+            - 午饭
+          grammar:
+            - h1-g78
+        tiles:
+          - 我们
+          - 马上
+          - 吃
+          - 午饭
+        answer: s-h1-39-16
+      - id: q-h1-39-g07
+        type: choice
+        tests:
+          words:
+            - 床
+        prompt:
+          kind: vi
+          text: giường
+        optionKind: hanzi
+        options:
+          - 床
+          - 住
+          - 睡
+          - 饭
+        answer: 0
+      - id: q-h1-39-g08
+        type: choice
+        tests:
+          words:
+            - 生气
+        prompt:
+          kind: vi
+          text: Đừng giận.
+        optionKind: hanzi
+        options:
+          - 别生气
+          - 别起来
+          - 别睡觉
+        answer: 0
+  dialogue:
+    parts:
+      - title: Nấu cơm tối
+        lines:
+          - s-h1-39-01
+          - s-h1-39-02
+          - s-h1-39-03
+          - s-h1-39-04
+      - title: Đi ngủ
+        lines:
+          - s-h1-39-05
+          - s-h1-39-06
+          - s-h1-39-07
+          - s-h1-39-08
+          - s-h1-39-09
+          - s-h1-39-10
+      - title: Sáng hôm sau
+        lines:
+          - s-h1-39-11
+          - s-h1-39-12
+          - s-h1-39-13
+          - s-h1-39-14
+    questions:
+      - id: q-h1-39-d01
+        type: choice
+        ask: Gấu trúc đỏ làm gì ngay bây giờ?
+        tests:
+          words:
+            - 晚饭
+          grammar:
+            - h1-g78
+        prompt:
+          kind: audio
+          ref: s-h1-39-02
+        optionKind: vi
+        options:
+          - Nấu cơm tối
+          - Đi ngủ
+          - Đi nhà vệ sinh
+        answer: 0
+      - id: q-h1-39-d02
+        type: choice
+        ask: Takin sắp làm gì?
+        tests:
+          grammar:
+            - h1-g83
+        prompt:
+          kind: audio
+          ref: s-h1-39-07
+        optionKind: vi
+        options:
+          - Đi ngủ
+          - Ăn cơm
+          - Dậy
+        answer: 0
+      - id: q-h1-39-d03
+        type: choice
+        ask: Vì sao gấu trúc đỏ sắp giận?
+        tests:
+          words:
+            - 起来
+            - 生气
+          grammar:
+            - h1-g83
+        prompt:
+          kind: audio
+          ref: s-h1-39-13
+        optionKind: vi
+        options:
+          - Takin chưa chịu dậy
+          - Takin chưa ăn cơm
+          - Takin không ở phòng
+        answer: 0
+  listenSpeak:
+    items:
+      - id: q-h1-39-l01
+        type: tone
+        tests:
+          words:
+            - 睡
+          tone: true
+        prompt:
+          kind: audio
+          ref: 睡
+        syllable: 0
+        answer: 4
+      - id: q-h1-39-l02
+        type: choice
+        tests:
+          words:
+            - 洗手间
+        prompt:
+          kind: audio
+          ref: 洗手间
+        optionKind: hanzi
+        options:
+          - 洗手间
+          - 晚饭
+          - 午饭
+          - 床
+        answer: 0
+      - id: q-h1-39-l03
+        type: choice
+        tests:
+          words:
+            - 床
+        prompt:
+          kind: audio
+          ref: 床
+        optionKind: hanzi
+        options:
+          - 床
+          - 住
+          - 睡
+          - 生气
+        answer: 0
+      - id: q-h1-39-s01
+        type: readAloud
+        tests:
+          grammar:
+            - h1-g83
+          tone: true
+        sentence: s-h1-39-07
+      - id: q-h1-39-f01
+        type: freeAnswer
+        tests:
+          grammar:
+            - h1-g83
+        prompt:
+          kind: vi
+          text: Nói là cậu sắp đi ngủ.
+        rubric:
+          - Dùng chủ ngữ + 要 + động từ + 了
+        answer: s-h1-39-07
+  writing:
+    chars:
+      - 睡
+      - 床
+      - 起
+gate:
+  draw: 10
+  pool:
+    - id: q-h1-39-x01
+      type: choice
+      tests:
+        words:
+          - 睡
+      prompt:
+        kind: hanzi
+        ref: 睡
+      optionKind: vi
+      options:
+        - ngủ
+        - giường
+        - ở
+        - giận
+      answer: 0
+    - id: q-h1-39-x02
+      type: choice
+      tests:
+        words:
+          - 床
+      prompt:
+        kind: hanzi
+        ref: 床
+      optionKind: vi
+      options:
+        - giường
+        - ngủ
+        - bữa tối
+        - nhà vệ sinh
+      answer: 0
+    - id: q-h1-39-x03
+      type: choice
+      tests:
+        words:
+          - 起来
+      prompt:
+        kind: hanzi
+        ref: 起来
+      optionKind: vi
+      options:
+        - dậy, đứng lên
+        - đi ngủ
+        - giận
+        - ở
+      answer: 0
+    - id: q-h1-39-x04
+      type: choice
+      tests:
+        words:
+          - 生气
+      prompt:
+        kind: vi
+        text: giận, nổi giận
+      optionKind: hanzi
+      options:
+        - 生气
+        - 起来
+        - 睡
+        - 住
+      answer: 0
+    - id: q-h1-39-x05
+      type: choice
+      tests:
+        words:
+          - 晚饭
+      prompt:
+        kind: hanzi
+        ref: 晚饭
+      optionKind: vi
+      options:
+        - bữa tối
+        - bữa trưa
+        - giường
+        - nhà vệ sinh
+      answer: 0
+    - id: q-h1-39-x06
+      type: choice
+      tests:
+        words:
+          - 午饭
+      prompt:
+        kind: vi
+        text: bữa trưa
+      optionKind: hanzi
+      options:
+        - 午饭
+        - 晚饭
+        - 洗手间
+        - 床
+      answer: 0
+    - id: q-h1-39-x07
+      type: choice
+      tests:
+        words:
+          - 洗手间
+      prompt:
+        kind: hanzi
+        ref: 洗手间
+      optionKind: vi
+      options:
+        - nhà vệ sinh
+        - giường
+        - bữa trưa
+        - bữa tối
+      answer: 0
+    - id: q-h1-39-x08
+      type: choice
+      tests:
+        words:
+          - 住
+      prompt:
+        kind: vi
+        text: ở, sống (ở một nơi)
+      optionKind: hanzi
+      options:
+        - 住
+        - 睡
+        - 生气
+        - 起来
+      answer: 0
+    - id: q-h1-39-x09
+      type: choice
+      tests:
+        grammar:
+          - h1-g83
+      prompt:
+        kind: vi
+        text: Tớ sắp đi ngủ rồi.
+      optionKind: hanzi
+      options:
+        - 我要睡觉了
+        - 我睡觉要了
+        - 要我睡觉了
+      answer: 0
+    - id: q-h1-39-x10
+      type: trueFalse
+      tests:
+        grammar:
+          - h1-g83
+      prompt:
+        kind: vi
+        text: Câu này đúng không?
+      statement: 我睡觉要了。
+      answer: false
+    - id: q-h1-39-x11
+      type: order
+      tests:
+        words:
+          - 洗手间
+        grammar:
+          - h1-g83
+      tiles:
+        - 我
+        - 要
+        - 去
+        - 洗手间
+        - 了
+      answer: s-h1-39-15
+    - id: q-h1-39-x12
+      type: choice
+      tests:
+        words:
+          - 晚饭
+        grammar:
+          - h1-g78
+      prompt:
+        kind: vi
+        text: Tớ nấu cơm tối ngay.
+      optionKind: hanzi
+      options:
+        - 我马上做晚饭
+        - 我做马上晚饭
+        - 我做晚饭马上
+      answer: 0
+    - id: q-h1-39-x13
+      type: trueFalse
+      tests:
+        words:
+          - 洗手间
+        grammar:
+          - h1-g78
+      prompt:
+        kind: vi
+        text: Câu này đúng không?
+      statement: 我去马上洗手间。
+      answer: false
+    - id: q-h1-39-x14
+      type: order
+      tests:
+        words:
+          - 午饭
+        grammar:
+          - h1-g78
+      tiles:
+        - 我们
+        - 马上
+        - 吃
+        - 午饭
+      answer: s-h1-39-16
+    - id: q-h1-39-x15
+      type: choice
+      tests:
+        grammar:
+          - h1-g83
+      prompt:
+        kind: audio
+        ref: s-h1-39-07
+      optionKind: vi
+      options:
+        - Bây giờ tám giờ rồi, tớ sắp đi ngủ.
+        - Bây giờ tám giờ rồi, tớ sắp ăn cơm.
+        - Bây giờ sáu giờ rồi, tớ sắp dậy.
+      answer: 0
+    - id: q-h1-39-x16
+      type: choice
+      tests:
+        words:
+          - 起来
+          - 生气
+        grammar:
+          - h1-g83
+      prompt:
+        kind: audio
+        ref: s-h1-39-13
+      optionKind: vi
+      options:
+        - Cậu còn chưa chịu dậy, tớ sắp giận rồi đó.
+        - Cậu dậy rồi, tớ không giận.
+        - Cậu còn chưa ăn, tớ sắp đi ngủ.
+      answer: 0
+    - id: q-h1-39-x17
+      type: choice
+      tests:
+        words:
+          - 起来
+        grammar:
+          - h1-g78
+      prompt:
+        kind: audio
+        ref: s-h1-39-12
+      optionKind: vi
+      options:
+        - Ừ, tớ dậy ngay.
+        - Ừ, tớ ngủ ngay.
+        - Ừ, tớ ăn ngay.
+      answer: 0
+    - id: q-h1-39-x18
+      type: choice
+      tests:
+        words:
+          - 洗手间
+        grammar:
+          - h1-g78
+      prompt:
+        kind: audio
+        ref: s-h1-39-03
+      optionKind: vi
+      options:
+        - Ừ, tớ đi nhà vệ sinh, quay lại ngay.
+        - Ừ, tớ đi ngủ, quay lại ngay.
+        - Ừ, tớ nấu cơm, quay lại ngay.
+      answer: 0
+    - id: q-h1-39-x19
+      type: choice
+      tests:
+        words:
+          - 住
+      prompt:
+        kind: audio
+        ref: s-h1-39-09
+      optionKind: vi
+      options:
+        - Cậu ở phòng nào?
+        - Cậu ngủ phòng nào?
+        - Cậu ăn ở phòng nào?
+      answer: 0
+    - id: q-h1-39-x20
+      type: choice
+      tests:
+        words:
+          - 住
+          - 床
+      prompt:
+        kind: vi
+        text: Tớ ở phòng này, giường ở đây.
+      optionKind: hanzi
+      options:
+        - 我住在这个房间，床在这儿
+        - 我住在那个房间，床在那儿
+        - 我住在这个房间，床在那儿
+      answer: 0
+    - id: q-h1-39-x21
+      type: choice
+      tests:
+        words:
+          - 午饭
+      prompt:
+        kind: audio
+        ref: s-h1-39-05
+      optionKind: vi
+      options:
+        - Hôm nay tớ chưa ăn cơm trưa, đói lắm.
+        - Hôm nay tớ chưa ăn cơm tối, đói lắm.
+        - Hôm nay tớ ăn cơm trưa rồi, no lắm.
+      answer: 0
+    - id: q-h1-39-x22
+      type: trueFalse
+      tests:
+        words:
+          - 睡
+      prompt:
+        kind: hanzi
+        ref: 睡
+      statement: 睡 nghĩa là “ngủ”.
+      answer: true

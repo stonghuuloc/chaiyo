@@ -1,0 +1,13 @@
+hanzi: 答
+readings:
+  - pinyin: dá
+    hanviet: đáp
+radical: 竹
+ids: ⿱竹合
+strokes: 12
+mnemonic:
+  hinh: 竹 ống tre + 合 khớp → nắp ống khớp với ống = đáp lại khớp câu hỏi
+  am: '"đáp" trong trả đáp, đáp án'
+  doiThat: 回答, 答案 trên đề thi
+  tuongPhan: "≠ 合 (hé, hợp): 答 có 竹 trên đầu"
+  kind: invented

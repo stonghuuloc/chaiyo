@@ -1,0 +1,23 @@
+id: h1-g81
+level: 1
+std:
+  - 39
+title: "Câu ghép: hai vế, vế sau có 也"
+pattern: "câu 1，chủ ngữ + 也 + động từ / tính từ"
+explain: |-
+  Hai vế đứng cạnh nhau, ngăn bằng dấu phẩy, không cần từ nối: 我喜欢看电影，他喜欢听歌。
+
+  Muốn nói vế sau “cũng vậy”, đặt 也 (dã, yě) sau chủ ngữ, trước động từ hoặc tính từ: 歌很好听，电影也很好看。
+examples:
+  - s-h1-38-04
+  - s-h1-38-06
+  - s-h1-38-08
+  - s-h1-38-15
+  - s-h1-38-16
+pitfalls:
+  - wrong: 我笑了，朋友笑也了。
+    right: 我笑了，朋友也笑了。
+    why: 也 đứng sau chủ ngữ, trước động từ, không đứng cuối câu.
+  - wrong: 歌很好听，也电影很好看。
+    right: 歌很好听，电影也很好看。
+    why: 也 đứng sau chủ ngữ của vế sau, không đứng trước chủ ngữ.

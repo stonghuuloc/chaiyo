@@ -1,9 +1,16 @@
 import { flushSync, mount, tick, unmount } from 'svelte';
-import { CURRICULUM } from '#lib/curriculum/index.js';
+import { CURRICULUM, LESSONS, LEVELS } from '#lib/curriculum/index.js';
+import { outlineNumbers } from '#lib/curriculum/numbers.js';
 import type { Ledger } from '#lib/ledger/index.js';
 import { initialState, type State } from '#lib/study/index.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import Page from './+page.svelte';
+
+const draft = LEVELS.find((o) => o.level === 1)
+	?.topics.flatMap((t) => t.lessons)
+	.find((l) => !LESSONS.some((x) => x.id === l.id))?.id;
+const lastWritten = Math.max(...LESSONS.filter((l) => l.level === 1).map((l) => l.n));
+const draftN = draft ? outlineNumbers(LEVELS).get(draft) : undefined;
 
 const reference = (): State => {
 	const state = initialState({ curriculum: CURRICULUM });
@@ -50,6 +57,13 @@ const placed = (): State => {
 	for (const id of ['h1-01', 'h1-02', 'h1-03', 'h1-04', 'h1-05'])
 		state.lessons[id] = { unlocked: true, passed: true, done: [] };
 	state.lessons['h2-01'].unlocked = true;
+	return state;
+};
+
+const hsk1AllPassed = (): State => {
+	const state = placed();
+	for (const l of LESSONS.filter((x) => x.level === 1))
+		state.lessons[l.id] = { unlocked: true, passed: true, done: [] };
 	return state;
 };
 
@@ -267,18 +281,18 @@ describe('/roadmap', () => {
 		expect(location.href).toBe(href);
 	});
 
-	it('Given_ReferenceLearner_When_TapH106_Then_DraftToastAndNote', async () => {
+	it.skipIf(!draft)('Given_ReferenceLearner_When_TapDraftRow_Then_DraftToastAndNote', async () => {
 		// Arrange
 		hoisted.load.mockResolvedValue(ledger);
 		const page = await mountPage();
 
 		// Act
-		page.row('h1-06')!.querySelector<HTMLButtonElement>('button')!.click();
+		page.row(draft!)!.querySelector<HTMLButtonElement>('button')!.click();
 		flushSync();
 
 		// Assert
-		expect(page.toast()).toBe('Bài 6 đang được soạn.');
-		expect(page.rowNote('h1-06')).toBe('Đang soạn');
+		expect(page.toast()).toBe(`Bài ${draftN} đang được soạn.`);
+		expect(page.rowNote(draft!)).toBe('Đang soạn');
 	});
 
 	it('Given_ReferenceLearner_When_OpenCuoiCap_Then_ThiThuHsk1Row', async () => {
@@ -302,10 +316,10 @@ describe('/roadmap', () => {
 			'Thi thử HSK 1'
 		]);
 		expect(text(rows[0].querySelector('[data-part=exam-note]'))).toBe(
-			'nghe · đọc · viết · mở khi qua Bài 5'
+			`nghe · đọc · viết · mở khi qua Bài ${lastWritten}`
 		);
 		expect(exams.querySelector('[data-part=exam-end]')).toBeNull();
-		expect(page.toast()).toBe('Qua Bài 5 để mở thi thử HSK 1');
+		expect(page.toast()).toBe(`Qua Bài ${lastWritten} để mở thi thử HSK 1`);
 	});
 
 	it('Given_LockedHsk1_When_OpenCuoiCap_Then_SubMoKhiQuaBai', async () => {
@@ -314,7 +328,7 @@ describe('/roadmap', () => {
 		const row = page.one('[data-part=exams] [data-part=exam-row]')!;
 		expect(row.getAttribute('data-status')).toBe('locked');
 		expect(text(row.querySelector('[data-part=exam-note]'))).toBe(
-			'nghe · đọc · viết · mở khi qua Bài 5'
+			`nghe · đọc · viết · mở khi qua Bài ${lastWritten}`
 		);
 	});
 
@@ -332,7 +346,7 @@ describe('/roadmap', () => {
 	});
 
 	it('Given_OpenHsk1Mock_When_Render_Then_LinkToKThi', async () => {
-		current = placed();
+		current = hsk1AllPassed();
 		at('#lv1');
 		hoisted.load.mockResolvedValue(ledger);
 		const page = await mountPage();
@@ -357,7 +371,8 @@ describe('/roadmap', () => {
 		// Assert
 		expect(page.sum()).toBe('HSK 1 · 1/40 bài · 300 từ mới');
 		expect(page.rowNote('h1-01')).toBe('Đã xong · điểm cao nhất 85%');
-		expect(page.cardTitle()).toBe('Bài 2 · Bạn tên gì? 你叫什么名字');
+		const bai2 = LESSONS.find((l) => l.id === 'h1-02')!;
+		expect(page.cardTitle()).toBe(`Bài 2 · ${bai2.title} ${bai2.titleHanzi}`);
 		expect(page.rowNote('h1-03')).toBe('Mở khi qua Bài 2');
 	});
 

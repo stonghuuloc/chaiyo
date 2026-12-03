@@ -1,0 +1,13 @@
+hanzi: 话
+readings:
+  - pinyin: huà
+    hanviet: thoại
+radical: 言
+ids: ⿰讠舌
+strokes: 8
+mnemonic:
+  hinh: LỜI (讠) bật ra từ cái LƯỠI (舌) → LỜI THOẠI, câu chuyện.
+  am: "Hán-Việt **thoại** — rất quen: điện thoại, hội thoại, đối thoại, thoại kịch."
+  doiThat: nút gọi "电话" trên điện thoại; tab "对话" (chat) trong app nhắn tin/AI.
+  tuongPhan: 话 (讠+舌, "nói") ≠ 活 (氵+舌, "sống", chưa học) — cùng 舌 bên phải, bộ trái khác (讠 lời / 氵 nước) → nghĩa khác hẳn.
+  kind: etymology

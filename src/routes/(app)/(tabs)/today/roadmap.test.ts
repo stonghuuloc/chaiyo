@@ -1,4 +1,4 @@
-import { CURRICULUM } from '#lib/curriculum/index.js';
+import { CURRICULUM, LESSONS } from '#lib/curriculum/index.js';
 import { initialState, type State } from '#lib/study/index.js';
 import { describe, expect, it } from 'vitest';
 import { roadmapSlice } from './roadmap';
@@ -76,21 +76,21 @@ describe('roadmapSlice', () => {
 		const rows = roadmapSlice(state);
 
 		// Assert
-		expect(rows.map((r) => r.id)).toEqual(['h1-03', 'h1-04', 'h1-05', 'h2-01']);
+		expect(rows.map((r) => r.id)).toEqual(ids.slice(3, 7));
 		expect(rows.map((r) => r.status)).toEqual(['done', 'now', 'locked', 'locked']);
 	});
 
-	it('Given_Bai8Open_When_Slice_Then_ShiftLeftToFitEnd', () => {
+	it('Given_SecondLastLessonOpen_When_Slice_Then_ShiftLeftToFitEnd', () => {
 		// Arrange
-		const state = build(8, [8]);
+		const state = build(ids.length - 2, [ids.length - 2]);
 
 		// Act
 		const rows = roadmapSlice(state);
 
 		// Assert
-		expect(rows.map((r) => r.id)).toEqual(['h2-01', 'h3-01', 'h4-01', 'h5-01']);
+		expect(rows.map((r) => r.id)).toEqual(ids.slice(-4));
 		expect(rows.map((r) => r.status)).toEqual(['done', 'done', 'now', 'locked']);
-		expect(rows[3].after).toBe(94);
+		expect(rows[3].after).toBe(LESSONS.find((l) => l.id === ids.at(-2))!.n);
 	});
 
 	it('Given_PlacementUnlockedTwo_When_Slice_Then_SecondIsOpen', () => {

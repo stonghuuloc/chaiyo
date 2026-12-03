@@ -1,0 +1,13 @@
+hanzi: 正
+readings:
+  - pinyin: zhèng
+    hanviet: chính
+radical: 止
+ids: ⿱一止
+strokes: 5
+mnemonic:
+  hinh: 一 (vạch chuẩn) trên 止 (dừng chân) — dừng đúng ngay tại vạch chuẩn = "chính, đúng".
+  am: '"chính" — chính xác, chính giữa, chính thức — âm sống rất mạnh trong tiếng Việt hiện đại.'
+  doiThat: '"正在处理" (đang xử lý) trên app khi loading; "正常" trên kết quả xét nghiệm/kiểm tra.'
+  tuongPhan: ≠ 定 (đã học — cố định, quyết định) — 定 là "ổn định lâu dài", 正 là "đúng/đang diễn ra", hai nghĩa gần nhưng không hoán đổi được.
+  kind: etymology

@@ -1,0 +1,706 @@
+id: h1-40
+level: 1
+topic: Sinh hoạt
+order: 40
+title: Hoạt động hằng ngày
+titleHanzi: 忙
+goal: Nói đang làm gì với 在 / 正在 / 正 + động từ và 呢; hỏi và kể chuyện họp, thi, học, xin nghỉ
+scene:
+  file: lessons/h1-40.png
+  cast:
+    - redpanda
+    - takin
+  prompt: Only the red panda and the takin. The red panda sits at a classroom desk holding a phone to its ear; the takin stands on a sports field holding a ball and holding a phone, both talking to each other.
+sentences:
+  - id: s-h1-40-01
+    hanzi: 你在干什么呢？
+    pinyin: nǐ zài gàn shénme ne?
+    vi: Cậu đang làm gì thế?
+    speaker: takin
+  - id: s-h1-40-02
+    hanzi: 我正在上课呢。
+    pinyin: wǒ zhèngzài shàng kè ne.
+    vi: Tớ đang học đây.
+    speaker: redpanda
+  - id: s-h1-40-03
+    hanzi: 你们几点下课？
+    pinyin: nǐmen jǐ diǎn xià kè?
+    vi: Mấy giờ các cậu tan học?
+    speaker: takin
+  - id: s-h1-40-04
+    hanzi: 十一点下课，你呢？
+    pinyin: shíyī diǎn xià kè, nǐ ne?
+    vi: Mười một giờ tan học, còn cậu?
+    speaker: redpanda
+  - id: s-h1-40-05
+    hanzi: 我在打球呢。
+    pinyin: wǒ zài dǎ qiú ne.
+    vi: Tớ đang chơi bóng.
+    speaker: takin
+  - id: s-h1-40-06
+    hanzi: 你不上课吗？
+    pinyin: nǐ bú shàng kè ma?
+    vi: Cậu không đi học à?
+    speaker: redpanda
+  - id: s-h1-40-07
+    hanzi: 老师在开会，今天不上课。
+    pinyin: lǎoshī zài kāi huì, jīntiān bú shàng kè.
+    vi: Thầy đang họp, hôm nay không có tiết.
+    speaker: takin
+  - id: s-h1-40-08
+    hanzi: 明天呢？
+    pinyin: míngtiān ne?
+    vi: Còn ngày mai thì sao?
+    speaker: redpanda
+  - id: s-h1-40-09
+    hanzi: 明天要考试。
+    pinyin: míngtiān yào kǎoshì.
+    vi: Ngày mai có thi.
+    speaker: takin
+  - id: s-h1-40-10
+    hanzi: 你来考试吗？
+    pinyin: nǐ lái kǎoshì ma?
+    vi: Cậu có đến thi không?
+    speaker: takin
+  - id: s-h1-40-11
+    hanzi: 我不来，我要请假。
+    pinyin: wǒ bù lái, wǒ yào qǐng jià.
+    vi: Tớ không đến, tớ phải xin nghỉ.
+    speaker: redpanda
+  - id: s-h1-40-12
+    hanzi: 你怎么了？
+    pinyin: nǐ zěnme le?
+    vi: Cậu sao thế?
+    speaker: takin
+  - id: s-h1-40-13
+    hanzi: 我妈妈在医院。
+    pinyin: wǒ māma zài yīyuàn.
+    vi: Mẹ tớ ở bệnh viện.
+    speaker: redpanda
+  - id: s-h1-40-14
+    hanzi: 我们在上课。
+    pinyin: wǒmen zài shàng kè.
+    vi: Chúng tớ đang học.
+  - id: s-h1-40-15
+    hanzi: 他正在打电话。
+    pinyin: tā zhèngzài dǎ diànhuà.
+    vi: Anh ấy đang gọi điện thoại.
+  - id: s-h1-40-16
+    hanzi: 他正看书呢。
+    pinyin: tā zhèng kàn shū ne.
+    vi: Anh ấy đang đọc sách.
+sections:
+  warmup: {}
+  words:
+    ids:
+      - 正在
+      - 干什么
+      - 打
+      - 开会
+      - 请假
+      - 考试
+      - 上课
+      - 下课
+  grammar:
+    ids:
+      - h1-g85
+    drills:
+      - id: q-h1-40-g01
+        type: choice
+        tests:
+          words:
+            - 正在
+            - 上课
+          grammar:
+            - h1-g85
+        prompt:
+          kind: vi
+          text: Tớ đang học.
+        optionKind: hanzi
+        options:
+          - 我正在上课
+          - 我上课正在
+          - 我正上在课
+        answer: 0
+      - id: q-h1-40-g02
+        type: trueFalse
+        tests:
+          words:
+            - 上课
+          grammar:
+            - h1-g85
+        prompt:
+          kind: vi
+          text: Câu này đúng không?
+        statement: 我在正上课。
+        answer: false
+      - id: q-h1-40-g03
+        type: order
+        tests:
+          words:
+            - 正在
+            - 打电话
+          grammar:
+            - h1-g85
+        tiles:
+          - 他
+          - 正在
+          - 打电话
+        answer: s-h1-40-15
+      - id: q-h1-40-g04
+        type: choice
+        tests:
+          words:
+            - 干什么
+          grammar:
+            - h1-g85
+        prompt:
+          kind: vi
+          text: Cậu đang làm gì thế?
+        optionKind: hanzi
+        options:
+          - 你在干什么呢
+          - 你干什么在呢
+          - 你在什么干呢
+        answer: 0
+      - id: q-h1-40-g05
+        type: order
+        tests:
+          words:
+            - 打
+          grammar:
+            - h1-g85
+        tiles:
+          - 我
+          - 在
+          - 打球
+          - 呢
+        answer: s-h1-40-05
+      - id: q-h1-40-g06
+        type: choice
+        tests:
+          words:
+            - 开会
+          grammar:
+            - h1-g85
+        prompt:
+          kind: vi
+          text: Thầy đang họp.
+        optionKind: hanzi
+        options:
+          - 老师在开会
+          - 老师开会在
+          - 老师在会开
+        answer: 0
+      - id: q-h1-40-g07
+        type: choice
+        tests:
+          words:
+            - 请假
+        prompt:
+          kind: vi
+          text: Tớ phải xin nghỉ.
+        optionKind: hanzi
+        options:
+          - 我要请假
+          - 我要考试
+          - 我要上课
+        answer: 0
+      - id: q-h1-40-g08
+        type: choice
+        tests:
+          words:
+            - 下课
+        prompt:
+          kind: vi
+          text: Mấy giờ các cậu tan học?
+        optionKind: hanzi
+        options:
+          - 你们几点下课
+          - 你们几点上课
+          - 你们几点考试
+        answer: 0
+  dialogue:
+    parts:
+      - title: Đang làm gì?
+        lines:
+          - s-h1-40-01
+          - s-h1-40-02
+          - s-h1-40-03
+          - s-h1-40-04
+      - title: Lớp hay sân bóng
+        lines:
+          - s-h1-40-05
+          - s-h1-40-06
+          - s-h1-40-07
+          - s-h1-40-08
+          - s-h1-40-09
+      - title: Xin nghỉ
+        lines:
+          - s-h1-40-10
+          - s-h1-40-11
+          - s-h1-40-12
+          - s-h1-40-13
+    questions:
+      - id: q-h1-40-d01
+        type: choice
+        ask: Gấu trúc đỏ đang làm gì?
+        tests:
+          words:
+            - 正在
+            - 上课
+          grammar:
+            - h1-g85
+        prompt:
+          kind: audio
+          ref: s-h1-40-02
+        optionKind: vi
+        options:
+          - đang học
+          - đang họp
+          - đang chơi bóng
+        answer: 0
+      - id: q-h1-40-d02
+        type: choice
+        ask: Thầy giáo đang làm gì?
+        tests:
+          words:
+            - 开会
+          grammar:
+            - h1-g85
+        prompt:
+          kind: audio
+          ref: s-h1-40-07
+        optionKind: vi
+        options:
+          - đang họp
+          - đang thi
+          - đang dạy
+        answer: 0
+      - id: q-h1-40-d03
+        type: choice
+        ask: Gấu trúc đỏ hỏi gì?
+        tests:
+          grammar:
+            - h1-g85
+        prompt:
+          kind: audio
+          ref: s-h1-40-08
+        optionKind: vi
+        options:
+          - Còn ngày mai thì sao?
+          - Hôm nay thế nào?
+          - Mấy giờ tan học?
+        answer: 0
+      - id: q-h1-40-d04
+        type: choice
+        ask: Ngày mai gấu trúc đỏ định làm gì?
+        tests:
+          words:
+            - 请假
+        prompt:
+          kind: audio
+          ref: s-h1-40-11
+        optionKind: vi
+        options:
+          - xin nghỉ
+          - đi thi
+          - đi học
+        answer: 0
+  listenSpeak:
+    items:
+      - id: q-h1-40-l01
+        type: tone
+        tests:
+          words:
+            - 正在
+          tone: true
+        prompt:
+          kind: audio
+          ref: 正在
+        syllable: 0
+        answer: 4
+      - id: q-h1-40-l02
+        type: choice
+        tests:
+          words:
+            - 上课
+        prompt:
+          kind: audio
+          ref: 上课
+        optionKind: hanzi
+        options:
+          - 上课
+          - 下课
+          - 开会
+          - 考试
+        answer: 0
+      - id: q-h1-40-l03
+        type: choice
+        tests:
+          words:
+            - 请假
+        prompt:
+          kind: audio
+          ref: 请假
+        optionKind: hanzi
+        options:
+          - 请假
+          - 考试
+          - 开会
+          - 下课
+        answer: 0
+      - id: q-h1-40-s01
+        type: readAloud
+        tests:
+          grammar:
+            - h1-g85
+          tone: true
+        sentence: s-h1-40-02
+      - id: q-h1-40-f01
+        type: freeAnswer
+        tests:
+          words:
+            - 上课
+          grammar:
+            - h1-g85
+        prompt:
+          kind: vi
+          text: Nói bây giờ cậu đang làm gì.
+        rubric:
+          - Dùng 在 hoặc 正在 + động từ
+        answer: s-h1-40-14
+  writing:
+    chars:
+      - 课
+      - 考
+      - 假
+gate:
+  draw: 10
+  pool:
+    - id: q-h1-40-x01
+      type: choice
+      tests:
+        words:
+          - 正在
+      prompt:
+        kind: hanzi
+        ref: 正在
+      optionKind: vi
+      options:
+        - đang (làm gì)
+        - sắp (làm gì)
+        - đã (làm gì)
+        - không (làm gì)
+      answer: 0
+    - id: q-h1-40-x02
+      type: choice
+      tests:
+        words:
+          - 干什么
+      prompt:
+        kind: vi
+        text: làm gì?
+      optionKind: hanzi
+      options:
+        - 干什么
+        - 上课
+        - 开会
+        - 考试
+      answer: 0
+    - id: q-h1-40-x03
+      type: choice
+      tests:
+        words:
+          - 打
+      prompt:
+        kind: hanzi
+        ref: 打
+      optionKind: vi
+      options:
+        - chơi (bóng, thể thao)
+        - thi
+        - họp
+        - xin nghỉ
+      answer: 0
+    - id: q-h1-40-x04
+      type: choice
+      tests:
+        words:
+          - 开会
+      prompt:
+        kind: vi
+        text: họp
+      optionKind: hanzi
+      options:
+        - 开会
+        - 上课
+        - 请假
+        - 考试
+      answer: 0
+    - id: q-h1-40-x05
+      type: choice
+      tests:
+        words:
+          - 请假
+      prompt:
+        kind: hanzi
+        ref: 请假
+      optionKind: vi
+      options:
+        - xin nghỉ phép
+        - thi
+        - tan học
+        - đi học
+      answer: 0
+    - id: q-h1-40-x06
+      type: choice
+      tests:
+        words:
+          - 考试
+      prompt:
+        kind: vi
+        text: thi, kỳ thi
+      optionKind: hanzi
+      options:
+        - 考试
+        - 开会
+        - 请假
+        - 下课
+      answer: 0
+    - id: q-h1-40-x07
+      type: choice
+      tests:
+        words:
+          - 上课
+      prompt:
+        kind: hanzi
+        ref: 上课
+      optionKind: vi
+      options:
+        - đi học, vào lớp
+        - tan học
+        - họp
+        - xin nghỉ
+      answer: 0
+    - id: q-h1-40-x08
+      type: choice
+      tests:
+        words:
+          - 下课
+      prompt:
+        kind: vi
+        text: tan học
+      optionKind: hanzi
+      options:
+        - 下课
+        - 上课
+        - 考试
+        - 开会
+      answer: 0
+    - id: q-h1-40-x09
+      type: choice
+      tests:
+        words:
+          - 正在
+          - 上课
+        grammar:
+          - h1-g85
+      prompt:
+        kind: vi
+        text: Tớ đang học.
+      optionKind: hanzi
+      options:
+        - 我正在上课
+        - 我上课正在
+        - 我正上在课
+      answer: 0
+    - id: q-h1-40-x10
+      type: trueFalse
+      tests:
+        words:
+          - 上课
+        grammar:
+          - h1-g85
+      prompt:
+        kind: vi
+        text: Câu này đúng không?
+      statement: 我在正上课。
+      answer: false
+    - id: q-h1-40-x11
+      type: order
+      tests:
+        words:
+          - 正在
+          - 打电话
+        grammar:
+          - h1-g85
+      tiles:
+        - 他
+        - 正在
+        - 打电话
+      answer: s-h1-40-15
+    - id: q-h1-40-x12
+      type: choice
+      tests:
+        words:
+          - 干什么
+        grammar:
+          - h1-g85
+      prompt:
+        kind: vi
+        text: Cậu đang làm gì thế?
+      optionKind: hanzi
+      options:
+        - 你在干什么呢
+        - 你干什么在呢
+        - 你在什么干呢
+      answer: 0
+    - id: q-h1-40-x13
+      type: order
+      tests:
+        words:
+          - 打
+        grammar:
+          - h1-g85
+      tiles:
+        - 我
+        - 在
+        - 打球
+        - 呢
+      answer: s-h1-40-05
+    - id: q-h1-40-x14
+      type: choice
+      tests:
+        words:
+          - 开会
+        grammar:
+          - h1-g85
+      prompt:
+        kind: vi
+        text: Thầy đang họp.
+      optionKind: hanzi
+      options:
+        - 老师在开会
+        - 老师开会在
+        - 老师在会开
+      answer: 0
+    - id: q-h1-40-x15
+      type: trueFalse
+      tests:
+        words:
+          - 干什么
+        grammar:
+          - h1-g85
+      prompt:
+        kind: vi
+        text: Câu này đúng không?
+      statement: 你在干什么呢吗？
+      answer: false
+    - id: q-h1-40-x16
+      type: choice
+      tests:
+        words:
+          - 干什么
+        grammar:
+          - h1-g85
+      prompt:
+        kind: audio
+        ref: s-h1-40-01
+      optionKind: vi
+      options:
+        - Cậu đang làm gì thế?
+        - Cậu đang đi đâu thế?
+        - Cậu đang học à?
+      answer: 0
+    - id: q-h1-40-x17
+      type: choice
+      tests:
+        words:
+          - 下课
+      prompt:
+        kind: audio
+        ref: s-h1-40-03
+      optionKind: vi
+      options:
+        - Mấy giờ các cậu tan học?
+        - Mấy giờ các cậu vào học?
+        - Mấy giờ các cậu thi?
+      answer: 0
+    - id: q-h1-40-x18
+      type: choice
+      tests:
+        words:
+          - 考试
+      prompt:
+        kind: audio
+        ref: s-h1-40-09
+      optionKind: vi
+      options:
+        - Ngày mai có thi.
+        - Hôm nay có thi.
+        - Ngày mai họp.
+      answer: 0
+    - id: q-h1-40-x19
+      type: choice
+      tests:
+        words:
+          - 请假
+        grammar:
+          - h1-g85
+      prompt:
+        kind: audio
+        ref: s-h1-40-11
+      optionKind: vi
+      options:
+        - Tớ không đến, tớ phải xin nghỉ.
+        - Tớ không đến, tớ phải đi thi.
+        - Tớ sẽ đến học.
+      answer: 0
+    - id: q-h1-40-x20
+      type: choice
+      tests:
+        words:
+          - 下课
+        grammar:
+          - h1-g85
+      prompt:
+        kind: audio
+        ref: s-h1-40-04
+      optionKind: vi
+      options:
+        - Mười một giờ tan học, còn cậu?
+        - Mười giờ tan học, còn cậu?
+        - Mười một giờ vào học, còn cậu?
+      answer: 0
+    - id: q-h1-40-x21
+      type: choice
+      tests:
+        words:
+          - 正在
+          - 上课
+        grammar:
+          - h1-g85
+      prompt:
+        kind: audio
+        ref: s-h1-40-02
+      optionKind: vi
+      options:
+        - Tớ đang học đây.
+        - Tớ đang họp đây.
+        - Tớ đang thi đây.
+      answer: 0
+    - id: q-h1-40-x22
+      type: choice
+      tests:
+        grammar:
+          - h1-g85
+      prompt:
+        kind: audio
+        ref: s-h1-40-08
+      optionKind: vi
+      options:
+        - Còn ngày mai thì sao?
+        - Còn hôm nay thì sao?
+        - Mai cậu đi học à?
+      answer: 0

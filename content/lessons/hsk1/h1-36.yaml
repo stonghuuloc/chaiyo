@@ -1,0 +1,680 @@
+id: h1-36
+level: 1
+topic: Sinh hoạt
+order: 36
+title: Điện thoại
+titleHanzi: 电话
+goal: Gọi điện, hỏi và trả lời; nói làm lại lần nữa với 再; nói làm ngay với 马上
+scene:
+  file: lessons/h1-36.png
+  cast:
+    - redpanda
+    - takin
+  prompt: Only the red panda and the takin. The red panda holds a phone to its ear and looks puzzled; the takin holds another phone and talks into it.
+sentences:
+  - id: s-h1-36-01
+    hanzi: 我给你打电话了，你听到了吗？
+    pinyin: wǒ gěi nǐ dǎ diànhuà le, nǐ tīngdào le ma?
+    vi: Tớ gọi điện cho cậu rồi, cậu nghe thấy không?
+    speaker: takin
+  - id: s-h1-36-02
+    hanzi: 对不起，我没听到。
+    pinyin: duìbuqǐ, wǒ méi tīngdào.
+    vi: Xin lỗi, tớ không nghe thấy.
+    speaker: redpanda
+  - id: s-h1-36-03
+    hanzi: 没关系，我再打一次电话。
+    pinyin: méi guānxi, wǒ zài dǎ yí cì diànhuà.
+    vi: Không sao, tớ gọi thêm một lần nữa.
+    speaker: takin
+  - id: s-h1-36-04
+    hanzi: 我想问你，明天几点去学校？
+    pinyin: wǒ xiǎng wèn nǐ, míngtiān jǐ diǎn qù xuéxiào?
+    vi: Tớ muốn hỏi cậu, ngày mai mấy giờ đi trường?
+    speaker: takin
+  - id: s-h1-36-05
+    hanzi: 我不知道，我马上问妈妈。
+    pinyin: wǒ bù zhīdào, wǒ mǎshàng wèn māma.
+    vi: Tớ không biết, tớ hỏi mẹ ngay.
+    speaker: redpanda
+  - id: s-h1-36-06
+    hanzi: 妈妈回答了吗？
+    pinyin: māma huídá le ma?
+    vi: Mẹ trả lời chưa?
+    speaker: takin
+  - id: s-h1-36-07
+    hanzi: 回答了，妈妈告诉我，明天八点去。
+    pinyin: huídá le, māma gàosu wǒ, míngtiān bā diǎn qù.
+    vi: Trả lời rồi, mẹ bảo tớ, ngày mai tám giờ đi.
+    speaker: redpanda
+  - id: s-h1-36-08
+    hanzi: 你说什么？我没听到，请再说一次。
+    pinyin: nǐ shuō shénme? wǒ méi tīngdào, qǐng zài shuō yí cì.
+    vi: Cậu nói gì? Tớ không nghe thấy, làm ơn nói lại một lần nữa.
+    speaker: takin
+  - id: s-h1-36-09
+    hanzi: 明天八点去学校。
+    pinyin: míngtiān bā diǎn qù xuéxiào.
+    vi: Ngày mai tám giờ đi trường.
+    speaker: redpanda
+  - id: s-h1-36-10
+    hanzi: 好，我知道了。
+    pinyin: hǎo, wǒ zhīdào le.
+    vi: Ừ, tớ biết rồi.
+    speaker: takin
+  - id: s-h1-36-11
+    hanzi: 那你马上回家吧。
+    pinyin: nà nǐ mǎshàng huí jiā ba.
+    vi: Vậy cậu về nhà ngay đi.
+    speaker: redpanda
+  - id: s-h1-36-12
+    hanzi: 我马上打电话。
+    pinyin: wǒ mǎshàng dǎ diànhuà.
+    vi: Tớ gọi điện ngay.
+  - id: s-h1-36-13
+    hanzi: 请再说一次。
+    pinyin: qǐng zài shuō yí cì.
+    vi: Làm ơn nói lại một lần nữa.
+  - id: s-h1-36-14
+    hanzi: 我再问一次。
+    pinyin: wǒ zài wèn yí cì.
+    vi: Tớ hỏi lại một lần nữa.
+  - id: s-h1-36-15
+    hanzi: 你马上告诉他吧。
+    pinyin: nǐ mǎshàng gàosu tā ba.
+    vi: Cậu nói cho anh ấy biết ngay đi.
+  - id: s-h1-36-16
+    hanzi: 他没回答我。
+    pinyin: tā méi huídá wǒ.
+    vi: Anh ấy không trả lời tớ.
+sections:
+  warmup: {}
+  words:
+    ids:
+      - 电话
+      - 打电话
+      - 问
+      - 告诉
+      - 回答
+      - 马上
+      - 知道
+      - 听到
+  grammar:
+    ids:
+      - h1-g77
+      - h1-g78
+    drills:
+      - id: q-h1-36-g01
+        type: choice
+        tests:
+          grammar:
+            - h1-g77
+        prompt:
+          kind: vi
+          text: Làm ơn nói lại một lần nữa.
+        optionKind: hanzi
+        options:
+          - 请再说一次
+          - 请说再一次
+          - 再请说一次
+        answer: 0
+      - id: q-h1-36-g02
+        type: trueFalse
+        tests:
+          words:
+            - 问
+          grammar:
+            - h1-g77
+        prompt:
+          kind: vi
+          text: Câu này đúng không?
+        statement: 我问再一次。
+        answer: false
+      - id: q-h1-36-g03
+        type: order
+        tests:
+          words:
+            - 电话
+          grammar:
+            - h1-g77
+        tiles:
+          - 没关系
+          - 我
+          - 再
+          - 打
+          - 一次
+          - 电话
+        answer: s-h1-36-03
+      - id: q-h1-36-g04
+        type: choice
+        tests:
+          words:
+            - 马上
+            - 打电话
+          grammar:
+            - h1-g78
+        prompt:
+          kind: vi
+          text: Tớ gọi điện ngay.
+        optionKind: hanzi
+        options:
+          - 我马上打电话
+          - 我打电话马上
+          - 马上打我电话
+        answer: 0
+      - id: q-h1-36-g05
+        type: trueFalse
+        tests:
+          words:
+            - 马上
+          grammar:
+            - h1-g78
+        prompt:
+          kind: vi
+          text: Câu này đúng không?
+        statement: 我回家马上。
+        answer: false
+      - id: q-h1-36-g06
+        type: order
+        tests:
+          words:
+            - 马上
+            - 告诉
+          grammar:
+            - h1-g78
+        tiles:
+          - 你
+          - 马上
+          - 告诉
+          - 他
+          - 吧
+        answer: s-h1-36-15
+      - id: q-h1-36-g07
+        type: choice
+        tests:
+          words:
+            - 听到
+        prompt:
+          kind: vi
+          text: Tớ không nghe thấy.
+        optionKind: hanzi
+        options:
+          - 我没听到
+          - 我不听到
+          - 我听到没
+        answer: 0
+      - id: q-h1-36-g08
+        type: choice
+        tests:
+          words:
+            - 知道
+        prompt:
+          kind: vi
+          text: Tớ biết rồi.
+        optionKind: hanzi
+        options:
+          - 我知道了
+          - 我知道吗
+          - 我不知道
+        answer: 0
+  dialogue:
+    parts:
+      - title: Gọi điện
+        lines:
+          - s-h1-36-01
+          - s-h1-36-02
+          - s-h1-36-03
+      - title: Hỏi mẹ
+        lines:
+          - s-h1-36-04
+          - s-h1-36-05
+          - s-h1-36-06
+          - s-h1-36-07
+      - title: Nghe không rõ
+        lines:
+          - s-h1-36-08
+          - s-h1-36-09
+          - s-h1-36-10
+          - s-h1-36-11
+    questions:
+      - id: q-h1-36-d01
+        type: choice
+        ask: Gấu trúc đỏ không nghe thấy, takin sẽ làm gì?
+        tests:
+          words:
+            - 电话
+          grammar:
+            - h1-g77
+        prompt:
+          kind: audio
+          ref: s-h1-36-03
+        optionKind: vi
+        options:
+          - Gọi điện thêm một lần nữa
+          - Không gọi nữa
+          - Nhắn tin cho mẹ
+        answer: 0
+      - id: q-h1-36-d02
+        type: choice
+        ask: Gấu trúc đỏ làm gì ngay?
+        tests:
+          words:
+            - 马上
+            - 知道
+          grammar:
+            - h1-g78
+        prompt:
+          kind: audio
+          ref: s-h1-36-05
+        optionKind: vi
+        options:
+          - Hỏi mẹ ngay
+          - Đi trường ngay
+          - Gọi cho thầy ngay
+        answer: 0
+      - id: q-h1-36-d03
+        type: choice
+        ask: Ngày mai mấy giờ đi trường?
+        tests:
+          words:
+            - 回答
+            - 告诉
+        prompt:
+          kind: audio
+          ref: s-h1-36-07
+        optionKind: vi
+        options:
+          - tám giờ
+          - chín giờ
+          - bảy giờ
+        answer: 0
+  listenSpeak:
+    items:
+      - id: q-h1-36-l01
+        type: tone
+        tests:
+          words:
+            - 电话
+          tone: true
+        prompt:
+          kind: audio
+          ref: 电话
+        syllable: 0
+        answer: 4
+      - id: q-h1-36-l02
+        type: choice
+        tests:
+          words:
+            - 听到
+        prompt:
+          kind: audio
+          ref: 听到
+        optionKind: hanzi
+        options:
+          - 听到
+          - 知道
+          - 回答
+          - 告诉
+        answer: 0
+      - id: q-h1-36-l03
+        type: choice
+        tests:
+          words:
+            - 回答
+        prompt:
+          kind: audio
+          ref: 回答
+        optionKind: hanzi
+        options:
+          - 回答
+          - 告诉
+          - 听到
+          - 知道
+        answer: 0
+      - id: q-h1-36-s01
+        type: readAloud
+        tests:
+          grammar:
+            - h1-g77
+          tone: true
+        sentence: s-h1-36-03
+      - id: q-h1-36-f01
+        type: freeAnswer
+        tests:
+          words:
+            - 马上
+          grammar:
+            - h1-g78
+        prompt:
+          kind: vi
+          text: Nói cậu sẽ làm gì ngay khi chưa biết giờ đi trường.
+        rubric:
+          - Dùng 马上 + động từ
+        answer: s-h1-36-05
+  writing:
+    chars:
+      - 电
+      - 话
+      - 问
+gate:
+  draw: 10
+  pool:
+    - id: q-h1-36-x01
+      type: choice
+      tests:
+        words:
+          - 电话
+      prompt:
+        kind: hanzi
+        ref: 电话
+      optionKind: vi
+      options:
+        - điện thoại
+        - trả lời
+        - nghe thấy
+        - biết
+      answer: 0
+    - id: q-h1-36-x02
+      type: choice
+      tests:
+        words:
+          - 打电话
+      prompt:
+        kind: vi
+        text: gọi điện thoại
+      optionKind: hanzi
+      options:
+        - 打电话
+        - 电话
+        - 回答
+        - 告诉
+      answer: 0
+    - id: q-h1-36-x03
+      type: choice
+      tests:
+        words:
+          - 问
+      prompt:
+        kind: hanzi
+        ref: 问
+      optionKind: vi
+      options:
+        - hỏi
+        - nói cho biết
+        - trả lời
+        - biết
+      answer: 0
+    - id: q-h1-36-x04
+      type: choice
+      tests:
+        words:
+          - 告诉
+      prompt:
+        kind: vi
+        text: nói cho biết
+      optionKind: hanzi
+      options:
+        - 告诉
+        - 回答
+        - 知道
+        - 听到
+      answer: 0
+    - id: q-h1-36-x05
+      type: choice
+      tests:
+        words:
+          - 回答
+      prompt:
+        kind: hanzi
+        ref: 回答
+      optionKind: vi
+      options:
+        - trả lời
+        - hỏi
+        - biết
+        - nghe thấy
+      answer: 0
+    - id: q-h1-36-x06
+      type: choice
+      tests:
+        words:
+          - 马上
+      prompt:
+        kind: vi
+        text: ngay, lập tức
+      optionKind: hanzi
+      options:
+        - 马上
+        - 回答
+        - 知道
+        - 电话
+      answer: 0
+    - id: q-h1-36-x07
+      type: choice
+      tests:
+        words:
+          - 知道
+      prompt:
+        kind: hanzi
+        ref: 知道
+      optionKind: vi
+      options:
+        - biết
+        - hỏi
+        - nghe thấy
+        - nói cho biết
+      answer: 0
+    - id: q-h1-36-x08
+      type: choice
+      tests:
+        words:
+          - 听到
+      prompt:
+        kind: vi
+        text: nghe thấy
+      optionKind: hanzi
+      options:
+        - 听到
+        - 知道
+        - 回答
+        - 告诉
+      answer: 0
+    - id: q-h1-36-x09
+      type: choice
+      tests:
+        grammar:
+          - h1-g77
+      prompt:
+        kind: vi
+        text: Làm ơn nói lại một lần nữa.
+      optionKind: hanzi
+      options:
+        - 请再说一次
+        - 请说再一次
+        - 再请说一次
+      answer: 0
+    - id: q-h1-36-x10
+      type: trueFalse
+      tests:
+        words:
+          - 问
+        grammar:
+          - h1-g77
+      prompt:
+        kind: vi
+        text: Câu này đúng không?
+      statement: 我问再一次。
+      answer: false
+    - id: q-h1-36-x11
+      type: order
+      tests:
+        words:
+          - 电话
+        grammar:
+          - h1-g77
+      tiles:
+        - 没关系
+        - 我
+        - 再
+        - 打
+        - 一次
+        - 电话
+      answer: s-h1-36-03
+    - id: q-h1-36-x12
+      type: choice
+      tests:
+        words:
+          - 马上
+          - 打电话
+        grammar:
+          - h1-g78
+      prompt:
+        kind: vi
+        text: Tớ gọi điện ngay.
+      optionKind: hanzi
+      options:
+        - 我马上打电话
+        - 我打电话马上
+        - 马上打我电话
+      answer: 0
+    - id: q-h1-36-x13
+      type: trueFalse
+      tests:
+        words:
+          - 马上
+        grammar:
+          - h1-g78
+      prompt:
+        kind: vi
+        text: Câu này đúng không?
+      statement: 我回家马上。
+      answer: false
+    - id: q-h1-36-x14
+      type: order
+      tests:
+        words:
+          - 马上
+          - 告诉
+        grammar:
+          - h1-g78
+      tiles:
+        - 你
+        - 马上
+        - 告诉
+        - 他
+        - 吧
+      answer: s-h1-36-15
+    - id: q-h1-36-x15
+      type: choice
+      tests:
+        words:
+          - 听到
+        grammar:
+          - h1-g77
+      prompt:
+        kind: audio
+        ref: s-h1-36-08
+      optionKind: vi
+      options:
+        - Cậu nói gì? Tớ không nghe thấy, làm ơn nói lại một lần nữa.
+        - Cậu nói gì? Tớ nghe thấy rồi.
+        - Cậu nói gì? Tớ không biết.
+      answer: 0
+    - id: q-h1-36-x16
+      type: choice
+      tests:
+        words:
+          - 知道
+          - 马上
+          - 问
+        grammar:
+          - h1-g78
+      prompt:
+        kind: audio
+        ref: s-h1-36-05
+      optionKind: vi
+      options:
+        - Tớ không biết, tớ hỏi mẹ ngay.
+        - Tớ không biết, tớ gọi điện ngay.
+        - Tớ biết rồi, tớ hỏi mẹ ngay.
+      answer: 0
+    - id: q-h1-36-x17
+      type: choice
+      tests:
+        words:
+          - 回答
+          - 告诉
+      prompt:
+        kind: audio
+        ref: s-h1-36-07
+      optionKind: vi
+      options:
+        - Trả lời rồi, mẹ bảo tớ, ngày mai tám giờ đi.
+        - Chưa trả lời, mẹ bảo tớ, ngày mai tám giờ đi.
+        - Trả lời rồi, mẹ bảo tớ, ngày mai chín giờ đi.
+      answer: 0
+    - id: q-h1-36-x18
+      type: choice
+      tests:
+        words:
+          - 打电话
+          - 听到
+      prompt:
+        kind: audio
+        ref: s-h1-36-01
+      optionKind: vi
+      options:
+        - Tớ gọi điện cho cậu rồi, cậu nghe thấy không?
+        - Tớ gọi điện cho cậu rồi, cậu biết không?
+        - Cậu gọi điện cho tớ rồi, tớ nghe thấy.
+      answer: 0
+    - id: q-h1-36-x19
+      type: choice
+      tests:
+        words:
+          - 问
+      prompt:
+        kind: audio
+        ref: s-h1-36-04
+      optionKind: vi
+      options:
+        - Tớ muốn hỏi cậu, ngày mai mấy giờ đi trường?
+        - Tớ muốn nói cho cậu, ngày mai mấy giờ đi trường.
+        - Tớ muốn hỏi cậu, hôm qua mấy giờ đi trường?
+      answer: 0
+    - id: q-h1-36-x20
+      type: trueFalse
+      tests:
+        words:
+          - 回答
+      prompt:
+        kind: hanzi
+        ref: 回答
+      statement: 回答 nghĩa là “trả lời”.
+      answer: true
+    - id: q-h1-36-x21
+      type: choice
+      tests:
+        words:
+          - 问
+        grammar:
+          - h1-g77
+      prompt:
+        kind: vi
+        text: Tớ hỏi lại một lần nữa.
+      optionKind: hanzi
+      options:
+        - 我再问一次
+        - 我问再一次
+        - 我一次再问
+      answer: 0
+    - id: q-h1-36-x22
+      type: trueFalse
+      tests:
+        words:
+          - 告诉
+      prompt:
+        kind: hanzi
+        ref: 告诉
+      statement: 告诉 nghĩa là “nói cho biết”.
+      answer: true

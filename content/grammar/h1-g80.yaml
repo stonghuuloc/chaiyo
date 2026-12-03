@@ -1,0 +1,21 @@
+id: h1-g80
+level: 1
+std:
+  - 20
+title: "Một cách…: tính từ + 地 + động từ"
+pattern: chủ ngữ + tính từ + 地 + động từ
+explain: |-
+  地 (địa, de) nối tính từ với động từ, nói việc làm theo cách nào: 认真地洗手 = rửa tay một cách nghiêm túc; 慢慢地做 = làm từ từ.
+
+  Tính từ đứng trước 地, động từ đứng sau 地. 地 đọc nhẹ là de, không đọc dì như trong 地方.
+examples:
+  - s-h1-37-06
+  - s-h1-37-10
+  - s-h1-37-15
+pitfalls:
+  - wrong: 我做饭认真地
+    right: 我认真地做饭
+    why: Tính từ + 地 đứng trước động từ, không đứng sau.
+  - wrong: 我地认真做饭
+    right: 我认真地做饭
+    why: 地 đứng sau tính từ, không đứng trước.

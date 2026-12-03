@@ -1,0 +1,22 @@
+id: h1-g78
+level: 1
+std:
+  - 11
+title: "Làm ngay: 马上 + động từ"
+pattern: chủ ngữ + 马上 + động từ
+explain: |-
+  马上 (mã thượng, mǎshàng) là “ngay, lập tức”. 马上 đứng trước động từ: 我马上打电话 = tớ gọi điện ngay. 你马上回家吧 = cậu về nhà ngay đi.
+
+  马上 không đứng sau động từ. Việc xảy ra ngay sau lúc nói.
+examples:
+  - s-h1-36-05
+  - s-h1-36-11
+  - s-h1-36-12
+  - s-h1-36-15
+pitfalls:
+  - wrong: 我回家马上
+    right: 我马上回家
+    why: 马上 đứng trước động từ.
+  - wrong: 我打电话马上
+    right: 我马上打电话
+    why: 马上 không đứng cuối câu.
