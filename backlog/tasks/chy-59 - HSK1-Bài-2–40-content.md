@@ -1,7 +1,7 @@
 ---
 id: CHY-59
 title: HSK1 Bài 2–40 content
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-10-23 06:43'
 updated_date: '2026-10-23 06:54'
