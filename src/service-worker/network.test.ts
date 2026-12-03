@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { networkFirst } from './network';
+import { networkFirst, orCached } from './network';
 
 const request = new Request('https://example.test/api/data');
 const bundle = new Request('https://example.test/content/' + 'a'.repeat(64) + '/h1-01.json');
@@ -134,5 +134,46 @@ describe('networkFirst', () => {
 				noWait
 			)
 		).rejects.toThrow('offline');
+	});
+});
+
+describe('orCached', () => {
+	it('Given_OldBuildAssetMissing_When_OrCached_Then_CachedCopyServed', async () => {
+		// Arrange
+		const res = new Response('gone', { status: 404 });
+		const match = vi.fn(async () => new Response('old build'));
+
+		// Act
+		const out = await orCached(res, request, match);
+
+		// Assert
+		expect(match).toHaveBeenCalledWith(request);
+		expect(await out.text()).toBe('old build');
+	});
+
+	it('Given_ServerError_When_OrCached_Then_NetworkResponseKept', async () => {
+		// Arrange
+		const res = new Response('boom', { status: 500 });
+		const match = vi.fn(async () => new Response('old build'));
+
+		// Act
+		const out = await orCached(res, request, match);
+
+		// Assert
+		expect(match).not.toHaveBeenCalled();
+		expect(out.status).toBe(500);
+	});
+
+	it('Given_OkResponse_When_OrCached_Then_NetworkResponseKept', async () => {
+		// Arrange
+		const res = new Response('fresh');
+		const match = vi.fn();
+
+		// Act
+		const out = await orCached(res, request, match);
+
+		// Assert
+		expect(match).not.toHaveBeenCalled();
+		expect(await out.text()).toBe('fresh');
 	});
 });

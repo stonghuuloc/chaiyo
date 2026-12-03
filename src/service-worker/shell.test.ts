@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { APP_SHELL, appShell, cachedPage } from './shell';
+import { APP_SHELL, appShell, cachedPage, retired } from './shell';
 
 describe('appShell', () => {
 	it('Given_ContentPaths_When_AppShell_Then_DroppedOrderKept', () => {
@@ -74,5 +74,56 @@ describe('cachedPage', () => {
 
 		// Assert
 		expect(res).toBeUndefined();
+	});
+});
+
+function fakeStore(initial: Record<string, Record<string, string>>) {
+	const data: Record<string, Map<string, string>> = Object.fromEntries(
+		Object.entries(initial).map(([n, e]) => [n, new Map(Object.entries(e))])
+	);
+	const open = async (name: string) => {
+		data[name] ??= new Map();
+		const c = data[name];
+		return {
+			match: async (k: string) => (c.has(k) ? new Response(c.get(k)) : undefined),
+			put: async (k: string, r: Response) => void c.set(k, await r.text())
+		};
+	};
+	return { store: { keys: async () => Object.keys(data), open }, data };
+}
+
+describe('retired', () => {
+	it('Given_NoMarkerFirstRollout_When_Retired_Then_OldShellKept', async () => {
+		// Arrange: the base handler left the build open windows still run.
+		const { store, data } = fakeStore({ 'shell-1': {}, audio: {} });
+
+		// Act
+		const drop = await retired(store, 'shell-2', 'sw-meta', 'audio');
+
+		// Assert
+		expect(drop).toEqual([]);
+		expect(data['sw-meta'].get('active')).toBe('shell-2');
+	});
+
+	it('Given_MarkerIsPrevious_When_Retired_Then_PreviousKept', async () => {
+		// Arrange
+		const { store } = fakeStore({ 'shell-1': {}, 'shell-2': {}, 'sw-meta': { active: 'shell-2' } });
+
+		// Act
+		const drop = await retired(store, 'shell-3', 'sw-meta', 'audio');
+
+		// Assert
+		expect(drop).toEqual(['shell-1']);
+	});
+
+	it('Given_WaitingWorkerNeverActive_When_Retired_Then_ActiveKeptAndWaitingDropped', async () => {
+		// Arrange: shell-1 served the windows; shell-2 installed and waited, then was replaced.
+		const { store } = fakeStore({ 'shell-1': {}, 'shell-2': {}, 'sw-meta': { active: 'shell-1' } });
+
+		// Act
+		const drop = await retired(store, 'shell-3', 'sw-meta', 'audio');
+
+		// Assert
+		expect(drop).toEqual(['shell-2']);
 	});
 });
